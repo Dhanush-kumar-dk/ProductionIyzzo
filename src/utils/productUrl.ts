@@ -27,33 +27,21 @@ export function slugifyProductName(name?: string, maxLength: number = 70): strin
 }
 
 /**
- * Build the canonical slug segment for a product: `<product-name-slug>-<product-id>`
- * Falls back to `<product-id>` if the product has no slugifiable name.
+ * Build the clean canonical slug segment for a product.
+ * Uses the clean name slug (without random ID suffixes) whenever available,
+ * falling back to the product ID only when no slugifiable title exists.
  */
 export function buildProductSlug(product: ProductUrlInput): string {
   const cleanId = String(product.id || "").trim();
-  if (!cleanId) return "";
-
   const nameSlug = slugifyProductName(product.name);
-  if (!nameSlug) return cleanId;
-
-  const lowerSlug = nameSlug.toLowerCase();
-  const lowerId = cleanId.toLowerCase();
-
-  if (lowerSlug === lowerId) {
-    return cleanId;
+  if (nameSlug && nameSlug.length >= 3) {
+    return nameSlug;
   }
-
-  if (lowerSlug.endsWith(`-${lowerId}`)) {
-    const prefix = nameSlug.slice(0, nameSlug.length - cleanId.length - 1).replace(/-+$/g, "");
-    return prefix ? `${prefix}-${cleanId}` : cleanId;
-  }
-
-  return `${nameSlug}-${cleanId}`;
+  return cleanId;
 }
 
 /**
- * Return the relative route path for a product detail page: `/product/<name-slug>-<id>`
+ * Return the relative route path for a product detail page: `/product/<clean-slug>`
  */
 export function getProductPath(product: ProductUrlInput): string {
   const slug = buildProductSlug(product);
@@ -73,7 +61,8 @@ export function getProductCanonicalUrl(
 
 /**
  * Extract ordered candidate product IDs from a URL param that may be either:
- * - a full SEO slug (`boat-airdopes-141-true-wireless-earbuds-B09N3ZNHTY`)
+ * - a clean SEO slug (`boat-airdopes-141-true-wireless-earbuds-with-42h-playtime`)
+ * - a legacy slug with ID suffix (`boat-airdopes-141-true-wireless-earbuds-B09N3ZNHTY`)
  * - a slug with a hyphenated ID (`wireless-mouse-PROD-M8K2X1` or UUID)
  * - a legacy raw ID (`B09N3ZNHTY` or `PROD-M8K2X1`)
  */
@@ -110,10 +99,9 @@ export function extractProductIdCandidates(slugOrId: string): string[] {
     extracted.push(clean.slice(lastHyphen + 1));
   }
 
-  // If the param looks like a multi-word slug ending in an ID, prioritize extracted IDs
-  // so Supabase single-row lookups hit on the first query.
+  // Prioritize clean slug match alongside extracted ID candidates
   const looksLikeSlug = clean.includes("-") && /[a-z]{3,}/.test(clean) && extracted.length > 0;
-  const ordered = looksLikeSlug ? [...extracted, clean] : [clean, ...extracted];
+  const ordered = looksLikeSlug ? [clean, ...extracted] : [clean, ...extracted];
 
   return Array.from(new Set(ordered.filter(Boolean)));
 }

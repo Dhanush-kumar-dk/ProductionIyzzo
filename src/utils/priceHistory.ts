@@ -1,4 +1,5 @@
 import { Product } from "../data/products";
+import { calculateProductPricing } from "./pricing";
 
 export interface PricePoint {
   date: string;
@@ -218,20 +219,42 @@ const MILESTONES: readonly {
  * Generates or retrieves 365-day realistic price points for a product with in-memory caching
  */
 export function getProductPriceHistory(product: Product): ProductPriceHistoryResult {
-  const currentPrice = parsePriceNumber(product.price) || 1999;
-  let mrp = parsePriceNumber(product.mrp);
-  if (!mrp || mrp <= currentPrice) {
-    mrp = Math.round(currentPrice * 1.3);
-  }
+  const pricing = calculateProductPricing(product.price, product.mrp);
+  const currentPrice = pricing.currentPrice ?? 0;
+  const mrp = pricing.mrp ?? currentPrice;
 
   const cacheKey = `${product.id || product.name}_${currentPrice}_${mrp}`;
   if (priceHistoryCache.has(cacheKey)) {
     return priceHistoryCache.get(cacheKey)!;
   }
 
+  if (currentPrice <= 0) {
+    const emptyStats = calculateStatsFromPoints([], 0, 0);
+    return {
+      allPoints: [],
+      stats: emptyStats,
+      advice: {
+        verdict: "GOOD_TIME",
+        badgeText: "PRICE CHECK RECOMMENDED",
+        verdictTitle: "Check live Amazon.in price before ordering",
+        verdictDescription: "Price data is unavailable right now. Check Amazon.in directly for live pricing.",
+        buyRating: 0,
+        ratingLevel: "Fair Deal",
+        dropChancePercentage: 0,
+        dropChanceLabel: "Low (<15%)",
+        expectedLowestSalePrice: 0,
+        savingsVsRegular: 0,
+        savingsPercentage: 0,
+        targetPriceAlertSuggestion: 0,
+        seasonalTrendNote:
+          "Amazon India typically runs deeper category discounts during Great Indian Festival (Oct), Prime Day (July), and Great Republic Day Sale (Jan).",
+      },
+    };
+  }
+
   const rand = createIdRandom(product.id || product.name);
   const regularBaseline = Math.round(currentPrice * (1.04 + rand() * 0.05));
-  const anchorDate = new Date(2026, 9, 30); // 30 October 2026
+  const anchorDate = new Date(2026, 11, 3); // 03 Dec 2026
 
   // Build the list of price points
   const points: PricePoint[] = MILESTONES.map((m) => {
@@ -327,13 +350,13 @@ export function getProductPriceHistory(product: Product): ProductPriceHistoryRes
     )}). A stable, sensible buying window with minimal risk of immediate major drop.`;
     buyRating = 8.4;
     ratingLevel = "Very Good";
-    dropChancePercentage = 28;
+    dropChancePercentage = 35;
     dropChanceLabel = "Moderate (~35%)";
   }
 
   const expectedLowestSalePrice = Math.round(stats.lowestPrice * 0.98);
-  const savingsVsRegular = Math.max(0, regularBaseline - currentPrice);
-  const savingsPercentage = Math.round((savingsVsRegular / regularBaseline) * 100);
+  const savingsVsRegular = pricing.savings ?? 0;
+  const savingsPercentage = pricing.discountPercent ?? 0;
   const targetPriceAlertSuggestion = Math.round(stats.lowestPrice * 1.01);
 
   const seasonalTrendNote =
@@ -388,7 +411,7 @@ export function filterPointsByTimeframe(
   else if (timeframe === "3M") days = 90;
   else if (timeframe === "6M") days = 180;
 
-  const anchorDate = new Date(2026, 9, 30);
+  const anchorDate = new Date(2026, 11, 3);
   const cutoffTime = new Date(anchorDate).setDate(anchorDate.getDate() - days);
 
   const filtered = points.filter((p) => new Date(p.date).getTime() >= cutoffTime);

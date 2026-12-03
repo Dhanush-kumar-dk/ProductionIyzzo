@@ -1,9 +1,9 @@
-import YearnitLogo from "../assets/yearnit_logo-bg.png";
+import { Link } from "react-router-dom";
 export default function Footer() {
   return (
     <footer className="w-full font-sans text-gray-300 antialiased selection:bg-amber-400 selection:text-gray-950">
-      {/* Main Multi-Column Links Section (Amazon Classic #232F3E) */}
-      <div className="bg-[#232F3E] text-white pt-10 sm:pt-12 pb-8 px-4 sm:px-6 lg:px-12 border-b border-[#3a4553]">
+      {/* Main Multi-Column Links Section */}
+      <div className="bg-[#0F172A] text-white pt-10 sm:pt-12 pb-8 px-4 sm:px-6 lg:px-12 border-b border-white/10">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10 text-[13px]">
           {/* Column 1: Get to Know Us */}
           <div className="space-y-3">
@@ -21,13 +21,22 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a
-                  href="/about#methodology"
+                <Link
+                  to="/how-we-test"
                   style={{ color: "#DDD", textDecoration: "none" }}
                   className="hover:underline hover:!text-white transition block"
                 >
-                  Editorial Standards
-                </a>
+                  How We Test
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/authors"
+                  style={{ color: "#DDD", textDecoration: "none" }}
+                  className="hover:underline hover:!text-white transition block"
+                >
+                  Editorial Team &amp; Authors
+                </Link>
               </li>
               <li>
                 <a
@@ -35,7 +44,7 @@ export default function Footer() {
                   style={{ color: "#DDD", textDecoration: "none" }}
                   className="hover:underline hover:!text-white transition block"
                 >
-                  Review Methodology
+                  Editorial Standards
                 </a>
               </li>
               <li>
@@ -60,9 +69,9 @@ export default function Footer() {
                 <a
                   href="/guides"
                   style={{ color: "#DDD", textDecoration: "none" }}
-                  className="hover:underline hover:!text-white transition block font-semibold text-amber-400"
+                  className="hover:underline hover:!text-white transition block font-semibold text-[#FF8A00]"
                 >
-                  All 14 Buyer Guides →
+                  All 21 Buyer Guides →
                 </a>
               </li>
               <li>
@@ -214,24 +223,24 @@ export default function Footer() {
         </div>
 
         {/* Brand Divider */}
-        <div className="max-w-6xl mx-auto pt-8 mt-8 border-t border-[#3a4553] flex items-center justify-center">
+        <div className="max-w-6xl mx-auto pt-8 mt-8 border-t border-white/10 flex items-center justify-center">
           <a
             href="/"
             aria-label="Yearnit home"
-            className="flex items-center hover:opacity-90 transition"
+            className="flex items-center gap-2.5 hover:opacity-90 transition no-underline"
           >
-            <img
-              src={YearnitLogo}
-              alt="Yearnit"
-              className="h-10 sm:h-12 w-auto object-contain"
-              draggable={false}
-            />
+            <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-gradient-to-br from-[#F25C05] to-[#FF8A00] text-white font-extrabold text-lg">
+              Y
+            </span>
+            <span className="text-white font-extrabold text-xl tracking-tight">
+              Yearnit
+            </span>
           </a>
         </div>
       </div>
 
-      {/* Amazon-style Dark Bottom Legal Strip (#131A22) */}
-      <div className="legal-strip bg-[#131A22] text-[#9E9E9E] py-8 px-4 text-center text-xs space-y-3">
+      {/* Dark Bottom Legal Strip */}
+      <div className="legal-strip bg-[#0B1120] text-[#9E9E9E] py-8 px-4 text-center text-xs space-y-3">
         {/* Legal Link Row */}
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px]">
           <a

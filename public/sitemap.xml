@@ -16,8 +16,20 @@
 
   <!-- Editorial & Institutional Pages -->
   <url>
+    <loc>https://yearnit.in/how-we-test</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://yearnit.in/authors</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://yearnit.in/about</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -46,10 +58,10 @@
     <priority>0.5</priority>
   </url>
 
-  <!-- Product Guides -->
+  <!-- Product Reviews (Clean Slugs) -->
   <url>
-    <loc>https://yearnit.in/product/boat-airdopes-141-true-wireless-earbuds-with-42h-playtime-B09N3ZNHTY</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://yearnit.in/product/boat-airdopes-141-true-wireless-earbuds-with-42h-playtime</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -59,8 +71,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yearnit.in/product/apple-iphone-15-128-gb-dynamic-island-and-48mp-camera-B0CHX1W1XY</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://yearnit.in/product/apple-iphone-15-128-gb-dynamic-island-and-48mp-camera</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -70,8 +82,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yearnit.in/product/sony-wh-1000xm5-wireless-active-noise-cancelling-headphones-B09G9FPHP6</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://yearnit.in/product/sony-wh-1000xm5-wireless-active-noise-cancelling-headphones</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -81,8 +93,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yearnit.in/product/oneplus-nord-ce-3-lite-5g-8gb-ram-128gb-storage-B0C7771Z11</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://yearnit.in/product/oneplus-nord-ce-3-lite-5g-8gb-ram-128gb-storage</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -92,19 +104,19 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yearnit.in/product/lenovo-ideapad-slim-3-12th-gen-intel-core-i5-laptop-16gb-512gb-B0C9J7SML8</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://yearnit.in/product/lenovo-ideapad-slim-3-12th-gen-intel-core-i5-laptop-16gb-512gb</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://m.media-amazon.com/images/I/71TPda7cwUL._SL1500_.jpg</image:loc>
-      <image:title>Lenovo IdeaPad Slim 3 12th Gen Intel Core i3 Laptop</image:title>
-      <image:caption>15.6 Inch FHD Thin &amp; Light Laptop, 8GB RAM, 512GB SSD</image:caption>
+      <image:title>Lenovo IdeaPad Slim 3 12th Gen Intel Core i5 Laptop</image:title>
+      <image:caption>15.6 Inch FHD Thin &amp; Light Laptop, 16GB RAM, 512GB SSD</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://yearnit.in/product/boult-audio-z40-true-wireless-earbuds-with-60h-playtime-B09B8WHR9V</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://yearnit.in/product/boult-audio-z40-true-wireless-earbuds-with-60h-playtime</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -114,19 +126,19 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yearnit.in/product/noise-colorfit-pulse-grand-smart-watch-with-1-69-hd-display-B0BHMR195H</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://yearnit.in/product/noise-colorfit-pulse-grand-smart-watch-with-1-69-hd-display</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://m.media-amazon.com/images/I/61SSVxTSs3L._SL1500_.jpg</image:loc>
-      <image:title>Noise Pulse 2 Max 1.85 Inch Bluetooth Calling Smart Watch</image:title>
-      <image:caption>550 Nits Brightness, 10 Days Battery, 100 Sports Modes</image:caption>
+      <image:title>Noise ColorFit Pulse Grand Smart Watch</image:title>
+      <image:caption>1.69-inch Curved Display, 60 Sports Modes, SpO2</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://yearnit.in/product/borosil-hydra-coffeemate-300-ml-stainless-steel-insulated-flask-B07P8P2V34</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://yearnit.in/product/borosil-hydra-coffeemate-300-ml-stainless-steel-insulated-flask</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -136,8 +148,8 @@
     </image:image>
   </url>
   <url>
-    <loc>https://yearnit.in/product/the-5-types-of-wealth-transformative-guide-to-true-freedom-B09V7M6S22</loc>
-    <lastmod>2026-10-28</lastmod>
+    <loc>https://yearnit.in/product/the-5-types-of-wealth-transformative-guide-to-true-freedom</loc>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -205,13 +217,61 @@
   </url>
   <url>
     <loc>https://yearnit.in/guides/best-smartwatch-under-2000</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://m.media-amazon.com/images/I/61epn29QG0L._SL1500_.jpg</image:loc>
       <image:title>Best Smartwatch Under 2000 in India</image:title>
     </image:image>
+  </url>
+  <url>
+    <loc>https://yearnit.in/guides/best-smartphones-under-15000</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://yearnit.in/guides/best-laptops-under-40000</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://yearnit.in/guides/best-earbuds-under-1000</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://yearnit.in/guides/best-neckband-earphones-under-1500</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yearnit.in/guides/best-power-banks-under-1500</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yearnit.in/guides/best-bluetooth-speakers-under-2000</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yearnit.in/guides/best-monitors-under-15000</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yearnit.in/guides/best-mechanical-keyboards-under-3000</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 
   <!-- Product-Specific Review & Question Guides -->

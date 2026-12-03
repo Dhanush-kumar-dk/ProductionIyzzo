@@ -23,7 +23,7 @@ function matchesCategoryFilter(product: Product, filterCat: string): boolean {
   if (!filterCat || filterCat.trim() === "") return true;
 
   const filter = filterCat.trim().toLowerCase();
-  if (filter === "all" || filter === "all deals") return true;
+  if (filter === "all" || filter === "all deals" || filter === "all reviews") return true;
 
   const itemCat = (product.category || "").toLowerCase();
   const itemName = (product.name || "").toLowerCase();
@@ -111,7 +111,28 @@ function matchesCategoryFilter(product: Product, filterCat: string): boolean {
       itemCat.includes("book") ||
       itemCat.includes("mindset") ||
       itemName.includes("wealth") ||
-      itemName.includes("guide")
+      itemName.includes("paperback")
+    );
+  }
+
+  // Health & Wellness
+  if (filter.includes("health") || filter.includes("wellness") || filter.includes("supplement")) {
+    return (
+      itemCat.includes("health") ||
+      itemCat.includes("wellness") ||
+      itemName.includes("fish oil") ||
+      itemName.includes("omega") ||
+      itemName.includes("vitamin") ||
+      itemName.includes("capsule")
+    );
+  }
+
+  // Automotive & Riding
+  if (filter.includes("automotive") || filter.includes("riding") || filter.includes("helmet")) {
+    return (
+      itemCat.includes("automotive") ||
+      itemCat.includes("riding") ||
+      itemName.includes("helmet")
     );
   }
 
@@ -207,15 +228,15 @@ export default function Carousel({
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-4 sm:mb-6 border-b border-gray-200/80 pb-4 sm:pb-5">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-full mb-1">
-            <SparklesIcon className="w-3.5 h-3.5 flex-shrink-0 text-amber-600" />
-            <span>Independent Editorial Reviews</span>
+          <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-[#F25C05] bg-orange-50 border border-orange-200/80 px-2.5 py-1 rounded-full mb-1">
+            <SparklesIcon className="w-3.5 h-3.5 flex-shrink-0 text-[#F25C05]" />
+            <span>Single-Product Breakdowns</span>
           </div>
           <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
-            Curated Buyer Guides & Recommendations
+            Individual Product Reviews &amp; Specs
           </h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl leading-relaxed">
-            Honest evaluations with key strengths, limitations, and audience suitability. All product links connect directly to official Amazon India product listings with transparent affiliate disclosure.
+            Detailed specs, tradeoffs, and buyer feedback summaries for individual models. Prices include an &ldquo;as of&rdquo; timestamp; click through to check live Amazon.in pricing.
           </p>
 
           {/* Active Filter Notification Badge */}

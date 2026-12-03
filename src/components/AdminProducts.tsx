@@ -47,13 +47,16 @@ import { fetchProductDataFromUrl } from "../utils/amazonUrlParser";
 
 const CATEGORIES = [
   "Audio & Wearables",
-  "Consumer Electronics",
   "Mobiles & Tech",
+  "Computers & Tech",
   "Home & Kitchen",
+  "Books & Mindset",
+  "Health & Wellness",
+  "Automotive & Riding",
+  "Fitness & Sports",
   "Fashion & Apparel",
   "Gadgets",
-  "Fitness & Sports",
-  "Books & Learning",
+  "Everyday Essentials",
   "Other",
 ] as const;
 
@@ -89,6 +92,10 @@ interface ProductFormState {
   prosText: string;
   consText: string;
   whoItsFor: string;
+  yearnitScore: string;
+  verdictLine: string;
+  bestFor: string;
+  skipIf: string;
   rating: string;
   ratingCount: string;
   specRows: SpecRow[];
@@ -111,8 +118,12 @@ const INITIAL_FORM_STATE: ProductFormState = {
   prosText: "",
   consText: "",
   whoItsFor: "",
-  rating: "4.5",
-  ratingCount: "1420",
+  yearnitScore: "",
+  verdictLine: "",
+  bestFor: "",
+  skipIf: "",
+  rating: "",
+  ratingCount: "",
   specRows: [
     { key: "Brand", value: "" },
     { key: "Warranty", value: "1 Year Official Warranty" },
@@ -146,7 +157,7 @@ async function persistProductToDatabase(
   finalId: string,
   product: Product
 ): Promise<DatabaseSyncResult> {
-  const supabasePayload = {
+  const corePayload = {
     id: finalId,
     name: product.name,
     price: product.price ? String(product.price).trim() : null,
@@ -156,14 +167,30 @@ async function persistProductToDatabase(
     url: product.url,
   };
 
+  const extendedPayload = {
+    ...corePayload,
+    mrp: product.mrp ? String(product.mrp).trim() : null,
+    category: product.category || null,
+    yearnit_score: typeof product.yearnitScore === "number" ? product.yearnitScore : null,
+    verdict_line: product.verdictLine || null,
+    best_for: product.bestFor || null,
+    skip_if: product.skipIf || null,
+  };
+
   let supabaseSynced = false;
   let supabaseErrorMsg = "";
 
-  // 1. Primary: Supabase SDK upsert with onConflict
+  // 1. Primary: Supabase SDK upsert (extended verdict columns first, fallback to core columns if schema hasn't migrated)
   try {
-    const { error: sbError } = await supabase.from("products").upsert(supabasePayload, {
+    let { error: sbError } = await supabase.from("products").upsert(extendedPayload, {
       onConflict: "id",
     });
+    if (sbError) {
+      const retry = await supabase.from("products").upsert(corePayload, {
+        onConflict: "id",
+      });
+      sbError = retry.error;
+    }
     if (!sbError) {
       supabaseSynced = true;
     } else {
@@ -172,6 +199,8 @@ async function persistProductToDatabase(
   } catch (sdkErr) {
     supabaseErrorMsg = sdkErr instanceof Error ? sdkErr.message : String(sdkErr);
   }
+
+  const supabasePayload = corePayload;
 
   // 2. Secondary: Supabase Direct REST Fallback
   if (!supabaseSynced) {
@@ -358,8 +387,8 @@ export default function AdminProducts() {
         customCategory: isOther ? data.category : prev.customCategory,
         price: data.price || "",
         mrp: data.mrp || "",
-        rating: data.rating || "4.5",
-        ratingCount: data.ratingCount || "1200",
+        rating: data.rating || "",
+        ratingCount: data.ratingCount || "",
         image: data.image || "",
         image1: data.image1 || "",
         image2: data.image2 || "",
@@ -472,8 +501,8 @@ export default function AdminProducts() {
       category: finalCategory,
       price: form.price.trim() || "1,999",
       mrp: form.mrp.trim() || "3,999",
-      rating: parseFloat(form.rating) || 4.5,
-      ratingCount: parseInt(form.ratingCount, 10) || 1200,
+      rating: form.rating ? parseFloat(form.rating) || undefined : undefined,
+      ratingCount: form.ratingCount ? parseInt(form.ratingCount, 10) || undefined : undefined,
       image: form.image.trim() || "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&auto=format&fit=crop&q=60",
       image1: form.image1.trim() || undefined,
       image2: form.image2.trim() || undefined,
@@ -484,6 +513,10 @@ export default function AdminProducts() {
       pros: pros.length > 0 ? pros : ["Premium sound profile", "Fast charging capability"],
       cons: cons.length > 0 ? cons : ["Carrying pouch not included"],
       whoItsFor: form.whoItsFor.trim() || "Commuters, students, and professionals.",
+      yearnitScore: form.yearnitScore ? parseFloat(form.yearnitScore) || undefined : undefined,
+      verdictLine: form.verdictLine.trim() || undefined,
+      bestFor: form.bestFor.trim() || undefined,
+      skipIf: form.skipIf.trim() || undefined,
       specs: Object.keys(specsMap).length > 0 ? specsMap : { Warranty: "1 Year Official Brand Warranty" },
     };
   }, [form]);
@@ -550,8 +583,23 @@ export default function AdminProducts() {
         category: finalCategory,
         price: form.price.trim() || undefined,
         mrp: form.mrp.trim() || undefined,
-        rating: parseFloat(form.rating) || 4.5,
-        ratingCount: parseInt(form.ratingCount, 10) || 1200,
+        rating: form.rating ? parseFloat(form.rating) || undefined : undefined,
+        ratingCount: form.ratingCount ? parseInt(form.ratingCount, 10) || undefined : undefined,
+        priceTimestamp:
+          new Date().toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+            timeZone: "Asia/Kolkata",
+          }) + " IST",
+        lastUpdated: new Date().toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }),
         image: form.image.trim(),
         image1: form.image1.trim() || undefined,
         image2: form.image2.trim() || undefined,
@@ -562,6 +610,10 @@ export default function AdminProducts() {
         pros: pros.length > 0 ? pros : undefined,
         cons: cons.length > 0 ? cons : undefined,
         whoItsFor: form.whoItsFor.trim() || undefined,
+        yearnitScore: form.yearnitScore ? parseFloat(form.yearnitScore) || undefined : undefined,
+        verdictLine: form.verdictLine.trim() || undefined,
+        bestFor: form.bestFor.trim() || undefined,
+        skipIf: form.skipIf.trim() || undefined,
         specs: Object.keys(specsMap).length > 0 ? specsMap : undefined,
       };
 
@@ -1145,6 +1197,60 @@ export default function AdminProducts() {
                       onChange={(e) => updateFormField("ratingCount", e.target.value)}
                       className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500"
                     />
+                  </div>
+                </div>
+
+                {/* 4b. Yearnit Verdict Card Fields */}
+                <div className="bg-orange-50/50 border border-orange-200/80 rounded-2xl p-4 space-y-3">
+                  <h4 className="text-xs font-bold text-[#F25C05] uppercase tracking-wider">
+                    Yearnit Verdict Card (Product Page)
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1">Yearnit Score (0–10)</label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max="10"
+                        placeholder="e.g. 8.3"
+                        value={form.yearnitScore}
+                        onChange={(e) => updateFormField("yearnitScore", e.target.value)}
+                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-[#F25C05]"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-bold text-gray-700 mb-1">One-Line Verdict</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Best battery life under ₹1,000"
+                        value={form.verdictLine}
+                        onChange={(e) => updateFormField("verdictLine", e.target.value)}
+                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-[#F25C05]"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1">Best For (1 line)</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Daily commuters who charge once a week"
+                        value={form.bestFor}
+                        onChange={(e) => updateFormField("bestFor", e.target.value)}
+                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-[#F25C05]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 mb-1">Skip If (1 line)</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. You need Active Noise Cancellation"
+                        value={form.skipIf}
+                        onChange={(e) => updateFormField("skipIf", e.target.value)}
+                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-[#F25C05]"
+                      />
+                    </div>
                   </div>
                 </div>
 

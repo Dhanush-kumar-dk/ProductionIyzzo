@@ -8,18 +8,17 @@ import { getActiveTrackingId } from "../utils/affiliate";
 import { verifyIsAdmin, isEmailAdmin } from "../utils/admin";
 import { getSavedDeals } from "../utils/wishlist";
 import { ShieldCheckIcon, PlusCircleIcon } from "@heroicons/react/24/solid";
-import YearnitLogo from "../assets/yearnit_logo-bg.png";
 import {
   MagnifyingGlassIcon,
   UserCircleIcon,
-  MapPinIcon,
   Bars3Icon,
   XMarkIcon,
-  SparklesIcon,
+  BookOpenIcon,
   ChevronDownIcon,
   ArrowRightOnRectangleIcon,
   HeartIcon,
 } from "@heroicons/react/24/outline";
+import { Link } from "react-router-dom";
 
 interface TopBarProps {
   openLogIn: () => void;
@@ -27,23 +26,26 @@ interface TopBarProps {
   onCategorySelect?: (category: string) => void;
 }
 
-// Sub-nav (desktop strip) categories
-const SUB_NAV_CATEGORIES = [
-  { label: "Electronics", cat: "Electronics" },
-  { label: "Fashion & Apparel", cat: "Clothing" },
-  { label: "Audio & Wearables", cat: "Audio" },
-  { label: "Home & Kitchen", cat: "Home" },
-  { label: "Gadgets", cat: "Gadgets" },
+// Sub-nav (desktop strip) editorial navigation
+const SUB_NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Buyer Guides", href: "/guides", highlight: true },
+  { label: "How We Test", href: "/how-we-test" },
+  { label: "Authors", href: "/authors" },
+  { label: "About", href: "/about" },
+  { label: "Disclosure", href: "/affiliate-disclosure" },
+  { label: "Contact", href: "/contact" },
 ];
 
 // Mobile drawer categories
 const DRAWER_CATEGORIES = [
-  { label: "All Product Guides", cat: "All" },
-  { label: "Electronics & Smart Devices", cat: "Electronics" },
-  { label: "Fashion & Trending Apparel", cat: "Clothing" },
+  { label: "All Reviewed Products", cat: "All" },
   { label: "Audio & Wearables", cat: "Audio" },
-  { label: "Home & Kitchen Appliances", cat: "Home" },
-  { label: "Gadgets & Daily Tech", cat: "Gadgets" },
+  { label: "Mobiles & Tech", cat: "Mobiles" },
+  { label: "Computers & Tech", cat: "Computers" },
+  { label: "Home & Kitchen", cat: "Home" },
+  { label: "Books & Mindset", cat: "Books" },
+  { label: "Health & Wellness", cat: "Health" },
 ];
 
 export default function TopBar({
@@ -207,10 +209,12 @@ export default function TopBar({
             className="appearance-none bg-slate-50 hover:bg-slate-100/80 text-slate-700 text-xs font-semibold py-2.5 pl-3.5 pr-8 cursor-pointer outline-none transition"
           >
             <option value="All">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Clothing">Fashion</option>
-            <option value="Home">Home & Living</option>
-            <option value="Gadgets">Gadgets</option>
+            <option value="Audio">Audio &amp; Wearables</option>
+            <option value="Mobiles">Mobiles &amp; Tech</option>
+            <option value="Computers">Computers &amp; Tech</option>
+            <option value="Home">Home &amp; Kitchen</option>
+            <option value="Books">Books &amp; Mindset</option>
+            <option value="Health">Health &amp; Wellness</option>
           </select>
           <ChevronDownIcon className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
@@ -259,13 +263,11 @@ export default function TopBar({
       {/* ── 1. Main Header ── */}
       <header className="font-poppins w-full bg-[#0F172A]/95 text-white shadow-lg sticky top-0 z-40 border-b border-white/[0.08] backdrop-blur-md">
         {/*
-          Layout: [ left group ] [ search (fills remaining space) ] [ right group ]
-          The "Deliver to" pill lives INSIDE the left group, so it always sits
-          right next to the logo instead of floating in the middle.
+          Layout: [ brand mark ] [ search omnibar ] [ wishlist + account ]
         */}
         <div className="w-full px-3 sm:px-6 lg:px-12 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-4 lg:gap-6">
-          {/* Left group: menu toggle + logo + deliver-to */}
-          <div className="flex items-center gap-1.5 sm:gap-3 lg:gap-4 flex-shrink-0">
+          {/* Left group: menu toggle + unified Yearnit brand mark */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
               className="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition"
@@ -274,24 +276,15 @@ export default function TopBar({
               <Bars3Icon className="w-5 h-5 sm:w-6 sm:h-6" />
             </button>
 
-            {/* Brand Logo */}
-            <a href="/" aria-label="Yearnit home" className="flex items-center flex-shrink-0">
-              <img
-                src={YearnitLogo}
-                alt="Yearnit"
-                className="h-9 sm:h-11 w-auto object-contain transition-transform duration-200 hover:scale-105"
-                draggable={false}
-              />
+            {/* Unified Orange "Y" Brand Mark (matches /guides pages) */}
+            <a href="/" aria-label="Yearnit home" className="flex items-center gap-2 flex-shrink-0 no-underline group">
+              <span className="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-[#F25C05] to-[#FF8A00] text-white font-extrabold text-base sm:text-lg shadow-sm group-hover:scale-105 transition-transform">
+                Y
+              </span>
+              <span className="text-white font-extrabold text-lg sm:text-xl tracking-tight">
+                Yearnit
+              </span>
             </a>
-
-            {/* Deliver-to pill (desktop only, sits next to the logo) */}
-            <div className="hidden xl:flex items-center gap-2 text-xs text-slate-300 hover:text-white cursor-pointer px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition flex-shrink-0">
-              <MapPinIcon className="w-4 h-4 text-amber-400 flex-shrink-0" />
-              <div className="leading-tight">
-                <span className="text-[10px] text-slate-400 block font-normal">Deliver to</span>
-                <span className="font-bold text-white block">India</span>
-              </div>
-            </div>
           </div>
 
           {/* Center: search omnibar (takes all remaining space, centered, capped width) */}
@@ -440,33 +433,37 @@ export default function TopBar({
         {/* Mobile Dedicated Omnibar */}
         <div className="sm:hidden px-3 pb-3 pt-0">{renderOmnibar(true)}</div>
 
-        {/* ── 2. Secondary Sub-Nav Bar ── */}
+        {/* ── 2. Secondary Sub-Nav Bar (Unified Editorial Navigation) ── */}
         <div className="bg-[#0B1120] text-xs text-slate-300 border-t border-white/[0.06] font-medium">
           <div className="w-full px-3 sm:px-6 lg:px-12 py-2 flex items-center gap-2 sm:gap-2.5 overflow-x-auto scrollbar-none touch-scroll">
-            <button
-              onClick={() => handleQuickCategoryClick("All")}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/15 text-amber-300 hover:bg-amber-400/25 border border-amber-400/30 font-bold whitespace-nowrap flex-shrink-0 transition shadow-xs"
-            >
-              <SparklesIcon className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-              All Guides
-            </button>
-
-            {SUB_NAV_CATEGORIES.map((item) => (
-              <button
-                key={item.cat}
-                onClick={() => handleQuickCategoryClick(item.cat)}
-                className="px-3 py-1.5 rounded-xl hover:bg-white/10 hover:text-white text-slate-300 whitespace-nowrap transition flex-shrink-0"
-              >
-                {item.label}
-              </button>
-            ))}
-
-            <button
-              onClick={() => handleQuickCategoryClick("All")}
-              className="px-3 py-1.5 rounded-xl hover:bg-white/10 text-amber-300 font-semibold whitespace-nowrap transition flex-shrink-0"
-            >
-              Editorial Recommendations
-            </button>
+            {SUB_NAV_LINKS.map((item) =>
+              item.highlight ? (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F25C05]/20 text-[#FF8A00] hover:bg-[#F25C05]/30 border border-[#F25C05]/40 font-bold whitespace-nowrap flex-shrink-0 transition no-underline"
+                >
+                  <BookOpenIcon className="w-3.5 h-3.5 text-[#FF8A00] flex-shrink-0" />
+                  <span>{item.label}</span>
+                </a>
+              ) : item.href.startsWith("/") && !item.href.startsWith("/guides") ? (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  className="px-3 py-1.5 rounded-xl hover:bg-white/10 hover:text-white text-slate-300 whitespace-nowrap transition flex-shrink-0 no-underline"
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="px-3 py-1.5 rounded-xl hover:bg-white/10 hover:text-white text-slate-300 whitespace-nowrap transition flex-shrink-0 no-underline"
+                >
+                  {item.label}
+                </a>
+              )
+            )}
           </div>
         </div>
       </header>
@@ -493,15 +490,15 @@ export default function TopBar({
                 <a
                   href="/"
                   aria-label="Yearnit home"
-                  className="flex items-center min-w-0"
+                  className="flex items-center gap-2 min-w-0 no-underline"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <img
-                    src={YearnitLogo}
-                    alt="Yearnit"
-                    className="h-9 w-auto max-w-full object-contain"
-                    draggable={false}
-                  />
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-[#F25C05] to-[#FF8A00] text-white font-extrabold text-base">
+                    Y
+                  </span>
+                  <span className="text-white font-extrabold text-lg tracking-tight">
+                    Yearnit
+                  </span>
                 </a>
                 <button
                   onClick={() => setMobileMenuOpen(false)}

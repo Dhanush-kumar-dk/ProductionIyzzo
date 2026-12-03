@@ -118,17 +118,9 @@ const slugifyProductName = (name, maxLength = 70) => {
 
 const buildProductSlug = (id, name) => {
   const cleanId = String(id || "").trim();
-  if (!cleanId) return "";
   const nameSlug = slugifyProductName(name);
-  if (!nameSlug) return cleanId;
-  const lowerSlug = nameSlug.toLowerCase();
-  const lowerId = cleanId.toLowerCase();
-  if (lowerSlug === lowerId) return cleanId;
-  if (lowerSlug.endsWith(`-${lowerId}`)) {
-    const prefix = nameSlug.slice(0, nameSlug.length - cleanId.length - 1).replace(/-+$/g, "");
-    return prefix ? `${prefix}-${cleanId}` : cleanId;
-  }
-  return `${nameSlug}-${cleanId}`;
+  if (nameSlug && nameSlug.length >= 3) return nameSlug;
+  return cleanId;
 };
 
 const extractProductIdCandidates = (slugOrId) => {
@@ -237,6 +229,34 @@ export default async function handler(req, res) {
           }
         }
         if (isProduct) break;
+      }
+
+      // Fallback: match clean name slug across Supabase products when URL has no ID suffix
+      if (!isProduct && rawParam) {
+        const cleanLower = rawParam.toLowerCase();
+        const listRes = await fetch(
+          `${SUPABASE_URL}/rest/v1/products?select=id,name,price,image,image1,summary,shortDetail&limit=200`,
+          { headers }
+        );
+        if (listRes.ok) {
+          const allRows = await listRes.json();
+          if (Array.isArray(allRows)) {
+            const p = allRows.find(
+              (row) => row?.name && slugifyProductName(row.name) === cleanLower
+            );
+            if (p) {
+              resolvedId = String(p.id || "").trim();
+              resolvedName = String(p.name).trim();
+              title = `${resolvedName}${p.price ? ` - ₹${p.price}` : ""} | Yearnit`;
+              description =
+                p.summary ||
+                p.shortDetail ||
+                `Independent review, specifications, and price check for ${resolvedName} on Yearnit.`;
+              image = absolute(p.image || p.image1);
+              isProduct = true;
+            }
+          }
+        }
       }
     } catch (err) {
       console.warn("og: Supabase product lookup failed", err);

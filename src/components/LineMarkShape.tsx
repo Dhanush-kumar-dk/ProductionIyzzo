@@ -299,7 +299,6 @@ export default function LineMarkShape({
         <div className="flex items-center gap-2.5">
           <span className="w-3.5 h-3.5 rounded-xs bg-[#0288D1] shrink-0 shadow-2xs" />
           <span className="text-xs sm:text-sm font-bold text-slate-900">{seriesLabel}</span>
-          <span className="text-[11px] text-slate-400 font-medium">• curve: 'natural'</span>
         </div>
 
         {activePoint && (

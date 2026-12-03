@@ -1,4 +1,6 @@
 import { supabase, supabaseUrl, supabaseKey } from "../supabase";
+import { inferProductCategory } from "../utils/category";
+import { extractAsin } from "../utils/affiliate";
 import {
   buildProductSlug,
   extractProductIdCandidates,
@@ -9,14 +11,13 @@ import {
 
 export { buildProductSlug, getProductPath, getProductCanonicalUrl, slugifyProductName };
 
-export type CustomerReview = {
-  id: string;
-  author: string;
-  rating: number;
-  date: string;
-  title: string;
-  content: string;
-  verified?: boolean;
+export const DEFAULT_PRICE_AS_OF = "03 Dec 2026, 12:30 PM IST";
+export const DEFAULT_LAST_UPDATED = "03 Dec 2026";
+
+export type BuyerFeedbackSummary = {
+  overview: string;
+  praisedFor: string[];
+  commonComplaints: string[];
 };
 
 export type Product = {
@@ -39,7 +40,13 @@ export type Product = {
   cons?: string[];
   whoItsFor?: string;
   specs?: { [key: string]: string };
-  customerReviews?: CustomerReview[];
+  buyerFeedbackSummary?: BuyerFeedbackSummary;
+  yearnitScore?: number;
+  verdictLine?: string;
+  bestFor?: string;
+  skipIf?: string;
+  reviewedBy?: string;
+  lastUpdated?: string;
   priceTimestamp?: string;
   isLivePrice?: boolean;
 };
@@ -79,35 +86,26 @@ export const CURATED_PRODUCTS: Product[] = [
       "Microphone": "Quad Mics with ENx Environmental Noise Cancellation",
       "Bluetooth Version": "v5.1 with Instant Wake N' Pair (IWP)",
     },
-    customerReviews: [
-      {
-        id: "rev-boat-1",
-        author: "Rahul S.",
-        rating: 5,
-        date: "14 October 2026",
-        title: "Unbelievable battery life for daily travel",
-        content: "I charge the case once a week and use these for daily metro travel and calls. The sound is punchy with great bass, and calls are very clear.",
-        verified: true,
-      },
-      {
-        id: "rev-boat-2",
-        author: "Pooja Mehta",
-        rating: 4,
-        date: "28 September 2026",
-        title: "Great value for money",
-        content: "Connects instantly as soon as I open the case. Ear fit is comfortable even after 2 hours of gym. Microphone works well in quiet rooms.",
-        verified: true,
-      },
-      {
-        id: "rev-boat-3",
-        author: "Vikram K.",
-        rating: 4,
-        date: "12 September 2026",
-        title: "Solid budget earbuds",
-        content: "High volume, good bass punch. If you want earbuds for running and podcasts under budget, these are a no-brainer.",
-        verified: true,
-      },
-    ],
+    reviewedBy: "aravind-nair",
+    lastUpdated: DEFAULT_LAST_UPDATED,
+    priceTimestamp: DEFAULT_PRICE_AS_OF,
+    yearnitScore: 8.3,
+    verdictLine: "Best battery life and quick top-up around ₹1,000",
+    bestFor: "Daily commuters and gym users who charge earbuds once a week",
+    skipIf: "You need Active Noise Cancellation or clear mics on noisy roads",
+    buyerFeedbackSummary: {
+      overview:
+        "Long-term buyers consistently highlight week-long case battery endurance and punchy low-end tuning for commutes and workouts. Most complaints center on average outdoor call mic isolation in heavy wind or traffic and the lightweight plastic case finish.",
+      praisedFor: [
+        "Reliable 4–6 days of commute use per case charge",
+        "Quick 5-minute Type-C top-ups before heading out",
+        "Secure in-ear fit during jogging and gym sessions",
+      ],
+      commonComplaints: [
+        "Background traffic noise still bleeds into calls outdoors",
+        "Glossy charging case picks up light pocket scuffs over time",
+      ],
+    },
   },
   {
     id: "B0CHX1W1XY",
@@ -143,26 +141,26 @@ export const CURATED_PRODUCTS: Product[] = [
       "Security": "Face ID enabled by TrueDepth camera",
       "Water Resistance": "Rated IP68 (maximum depth of 6 meters up to 30 minutes)",
     },
-    customerReviews: [
-      {
-        id: "rev-ip15-1",
-        author: "Aditya Menon",
-        rating: 5,
-        date: "20 October 2026",
-        title: "The 48MP camera and USB-C make this the best iPhone in years",
-        content: "Upgraded from iPhone 11 and the difference is night and day. The Dynamic Island is genuinely handy for Spotify and delivery tracking, and USB-C finally means one cable for all my gear.",
-        verified: true,
-      },
-      {
-        id: "rev-ip15-2",
-        author: "Sneha Nair",
-        rating: 5,
-        date: "04 October 2026",
-        title: "Smooth, gorgeous design and comfortable to hold",
-        content: "The contoured glass edge feels wonderful in the hand compared to sharp older models. Photos have incredible detail even in low indoor lighting.",
-        verified: true,
-      },
-    ],
+    reviewedBy: "aravind-nair",
+    lastUpdated: DEFAULT_LAST_UPDATED,
+    priceTimestamp: DEFAULT_PRICE_AS_OF,
+    yearnitScore: 8.9,
+    verdictLine: "Best-value compact flagship with USB-C and 48MP photos",
+    bestFor: "iOS upgraders from iPhone 11/12/13 wanting reliable cameras and USB-C",
+    skipIf: "You want a 120Hz ProMotion screen or faster than 20W charging",
+    buyerFeedbackSummary: {
+      overview:
+        "Upgraders moving from older 60Hz iPhones praise the smoother contoured frame, natural 48MP daylight and 2x portrait shots, and the convenience of single-cable USB-C travel. Power users switching from Android flagships occasionally miss a 120Hz screen and faster wired charging.",
+      praisedFor: [
+        "Consistent 48MP detail and reliable video stabilization",
+        "Contoured matte-glass back feels noticeably more comfortable one-handed",
+        "USB-C eliminates carrying a separate Lightning cable",
+      ],
+      commonComplaints: [
+        "60Hz panel feels less fluid if you are used to 120Hz displays",
+        "20W wired top-up takes ~90 minutes for a full charge",
+      ],
+    },
   },
   {
     id: "B07P8P2V34",
@@ -197,26 +195,26 @@ export const CURATED_PRODUCTS: Product[] = [
       "Lid Mechanism": "100% Leak-Proof Push-Button Sipper Lid",
       "Warranty": "1 Year Manufacturer Warranty on heat retention",
     },
-    customerReviews: [
-      {
-        id: "rev-boro-1",
-        author: "Kavita Reddy",
-        rating: 5,
-        date: "16 October 2026",
-        title: "Keeps coffee piping hot throughout the morning commute",
-        content: "I pour fresh brewed coffee at 8 AM and it is still steaming hot at 12 PM. Fits snugly in my Honda City cup holder with zero spills.",
-        verified: true,
-      },
-      {
-        id: "rev-boro-2",
-        author: "Deepak Verma",
-        rating: 4,
-        date: "02 September 2026",
-        title: "High quality steel and compact size",
-        content: "Very sleek matte finish. Doesn't leak at all even when tossed inside my backpack. Easy to rinse and clean.",
-        verified: true,
-      },
-    ],
+    reviewedBy: "rohan-deshmukh",
+    lastUpdated: DEFAULT_LAST_UPDATED,
+    priceTimestamp: DEFAULT_PRICE_AS_OF,
+    yearnitScore: 8.5,
+    verdictLine: "Spill-proof 304 steel mug sized for car cup holders",
+    bestFor: "Commuters carrying filter coffee or chai to work without leaks",
+    skipIf: "You need 500ml+ capacity for all-day hydration",
+    buyerFeedbackSummary: {
+      overview:
+        "Daily commuters report dependable 4–6 hour heat retention for filter coffee and masala chai, with zero leaks in laptop backpacks. Some buyers wish for a larger 450–500ml option for longer road trips.",
+      praisedFor: [
+        "Fits standard car cup holders cleanly without rattling",
+        "Leak-proof locking lid stays dry inside commuter bags",
+        "304 steel interior avoids metallic aftertaste",
+      ],
+      commonComplaints: [
+        "300ml capacity finishes quickly for heavy coffee drinkers",
+        "Matte exterior should be hand-washed rather than dishwashed",
+      ],
+    },
   },
   {
     id: "B09V7M6S22",
@@ -251,17 +249,24 @@ export const CURATED_PRODUCTS: Product[] = [
       "Publisher": "Portfolio / Penguin",
       "Print Length": "288 Pages",
     },
-    customerReviews: [
-      {
-        id: "rev-wealth-1",
-        author: "Arjun Bhatia",
-        rating: 5,
-        date: "18 October 2026",
-        title: "Life-changing perspective on true success",
-        content: "A masterclass in modern life architecture. It forces you to rethink whether chasing pure monetary gains at the cost of your health or family is worth it.",
-        verified: true,
-      },
-    ],
+    reviewedBy: "rohan-deshmukh",
+    lastUpdated: DEFAULT_LAST_UPDATED,
+    priceTimestamp: DEFAULT_PRICE_AS_OF,
+    yearnitScore: 8.4,
+    verdictLine: "Actionable 5-pillar audit for balancing time and career",
+    bestFor: "Early-to-mid career professionals rethinking work-life priorities",
+    skipIf: "You have already read several modern habit/finance playbooks",
+    buyerFeedbackSummary: {
+      overview:
+        "Readers appreciate the structured five-pillar framework and practical audit prompts rather than vague anecdotes. Readers well-versed in modern productivity books note familiar core themes presented in a clear workbook style.",
+      praisedFor: [
+        "Clear, practical questions for auditing time vs income tradeoffs",
+        "Easy-to-read chapters suitable for short daily reading",
+      ],
+      commonComplaints: [
+        "Some ideas overlap with existing personal finance and habit books",
+      ],
+    },
   },
   {
     id: "B09G9FPHP6",
@@ -297,17 +302,26 @@ export const CURATED_PRODUCTS: Product[] = [
       "Multipoint Connection": "Yes, seamless dual-device pairing",
       "Weight": "250g Ultra-Comfortable Soft Fit Leather",
     },
-    customerReviews: [
-      {
-        id: "rev-sony-1",
-        author: "Manish Chawla",
-        rating: 5,
-        date: "22 October 2026",
-        title: "Pure silence on long flights",
-        content: "The noise cancellation is unmatched. Cabin engine noise simply disappears. The mic quality for Zoom meetings is crystal clear.",
-        verified: true,
-      },
-    ],
+    reviewedBy: "aravind-nair",
+    lastUpdated: DEFAULT_LAST_UPDATED,
+    priceTimestamp: DEFAULT_PRICE_AS_OF,
+    yearnitScore: 9.2,
+    verdictLine: "Class-leading ANC silence for flights and noisy offices",
+    bestFor: "Frequent flyers and hybrid workers who want maximum noise isolation",
+    skipIf: "You want headphones that fold compactly into a coat pocket",
+    buyerFeedbackSummary: {
+      overview:
+        "Frequent flyers and hybrid workers rank the XM5 among the quietest over-ear ANC headphones available, especially for cancelling cabin drone and office chatter. Owners switching from the XM4 most often note the non-folding headband requires a slightly larger bag sleeve.",
+      praisedFor: [
+        "Top-tier active noise cancellation across flights, trains, and offices",
+        "Clear voice pickup on Zoom and Teams calls",
+        "Reliable two-device Bluetooth multipoint switching",
+      ],
+      commonComplaints: [
+        "Ear cups swivel flat but do not fold inward into a compact pouch",
+        "Faux-leather earpads can feel warm in humid non-AC weather",
+      ],
+    },
   },
   {
     id: "B0C7771Z11",
@@ -342,17 +356,26 @@ export const CURATED_PRODUCTS: Product[] = [
       "Battery & Charge": "5000 mAh with 67W SUPERVOOC fast charging",
       "Audio": "Dual Stereo Speakers with 200% Ultra Volume Mode",
     },
-    customerReviews: [
-      {
-        id: "rev-oneplus-1",
-        author: "Kiran Dev",
-        rating: 4,
-        date: "10 October 2026",
-        title: "67W charging is a lifesaver",
-        content: "Plug it in for 20 minutes in the morning and you are good for the entire day. Smooth OxygenOS with zero ad spam.",
-        verified: true,
-      },
-    ],
+    reviewedBy: "aravind-nair",
+    lastUpdated: DEFAULT_LAST_UPDATED,
+    priceTimestamp: DEFAULT_PRICE_AS_OF,
+    yearnitScore: 8.0,
+    verdictLine: "Clean OxygenOS and 67W fast charging under ₹18,000",
+    bestFor: "Everyday buyers wanting fast charging and ad-free software",
+    skipIf: "You prioritize an AMOLED screen or OIS low-light camera",
+    buyerFeedbackSummary: {
+      overview:
+        "Everyday buyers value the fast 67W charger included in the box, clean OxygenOS interface, and dependable battery endurance. Camera enthusiasts note that the 108MP sensor shines in daylight but softens indoors compared to OIS-equipped rivals.",
+      praisedFor: [
+        "Fast 67W charging tops up quickly before work or classes",
+        "Clean UI without heavy pre-installed ad bloat",
+        "Dual stereo speakers get noticeably loud for media",
+      ],
+      commonComplaints: [
+        "IPS LCD panel lacks the deep contrast of AMOLED screens",
+        "No ultrawide lens or optical image stabilization for night photos",
+      ],
+    },
   },
   {
     id: "B0C9J7SML8",
@@ -387,17 +410,26 @@ export const CURATED_PRODUCTS: Product[] = [
       "Display": "15.6-inch FHD (1920x1080) 250 nits Anti-Glare",
       "Battery Life": "Up to 6 Hours with Rapid Charge Boost (2 hours run on 15-min charge)",
     },
-    customerReviews: [
-      {
-        id: "rev-lenovo-1",
-        author: "Prateek Ghosh",
-        rating: 5,
-        date: "05 October 2026",
-        title: "Fast, quiet, and handles coding projects effortlessly",
-        content: "Boot time is under 7 seconds. 16GB RAM is great for running Docker and multiple VS Code windows together. Best work machine in this price segment.",
-        verified: true,
-      },
-    ],
+    reviewedBy: "meera-iyer",
+    lastUpdated: DEFAULT_LAST_UPDATED,
+    priceTimestamp: DEFAULT_PRICE_AS_OF,
+    yearnitScore: 8.4,
+    verdictLine: "Dependable 16GB/512GB coding & college workhorse under ₹50K",
+    bestFor: "Students and developers needing 16GB RAM out of the box",
+    skipIf: "You work outdoors in bright sunlight or edit heavy 3D/GPU renders",
+    buyerFeedbackSummary: {
+      overview:
+        "Students and developers appreciate the 16GB RAM + 512GB NVMe SSD configuration at a mid-range price, enabling smooth multitasking across browser tabs and code editors. Buyers note the 250-nit TN/IPS anti-glare panel is best suited for indoor desks rather than bright outdoor cafes.",
+      praisedFor: [
+        "16GB RAM handles VS Code, browser tabs, and office suites smoothly",
+        "Quiet thermals during everyday study and coding tasks",
+        "Built-in physical webcam privacy shutter",
+      ],
+      commonComplaints: [
+        "250-nit screen brightness feels dim near sunny windows",
+        "Speakers are modest and better paired with headphones for movies",
+      ],
+    },
   },
   {
     id: "B09B8WHR9V",
@@ -432,17 +464,26 @@ export const CURATED_PRODUCTS: Product[] = [
       "Water Resistance": "IPX5 Sweat & Water Resistant",
       "Connectivity": "Bluetooth 5.3 with Blink & Pair tech",
     },
-    customerReviews: [
-      {
-        id: "rev-boult-1",
-        author: "Suraj P.",
-        rating: 4,
-        date: "14 September 2026",
-        title: "Battery simply doesn't die",
-        content: "I use it for 3-4 hours daily and charged the case only once in 2 weeks. Bass is deep and punchy.",
-        verified: true,
-      },
-    ],
+    reviewedBy: "aravind-nair",
+    lastUpdated: DEFAULT_LAST_UPDATED,
+    priceTimestamp: DEFAULT_PRICE_AS_OF,
+    yearnitScore: 8.2,
+    verdictLine: "Standout 60-hour endurance under ₹1,000",
+    bestFor: "Podcast listeners and budget buyers who hate frequent charging",
+    skipIf: "You dislike sensitive capacitive touch controls",
+    buyerFeedbackSummary: {
+      overview:
+        "Budget shoppers pick the Z40 mainly for its multi-week total standby endurance and punchy bass under ₹1,000. Users mention that capacitive touch zones can be sensitive when adjusting fit.",
+      praisedFor: [
+        "Long 60-hour combined endurance minimizes weekly charging",
+        "IPX5 splash protection holds up well in humid workouts",
+        "Low-latency mode helps reduce delay in casual mobile games",
+      ],
+      commonComplaints: [
+        "Touch controls trigger easily when repositioning earbuds",
+        "Glossy plastic case shows fingerprints and light scratches",
+      ],
+    },
   },
   {
     id: "B0BHMR195H",
@@ -477,17 +518,26 @@ export const CURATED_PRODUCTS: Product[] = [
       "Battery Life": "Up to 7 Days typical usage (15 min charge = 1 day backup)",
       "Protection": "IP68 Water & Dust Resistant",
     },
-    customerReviews: [
-      {
-        id: "rev-noise-1",
-        author: "Meenakshi Joshi",
-        rating: 5,
-        date: "25 October 2026",
-        title: "Best budget smartwatch for steps and sleep tracking",
-        content: "Lightweight and battery lasts easily 5-6 days. The screen is bright outdoors in daylight and sleep tracking is surprisingly accurate.",
-        verified: true,
-      },
-    ],
+    reviewedBy: "rohan-deshmukh",
+    lastUpdated: DEFAULT_LAST_UPDATED,
+    priceTimestamp: DEFAULT_PRICE_AS_OF,
+    yearnitScore: 7.9,
+    verdictLine: "Lightweight step & sleep tracker with 5–6 day battery",
+    bestFor: "Fitness beginners tracking daily steps, workouts, and sleep on a budget",
+    skipIf: "You need onboard GPS or Bluetooth calling from your wrist",
+    buyerFeedbackSummary: {
+      overview:
+        "First-time smartwatch buyers like the lightweight silicone strap, reliable step/sleep logging, and 5–7 day real-world battery backup. Buyers looking for onboard GPS or Bluetooth voice calling should look one tier higher.",
+      praisedFor: [
+        "Comfortable enough for overnight sleep tracking",
+        "Consistent 5+ days battery life on typical notification usage",
+        "Clean companion app for basic workout and step trends",
+      ],
+      commonComplaints: [
+        "No built-in GPS; relies on your phone for outdoor route maps",
+        "Notifications are view-only with no quick-reply support",
+      ],
+    },
   },
 ];
 
@@ -625,14 +675,93 @@ export function resetCatalogToDefaults(): void {
   window.dispatchEvent(new Event("catalogUpdated"));
 }
 
+function getProductDedupeKeys(p: Product): string[] {
+  const keys: string[] = [];
+  const idUpper = String(p.id || "").trim().toUpperCase();
+  if (idUpper) keys.push(`id:${idUpper}`);
+
+  const urlAsin = extractAsin(p.url || "");
+  if (urlAsin) keys.push(`asin:${urlAsin.toUpperCase()}`);
+
+  const nameSlug = slugifyProductName(p.name, 70);
+  if (nameSlug) keys.push(`slug:${nameSlug}`);
+
+  // Catch slightly differently worded titles for the same flagship model (e.g. boAt Airdopes 141)
+  const coreWords = slugifyProductName(p.name, 70).split("-").filter(Boolean);
+  if (coreWords.length >= 3) {
+    keys.push(`model:${coreWords.slice(0, 3).join("-")}`);
+  }
+  return keys;
+}
+
 export function getAllCatalogProducts(): Product[] {
   const deletedIds = new Set(getDeletedProductIds());
   const custom = getCustomProducts().filter((p) => !deletedIds.has(p.id.toUpperCase()));
-  const customIds = new Set(custom.map((p) => p.id.toUpperCase()));
-  const defaults = CURATED_PRODUCTS.filter(
-    (p) => !customIds.has(p.id.toUpperCase()) && !deletedIds.has(p.id.toUpperCase())
-  );
-  return [...custom, ...defaults];
+  const curatedByKey = new Map<string, Product>();
+  for (const cp of CURATED_PRODUCTS) {
+    for (const k of getProductDedupeKeys(cp)) {
+      curatedByKey.set(k, cp);
+    }
+  }
+
+  const seenKeys = new Set<string>();
+  const result: Product[] = [];
+
+  // Prefer custom rows enriched with curated metadata, avoiding duplicate listings
+  for (const item of custom) {
+    const keys = getProductDedupeKeys(item);
+    const curatedMatch = keys.map((k) => curatedByKey.get(k)).find(Boolean);
+
+    const enriched: Product = curatedMatch
+      ? {
+          ...curatedMatch,
+          ...item,
+          id: curatedMatch.id,
+          category:
+            item.category && item.category !== "Consumer Electronics"
+              ? item.category
+              : curatedMatch.category,
+          rating: item.rating || curatedMatch.rating,
+          ratingCount: item.ratingCount || curatedMatch.ratingCount,
+          pros: item.pros && item.pros.length > 0 ? item.pros : curatedMatch.pros,
+          cons: item.cons && item.cons.length > 0 ? item.cons : curatedMatch.cons,
+          specs: item.specs && Object.keys(item.specs).length > 0 ? item.specs : curatedMatch.specs,
+          summary: item.summary || curatedMatch.summary,
+          shortDetail: item.shortDetail || curatedMatch.shortDetail,
+          whoItsFor: item.whoItsFor || curatedMatch.whoItsFor,
+          buyerFeedbackSummary: item.buyerFeedbackSummary || curatedMatch.buyerFeedbackSummary,
+          yearnitScore: item.yearnitScore ?? curatedMatch.yearnitScore,
+          verdictLine: item.verdictLine || curatedMatch.verdictLine,
+          bestFor: item.bestFor || curatedMatch.bestFor,
+          skipIf: item.skipIf || curatedMatch.skipIf,
+          reviewedBy: item.reviewedBy || curatedMatch.reviewedBy,
+          lastUpdated: item.lastUpdated || curatedMatch.lastUpdated,
+          priceTimestamp: item.priceTimestamp || curatedMatch.priceTimestamp,
+        }
+      : {
+          ...item,
+          category:
+            item.category && item.category !== "Consumer Electronics"
+              ? item.category
+              : inferProductCategory(item.name),
+          priceTimestamp: item.priceTimestamp || DEFAULT_PRICE_AS_OF,
+        };
+
+    const enrichedKeys = getProductDedupeKeys(enriched);
+    if (enrichedKeys.some((k) => seenKeys.has(k))) continue;
+    enrichedKeys.forEach((k) => seenKeys.add(k));
+    result.push(enriched);
+  }
+
+  for (const cp of CURATED_PRODUCTS) {
+    if (deletedIds.has(cp.id.toUpperCase())) continue;
+    const keys = getProductDedupeKeys(cp);
+    if (keys.some((k) => seenKeys.has(k))) continue;
+    keys.forEach((k) => seenKeys.add(k));
+    result.push(cp);
+  }
+
+  return result;
 }
 
 export function getProductById(idOrSlug: string): Product | undefined {
@@ -682,26 +811,63 @@ interface SupabaseProductRow {
   id?: string;
   name?: string;
   price?: string | null;
+  mrp?: string | null;
   image?: string;
   image1?: string | null;
   image2?: string | null;
   url?: string;
+  category?: string | null;
+  yearnit_score?: number | null;
+  verdict_line?: string | null;
+  best_for?: string | null;
+  skip_if?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+function formatRowTimestamp(iso?: string | null): string {
+  if (!iso) return DEFAULT_PRICE_AS_OF;
+  try {
+    const dt = new Date(iso);
+    if (isNaN(dt.getTime())) return DEFAULT_PRICE_AS_OF;
+    return (
+      dt.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: "Asia/Kolkata",
+      }) + " IST"
+    );
+  } catch {
+    return DEFAULT_PRICE_AS_OF;
+  }
 }
 
 /**
  * Convert a Supabase row into a Product, keeping any richer local fields
- * (category, pros, cons, specs...) from a previously cached copy.
+ * (category, pros, cons, specs...) and inferring accurate categories instead
+ * of tagging non-electronics items as "Consumer Electronics".
  */
 function rowToProduct(r: SupabaseProductRow, prev?: Product): Product {
+  const name = String(r.name).trim();
+  const prevCat =
+    prev?.category && prev.category !== "Consumer Electronics" ? prev.category : undefined;
+  const rowCat =
+    r.category && r.category !== "Consumer Electronics" ? String(r.category).trim() : undefined;
+
   return {
     id: String(r.id).trim(),
-    name: String(r.name).trim(),
+    name,
     price: r.price ? String(r.price).trim() : prev?.price || undefined,
+    mrp: r.mrp ? String(r.mrp).trim() : prev?.mrp || undefined,
     image: String(r.image || prev?.image || "").trim(),
     image1: r.image1 ? String(r.image1).trim() : prev?.image1 || undefined,
     image2: r.image2 ? String(r.image2).trim() : prev?.image2 || undefined,
     url: r.url ? String(r.url).trim() : prev?.url || "https://www.amazon.in",
-    category: prev?.category || "Consumer Electronics",
+    category: rowCat || prevCat || inferProductCategory(name),
     editorBadge: prev?.editorBadge,
     shortDetail: prev?.shortDetail,
     summary: prev?.summary,
@@ -709,6 +875,15 @@ function rowToProduct(r: SupabaseProductRow, prev?: Product): Product {
     cons: prev?.cons,
     whoItsFor: prev?.whoItsFor,
     specs: prev?.specs,
+    buyerFeedbackSummary: prev?.buyerFeedbackSummary,
+    yearnitScore:
+      typeof r.yearnit_score === "number" ? r.yearnit_score : prev?.yearnitScore,
+    verdictLine: r.verdict_line ? String(r.verdict_line).trim() : prev?.verdictLine,
+    bestFor: r.best_for ? String(r.best_for).trim() : prev?.bestFor,
+    skipIf: r.skip_if ? String(r.skip_if).trim() : prev?.skipIf,
+    reviewedBy: prev?.reviewedBy,
+    lastUpdated: prev?.lastUpdated || DEFAULT_LAST_UPDATED,
+    priceTimestamp: prev?.priceTimestamp || formatRowTimestamp(r.updated_at || r.created_at),
   };
 }
 

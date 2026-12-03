@@ -1,6 +1,7 @@
 import { getAllCatalogProducts } from "../data/products";
 import { DEFAULT_PARTNER_TAG } from "../config/api";
 import { buildAffiliateUrl } from "./affiliate";
+import { inferProductCategory } from "./category";
 
 export interface ExtractedProductData {
   asin: string;
@@ -102,38 +103,6 @@ const BRAND_LOOKUP = RAW_BRANDS.map((b) => ({
   brand: b,
   lower: b.toLowerCase(),
 }));
-
-interface CategoryRule {
-  readonly category: string;
-  readonly keywords: readonly string[];
-}
-
-const CATEGORY_RULES: readonly CategoryRule[] = [
-  {
-    category: "Mobiles & Tech",
-    keywords: ["phone", "mobile", "smartphone", "iphone", "oneplus", "samsung galaxy", "5g", "tablet", "ipad"],
-  },
-  {
-    category: "Audio & Wearables",
-    keywords: ["earbud", "headphone", "audio", "tws", "speaker", "soundbar", "noise cancelling"],
-  },
-  {
-    category: "Fashion & Apparel",
-    keywords: ["shirt", "t-shirt", "shoe", "sneaker", "jeans", "dress", "jacket", "watch", "costume", "cosplay", "mask", "apparel", "cloth"],
-  },
-  {
-    category: "Home & Kitchen",
-    keywords: ["cooker", "blender", "kitchen", "pan", "air fryer", "kettle", "bottle", "home", "decoration", "decor"],
-  },
-  {
-    category: "Fitness & Sports",
-    keywords: ["fitness", "smartwatch", "band", "cycle", "dumbbell", "yoga", "sport"],
-  },
-  {
-    category: "Gadgets",
-    keywords: ["gadget", "charger", "cable", "power bank", "led"],
-  },
-];
 
 // Session In-Memory Cache for Parsed Product URLs
 const parsedUrlCache = new Map<string, ExtractedProductData>();
@@ -314,18 +283,7 @@ export function inferBrand(text: string): string {
  * Infer best matching catalog category from text
  */
 export function inferCategory(text: string): string {
-  if (!text) return "Consumer Electronics";
-  const lower = text.toLowerCase();
-
-  for (const rule of CATEGORY_RULES) {
-    for (const kw of rule.keywords) {
-      if (lower.includes(kw)) {
-        return rule.category;
-      }
-    }
-  }
-
-  return "Consumer Electronics";
+  return inferProductCategory(text);
 }
 
 /**
@@ -469,9 +427,9 @@ export function parseAmazonHtml(
     }
   }
 
-  // 6. Star Rating
-  let rating = "4.3";
-  let ratingCount = "1200";
+  // 6. Star Rating (only populate when explicitly scraped from page HTML)
+  let rating = "";
+  let ratingCount = "";
   if (!blocked && html) {
     const ratingMatch =
       html.match(/([0-9.]+)\s*out of 5 stars/i) ||
@@ -612,21 +570,17 @@ export function parseAmazonHtml(
   const pros =
     bullets.length >= 2
       ? bullets.slice(0, 3)
-      : [
-          `Official ${brand || "brand"} product with authentic warranty`,
-          "Fast Amazon storefront dispatch with buyer protection",
-          "High quality materials with durable construction",
-        ];
+      : [];
   const cons = [
-    "Pricing and discount may vary depending on active seller promotions",
+    "Price and seller availability can change frequently on Amazon.in",
   ];
 
   const shortDetail =
     bullets.length > 0
       ? bullets.slice(0, 2).join(" • ")
-      : `Official ${brand || "Brand"} • Verified Specifications • Fast Shipping`;
+      : "";
 
-  const summary = `Comprehensive buyer review and independent performance evaluation of ${name}. Includes authentic specs, verified customer feedback, and pricing insights.`;
+  const summary = `Editorial overview and key specifications for ${name}, with direct price-check link to Amazon.in.`;
 
   const affiliateUrl = asin
     ? buildAffiliateUrl(asin, DEFAULT_PARTNER_TAG)
@@ -811,25 +765,24 @@ export async function fetchProductDataFromUrl(inputUrl: string): Promise<Extract
       return cacheAndReturn({
         asin,
         name: foundInCatalog.name,
-        category: foundInCatalog.category || "Consumer Electronics",
-        price: foundInCatalog.price || "1,499",
+        category: foundInCatalog.category || inferCategory(foundInCatalog.name),
+        price: foundInCatalog.price || "",
         mrp: foundInCatalog.mrp || "",
-        rating: foundInCatalog.rating?.toString() || "4.5",
-        ratingCount: foundInCatalog.ratingCount?.toString() || "1200",
+        rating: foundInCatalog.rating ? foundInCatalog.rating.toString() : "",
+        ratingCount: foundInCatalog.ratingCount ? foundInCatalog.ratingCount.toString() : "",
         image: foundInCatalog.image || `https://m.media-amazon.com/images/P/${asin}.01._SCLZZZZZZZ_SX800_.jpg`,
         image1: foundInCatalog.image1,
         image2: foundInCatalog.image2,
         url: buildAffiliateUrl(asin, DEFAULT_PARTNER_TAG),
-        editorBadge: foundInCatalog.editorBadge || "Top Value Pick",
-        shortDetail:
-          foundInCatalog.shortDetail || `${brand} High Performance Specifications`,
+        editorBadge: foundInCatalog.editorBadge || "Reviewed Pick",
+        shortDetail: foundInCatalog.shortDetail || "",
         summary:
           foundInCatalog.summary ||
-          `Comprehensive independent evaluation of ${foundInCatalog.name}.`,
+          `Editorial breakdown and key specifications for ${foundInCatalog.name}.`,
         pros:
           foundInCatalog.pros && foundInCatalog.pros.length > 0
             ? foundInCatalog.pros
-            : ["High build quality", "Official brand warranty"],
+            : [],
         cons:
           foundInCatalog.cons && foundInCatalog.cons.length > 0
             ? foundInCatalog.cons

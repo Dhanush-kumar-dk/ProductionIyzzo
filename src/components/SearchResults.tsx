@@ -6,6 +6,7 @@ import Footer from "../components/Footer";
 import ProductCard, { Product } from "./ProductCard";
 import { API_BASE_URL } from "../config/api";
 import { getActiveTrackingId, buildAffiliateUrl, buildMarketplaceSearchUrl, extractAsin } from "../utils/affiliate";
+import { inferProductCategory } from "../utils/category";
 import { ArrowLeftIcon, ArrowTopRightOnSquareIcon, InformationCircleIcon } from "@heroicons/react/24/solid";
 import { updateSEO } from "../utils/seo";
 import { metaEvents } from "../utils/tracking";
@@ -178,12 +179,12 @@ export default function SearchResults() {
                 const productItem: Product = {
                   id: extractedAsin || `SEARCH-${index + 1}`,
                   name: item.Title,
+                  category: inferProductCategory(item.Title),
                   price: item.DisplayAmount ? item.DisplayAmount.replace(/[^0-9.]/g, "") : undefined,
                   isLivePrice: Boolean(item.DisplayAmount),
                   priceTimestamp: queryTimestamp,
                   image: imageUrl,
                   url: buildAffiliateUrl(item.DetailPageURL),
-                  summary: "Verified product catalog item with direct partner storefront link.",
                   editorBadge: "Catalog Match",
                 };
 

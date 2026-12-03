@@ -7,14 +7,12 @@ import TopBar from "./components/TopBar";
 import LogIn from "./components/Login";
 import Carousel from "./components/Carousel";
 import HeroBanner from "./components/HeroBanner";
+import FeaturedGuidesGrid from "./components/FeaturedGuidesGrid";
 import CategoryStrip from "./components/CategoryStrip";
-import CashbackSteps from "./components/CashbackSteps";
-// import FlashDealsBar from "./components/FlashDealsBar";
 import TrustFeatures from "./components/TrustFeatures";
 import DealsNewsletter from "./components/DealsNewsletter";
 import Footer from "./components/Footer";
 import SavedDealsModal from "./components/SavedDealsModal";
-import UploadScreenshotModal from "./components/UploadScreenshotModal";
 import CookieConsent from "./components/CookieConsent";
 import InstallAppPrompt from "./components/InstallAppPrompt";
 
@@ -33,6 +31,8 @@ const AdLandingPage = lazy(() => import("./components/AdLandingPage"));
 const PrivacyPolicy = lazy(() => import("./components/PrivacyPolicy"));
 const TermsOfService = lazy(() => import("./components/TermsOfService"));
 const AboutPage = lazy(() => import("./components/AboutPage"));
+const HowWeTestPage = lazy(() => import("./components/HowWeTestPage"));
+const AuthorsPage = lazy(() => import("./components/AuthorsPage"));
 const AffiliateDisclosure = lazy(() => import("./components/AffiliateDisclosure"));
 const ContactPage = lazy(() => import("./components/ContactPage"));
 const ProductDetailPage = lazy(() => import("./components/ProductDetailPage"));
@@ -80,7 +80,6 @@ function PageFallback() {
 function HomePage() {
   const [openLogIn, setOpenLogIn] = useState(false);
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
-  const [isScreenshotOpen, setIsScreenshotOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("");
 
   useEffect(() => {
@@ -132,8 +131,8 @@ function HomePage() {
     });
   }, []);
 
-  const scrollToCatalog = () => {
-    const el = document.getElementById("featured-catalog");
+  const scrollToGuides = () => {
+    const el = document.getElementById("top-guides");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
@@ -154,13 +153,6 @@ function HomePage() {
         onClose={() => setIsWishlistOpen(false)}
       />
 
-      {/* Cloudflare R2 Screenshot Upload Modal */}
-      <UploadScreenshotModal
-        isOpen={isScreenshotOpen}
-        onClose={() => setIsScreenshotOpen(false)}
-        defaultCategory="order_proof"
-      />
-
       {/* Main Header */}
       <TopBar
         openLogIn={() => setOpenLogIn(true)}
@@ -168,38 +160,31 @@ function HomePage() {
         onCategorySelect={setSelectedCategory}
       />
 
-      {/* Main Page Flow */}
+      {/* Main Page Flow: Lead with Hero + Top 6 Guides */}
       <main className="flex-1 space-y-2">
-        {/* Promotional Hero Slider */}
-        <HeroBanner onExploreClick={scrollToCatalog} />
+        {/* Editorial Hero with Homepage H1 */}
+        <HeroBanner onExploreClick={scrollToGuides} />
 
-        {/* Quick Category Chips */}
+        {/* Top 6 Buyer Guides Right Below the Hero */}
+        <FeaturedGuidesGrid />
+
+        {/* Quick Category Filter Chips */}
         <CategoryStrip
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
         />
 
-        {/* Editorial Spotlight Banner */}
-        {/* <FlashDealsBar /> */}
-
-        {/* Products Grid with Filter Toolbar */}
+        {/* Reviewed Products Grid with Filter Toolbar */}
         <Carousel
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
         />
 
-        {/* Consumer Value & Trust Propositions */}
+        {/* Editorial Trust & Methodology Links */}
         <TrustFeatures />
 
-        {/* Editorial Product Digest */}
+        {/* WhatsApp Price-Drop Alerts */}
         <DealsNewsletter />
-
-        {/* Three Steps Towards Cashback (Before Footer) */}
-        <CashbackSteps
-          onLoginClick={() => setOpenLogIn(true)}
-          onShopClick={scrollToCatalog}
-          onUploadProof={() => setIsScreenshotOpen(true)}
-        />
       </main>
 
       {/* Comprehensive Footer */}
@@ -224,6 +209,8 @@ function AnimatedRoutes() {
           <Route path="/privacy-policy" element={<PageTransition><PrivacyPolicy /></PageTransition>} />
           <Route path="/terms" element={<PageTransition><TermsOfService /></PageTransition>} />
           <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
+          <Route path="/how-we-test" element={<PageTransition><HowWeTestPage /></PageTransition>} />
+          <Route path="/authors" element={<PageTransition><AuthorsPage /></PageTransition>} />
           <Route path="/affiliate-disclosure" element={<PageTransition><AffiliateDisclosure /></PageTransition>} />
           <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
           <Route path="/profile" element={<PageTransition><UserProfilePage /></PageTransition>} />

@@ -1,31 +1,36 @@
+import { Link } from "react-router-dom";
 import {
   ShieldCheckIcon,
-  ShoppingBagIcon,
+  ArrowTopRightOnSquareIcon,
   ClipboardDocumentCheckIcon,
-  ArrowPathIcon,
+  UserGroupIcon,
 } from "@heroicons/react/24/outline";
 
 export default function TrustFeatures() {
   const features = [
     {
-      icon: <ClipboardDocumentCheckIcon className="w-6 h-6 text-blue-600" />,
-      title: "Independent Research",
-      desc: "Our editorial team evaluates real-world specifications, build quality, and honest user tradeoffs.",
+      icon: <ClipboardDocumentCheckIcon className="w-6 h-6 text-[#F25C05]" />,
+      title: "Transparent Testing Method",
+      desc: "Every product is evaluated on real specifications, Indian use-case fit, and long-term reliability.",
+      link: { to: "/how-we-test", label: "How we test →" },
     },
     {
-      icon: <ShoppingBagIcon className="w-6 h-6 text-amber-500" />,
-      title: "Direct Store Links",
-      desc: "Every recommendation links directly to official Amazon product pages with complete tracking transparency.",
+      icon: <UserGroupIcon className="w-6 h-6 text-blue-600" />,
+      title: "Named Human Editors",
+      desc: "Reviews carry a named editor byline, short bio, and last-updated date instead of anonymous boards.",
+      link: { to: "/authors", label: "Meet the team →" },
     },
     {
       icon: <ShieldCheckIcon className="w-6 h-6 text-emerald-600" />,
-      title: "Unbiased Pros & Cons",
-      desc: "We present balanced strengths, limitations, and specific target audience recommendations for each item.",
+      title: "Honest Pros & Cons",
+      desc: "We highlight real tradeoffs and who should skip a product alongside its strengths.",
+      link: { to: "/about#methodology", label: "Editorial standards →" },
     },
     {
-      icon: <ArrowPathIcon className="w-6 h-6 text-purple-600" />,
-      title: "Storefront Protection",
-      desc: "Official retailers handle order fulfillment, fast shipping, and customer support directly.",
+      icon: <ArrowTopRightOnSquareIcon className="w-6 h-6 text-indigo-600" />,
+      title: "Honest Outbound Links",
+      desc: "Nothing is bought on Yearnit. Every price carries an 'as of' timestamp and links straight to Amazon.in.",
+      link: { to: "/affiliate-disclosure", label: "Affiliate disclosure →" },
     },
   ];
 
@@ -35,17 +40,25 @@ export default function TrustFeatures() {
         {features.map((f, i) => (
           <div
             key={i}
-            className="flex items-start gap-3.5 p-4 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md transition duration-200"
+            className="flex flex-col justify-between p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-md transition duration-200"
           >
-            <div className="p-2.5 rounded-xl bg-gray-50 flex-shrink-0">
-              {f.icon}
+            <div className="flex items-start gap-3.5">
+              <div className="p-2.5 rounded-xl bg-slate-50 flex-shrink-0">
+                {f.icon}
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">{f.title}</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  {f.desc}
+                </p>
+              </div>
             </div>
-            <div>
-              <h4 className="text-sm font-bold text-gray-900">{f.title}</h4>
-              <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                {f.desc}
-              </p>
-            </div>
+            <Link
+              to={f.link.to}
+              className="mt-3 text-xs font-bold text-[#007185] hover:underline self-start"
+            >
+              {f.link.label}
+            </Link>
           </div>
         ))}
       </div>
