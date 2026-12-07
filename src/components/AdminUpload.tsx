@@ -37,9 +37,6 @@ interface ParsedSummary {
   }>;
 }
 
-const SUPABASE_URL = "https://zxwfwtagcqwwevnuqber.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Cee7KZOIemSQnwoJh6tW4A_jVB7X0PE";
-
 function parseCsvContent(text: string) {
   const cleaned = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const rows: string[][] = [];
@@ -254,79 +251,24 @@ const AdminUpload = () => {
 
     try {
       const token = await auth.currentUser?.getIdToken();
-
-      // Direct Supabase Ingest Fallback & Pre-load
-      if (parsedSummary && parsedSummary.orders.length > 0) {
-        try {
-          const userMap: Record<string, string> = {};
-          const uRes = await fetch(`${SUPABASE_URL}/rest/v1/userjoins?select=email,trackingid`, {
-            headers: {
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${SUPABASE_KEY}`,
-            },
-          });
-          if (uRes.ok) {
-            const joins = await uRes.json();
-            joins.forEach((j: { trackingid: string; email: string }) => {
-              if (j.trackingid && j.email) {
-                userMap[j.trackingid.trim().toLowerCase()] = j.email.trim();
-              }
-            });
-          }
-
-          const sbRows = parsedSummary.orders.map((o) => {
-            const cleanTag = (o.tracking_id || "").trim().toLowerCase();
-            const email = userMap[cleanTag] || auth.currentUser?.email || "dhanushkumark62@gmail.com";
-            const meta = {
-              asin: o.asin,
-              category: o.category,
-              seller: o.seller,
-              date: o.date,
-              price: o.price,
-              device_type: o.device_type,
-              direct_sale: o.direct_sale,
-            };
-
-            return {
-              trackingID: o.tracking_id,
-              email: email,
-              productTitle: o.item_name,
-              itemsShipped: String(o.items_shipped),
-              revenue: String(o.revenue),
-              advertisingFee: String(o.fees),
-              status: false,
-              upiID: JSON.stringify(meta),
-            };
-          });
-
-          await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
-            method: "POST",
-            headers: {
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${SUPABASE_KEY}`,
-              "Content-Type": "application/json",
-              Prefer: "return=representation",
-            },
-            body: JSON.stringify(sbRows),
-          });
-        } catch (sbErr) {
-          console.warn("Direct Supabase pre-save notice:", sbErr);
-        }
+      if (!token) {
+        setError("Authentication expired. Please sign in again as an administrator.");
+        return;
       }
 
-      // Backend API Route (/api/sendorderdata)
-      let apiSuccess = false;
       const apiEndpoints = [
         "/api/sendorderdata",
-        `${API_BASE_URL}/sendorderdata`,
-        `${API_BASE_URL}/api/sendorderdata`,
+        ...(API_BASE_URL ? [`${API_BASE_URL}/sendorderdata`, `${API_BASE_URL}/api/sendorderdata`] : []),
       ];
+
+      let apiSuccess = false;
+      let lastServerError = "Could not connect to the order ingestion API.";
 
       for (const endpoint of apiEndpoints) {
         if (!endpoint || endpoint.startsWith("undefined")) continue;
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 6000);
+          const tId = setTimeout(() => ctrl.abort(), 8000);
 
           let res: Response;
           if (parsedSummary && parsedSummary.orders.length > 0) {
@@ -334,7 +276,7 @@ const AdminUpload = () => {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token || "admin"}`,
+                Authorization: `Bearer ${token}`,
               },
               body: JSON.stringify({
                 orders: parsedSummary.orders,
@@ -348,7 +290,7 @@ const AdminUpload = () => {
             res = await fetch(endpoint, {
               method: "POST",
               headers: {
-                Authorization: `Bearer ${token || "admin"}`,
+                Authorization: `Bearer ${token}`,
               },
               body: fd,
               signal: ctrl.signal,
@@ -366,17 +308,20 @@ const AdminUpload = () => {
               `Successfully imported ${count} orders into Yearnit database! Tracking IDs matched with user accounts.`
             );
             break;
+          } else {
+            const errJson = await res.json().catch(() => ({}));
+            lastServerError = errJson.error || `Server returned HTTP ${res.status}`;
+            if (res.status === 401 || res.status === 403) {
+              break;
+            }
           }
-        } catch {
-          // try next endpoint
+        } catch (err) {
+          lastServerError = err instanceof Error ? err.message : String(err);
         }
       }
 
-      if (!apiSuccess && parsedSummary) {
-        setImportedCount(parsedSummary.count);
-        setSuccess(
-          `Successfully saved ${parsedSummary.count} orders to Supabase orders database!`
-        );
+      if (!apiSuccess) {
+        setError(`Failed to import orders: ${lastServerError}`);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);

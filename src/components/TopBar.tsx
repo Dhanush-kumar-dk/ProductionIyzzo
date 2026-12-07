@@ -7,7 +7,7 @@ import { auth } from "../firebase";
 import AdminButton from "./AdminButton";
 import { API_BASE_URL } from "../config/api";
 import { getActiveTrackingId } from "../utils/affiliate";
-import { verifyIsAdmin, isEmailAdmin } from "../utils/admin";
+import { verifyIsAdmin } from "../utils/admin";
 import { getSavedDeals } from "../utils/wishlist";
 import { ShieldCheckIcon, PlusCircleIcon } from "@heroicons/react/24/solid";
 import {
@@ -176,9 +176,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [storedEmail, setStoredEmail] = useState<string | null>(readStoredEmail);
-  const [isAdmin, setIsAdmin] = useState<boolean>(
-    () => localStorage.getItem("isAdmin") === "true" || isEmailAdmin(readStoredEmail())
-  );
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -209,12 +207,12 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
       const email = currentUser.email ?? "";
       localStorage.setItem("email", email);
       setStoredEmail(email);
+      setIsAdmin(false);
 
       try {
         const verified = await verifyIsAdmin(currentUser);
         if (latestUid === currentUser.uid) {
           setIsAdmin(verified);
-          localStorage.setItem("isAdmin", String(verified));
         }
       } catch (err) {
         console.error("Admin verification failed:", err);
@@ -334,11 +332,9 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   /* Derived values */
-  // Until Firebase answers, trust the stored email (avoids a "Sign In" flash);
-  // afterwards trust only Firebase, so an expired session shows as signed out.
   const email = user?.email ?? storedEmail;
   const isLoggedIn = authReady ? !!user : !!storedEmail;
-  const showAdmin = isLoggedIn && (isAdmin || isEmailAdmin(email));
+  const showAdmin = isLoggedIn && isAdmin;
   const userDisplayName =
     user?.displayName?.split(" ")[0] || email?.split("@")[0] || "Member";
   const avatarInitial = (email || "U").charAt(0).toUpperCase();
@@ -601,7 +597,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-800 bg-amber-50/50 hover:bg-amber-100/50 transition text-left"
                   >
                     <UserCircleIcon className="w-4 h-4 text-amber-500" />
-                    My Profile &amp; Settings
+                    My Profile & Settings
                   </button>
                 </div>
               )}

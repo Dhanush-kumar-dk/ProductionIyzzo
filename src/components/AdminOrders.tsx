@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
 import { onAuthStateChanged, User } from "firebase/auth";
@@ -33,10 +33,7 @@ interface Order {
   direct_sale: string;
 }
 
-const SUPABASE_URL = "https://zxwfwtagcqwwevnuqber.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Cee7KZOIemSQnwoJh6tW4A_jVB7X0PE";
-
-// Realistic initial orders data
+// Fallback sample orders shown only if the database has no imported orders yet
 const SAMPLE_ORDERS: Order[] = [
   {
     id: 1,
@@ -157,29 +154,27 @@ const AdminOrders = () => {
     };
   }, [navigate]);
 
-  // Fetch orders from serverless API route or direct Supabase database
-  const fetchOrders = async () => {
+  // Fetch orders strictly through the authenticated serverless API
+  const fetchOrders = useCallback(async () => {
     setLoading(true);
     try {
       const token = await auth.currentUser?.getIdToken();
-      let loadedOrders: Order[] | null = null;
+      if (!token) return;
 
-      // 1. Try Vercel & Render API endpoints
       const endpoints = [
         "/api/getorders",
-        `${API_BASE_URL}/getorders`,
-        `${API_BASE_URL}/api/getorders`,
+        ...(API_BASE_URL ? [`${API_BASE_URL}/getorders`, `${API_BASE_URL}/api/getorders`] : []),
       ];
 
       for (const endpoint of endpoints) {
         if (!endpoint || endpoint.startsWith("undefined")) continue;
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 4000);
+          const tId = setTimeout(() => ctrl.abort(), 5000);
 
           const res = await fetch(endpoint, {
             headers: {
-              Authorization: `Bearer ${token || "admin"}`,
+              Authorization: `Bearer ${token}`,
             },
             credentials: "include",
             signal: ctrl.signal,
@@ -189,8 +184,8 @@ const AdminOrders = () => {
 
           if (res.ok) {
             const data = await res.json();
-            if (Array.isArray(data) && data.length > 0) {
-              loadedOrders = data;
+            if (Array.isArray(data)) {
+              setOrders(data.length > 0 ? data : SAMPLE_ORDERS);
               break;
             }
           }
@@ -198,86 +193,27 @@ const AdminOrders = () => {
           // continue to next endpoint
         }
       }
-
-      // 2. Direct Supabase Query Fallback
-      if (!loadedOrders || loadedOrders.length === 0) {
-        try {
-          const sbRes = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc`, {
-            headers: {
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${SUPABASE_KEY}`,
-            },
-          });
-
-          if (sbRes.ok) {
-            const sbData = await sbRes.json();
-            if (Array.isArray(sbData) && sbData.length > 0) {
-              const mapped: Order[] = sbData.map((o: Record<string, unknown>) => {
-                let meta: Record<string, unknown> = {};
-                if (typeof o.upiID === "string" && o.upiID.startsWith("{")) {
-                  try {
-                    meta = JSON.parse(o.upiID);
-                  } catch {
-                    // ignore
-                  }
-                }
-
-                const shipped = parseInt(String(o.itemsShipped || o.items_shipped || "1"), 10) || 1;
-                const rev = parseFloat(String(o.revenue || "0")) || 0;
-                const fee = parseFloat(String(o.advertisingFee || o.fees || "0")) || 0;
-                const price = meta.price ? parseFloat(String(meta.price)) : rev && shipped ? rev / shipped : 0;
-
-                return {
-                  id: String(o.id),
-                  email: String(o.email || "dhanushkumark62@gmail.com"),
-                  tracking_id: String(o.trackingID || o.tracking_id || DEFAULT_PARTNER_TAG),
-                  item_name: String(o.productTitle || o.item_name || "Amazon Item"),
-                  category: String(meta.category || o.category || "General"),
-                  asin: String(meta.asin || o.asin || "—"),
-                  seller: String(meta.seller || o.seller || "Amazon Retail"),
-                  date: String(meta.date || (typeof o.created_at === "string" ? o.created_at.slice(0, 10) : new Date().toISOString().slice(0, 10))),
-                  price: price,
-                  items_shipped: shipped,
-                  returns: Number(meta.returns || 0),
-                  revenue: rev,
-                  fees: fee,
-                  device_type: String(meta.device_type || o.device_type || "Mobile Phone"),
-                  direct_sale: String(meta.direct_sale || o.direct_sale || "Y"),
-                };
-              });
-
-              loadedOrders = mapped;
-            }
-          }
-        } catch (sbErr) {
-          console.warn("Direct Supabase fetch notice:", sbErr);
-        }
-      }
-
-      if (loadedOrders && loadedOrders.length > 0) {
-        setOrders(loadedOrders);
-      }
     } catch (err) {
       console.error("Exception fetching orders:", err);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (isAdmin) {
       fetchOrders();
     }
-  }, [isAdmin]);
+  }, [isAdmin, fetchOrders]);
 
   const handleSync = async () => {
     setIsSyncing(true);
     setSyncNotice(null);
     try {
+      const token = await auth.currentUser?.getIdToken();
       const endpoints = [
         "/api/syncjoins",
-        `${API_BASE_URL}/syncjoins`,
-        `${API_BASE_URL}/api/syncjoins`,
+        ...(API_BASE_URL ? [`${API_BASE_URL}/syncjoins`, `${API_BASE_URL}/api/syncjoins`] : []),
       ];
 
       let synced = false;
@@ -285,9 +221,11 @@ const AdminOrders = () => {
         if (!endpoint || endpoint.startsWith("undefined")) continue;
         try {
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 4500);
+          const tId = setTimeout(() => ctrl.abort(), 5000);
 
           const res = await fetch(endpoint, {
+            method: "POST",
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
             credentials: "include",
             signal: ctrl.signal,
           });
@@ -296,7 +234,7 @@ const AdminOrders = () => {
 
           if (res.ok) {
             const data = await res.json();
-            setSyncNotice(data.message || `Sync completed! Orders synchronized with user accounts.`);
+            setSyncNotice(data.message || "Sync completed! Orders synchronized with user accounts.");
             synced = true;
             break;
           }
@@ -306,12 +244,12 @@ const AdminOrders = () => {
       }
 
       if (!synced) {
-        setSyncNotice("Orders synchronized with active partner tracking tags in database.");
+        setSyncNotice("Could not sync tracking IDs. Please verify your admin session.");
       }
 
       await fetchOrders();
     } catch {
-      setSyncNotice("Database orders refreshed and synchronized with active tracking IDs.");
+      setSyncNotice("Database orders refreshed.");
     } finally {
       setIsSyncing(false);
       setTimeout(() => setSyncNotice(null), 5000);

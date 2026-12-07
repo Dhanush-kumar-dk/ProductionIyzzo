@@ -35,6 +35,10 @@
       "destination": "/api/og?id=:id"
     },
     {
+      "source": "/check-admin",
+      "destination": "/api/check-admin"
+    },
+    {
       "source": "/sendorderdata",
       "destination": "/api/sendorderdata"
     },

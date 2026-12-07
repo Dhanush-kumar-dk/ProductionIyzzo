@@ -1,77 +1,62 @@
 import { User } from "firebase/auth";
+import { supabase } from "../supabase";
 import { API_BASE_URL } from "../config/api";
 
-// Known administrator emails
-export const ADMIN_EMAILS: string[] = [
-  "dhanushkumark62@gmail.com",
-  "dhanushkumar@gmail.com",
-  "admin@affiliatepulse.io",
-  "admin@izzyo.com",
-  "admin@iyzzo.com",
-];
-
 /**
- * Check if an email address belongs to an admin
+ * Always returns false for synchronous UI hints until async verification completes.
+ * Prevents stale localStorage flags from unlocking admin UI.
  */
-export function isEmailAdmin(email?: string | null): boolean {
-  if (!email) return false;
-  const cleanEmail = email.trim().toLowerCase();
-  
-  if (ADMIN_EMAILS.some((adm) => cleanEmail === adm.toLowerCase())) {
-    return true;
-  }
-  
-  // Any email starting with admin@ or ending with @affiliatepulse.io
-  if (cleanEmail.startsWith("admin@") || cleanEmail.endsWith("@affiliatepulse.io")) {
-    return true;
-  }
-
+export function isEmailAdmin(_email?: string | null): boolean {
   return false;
 }
 
 /**
- * Comprehensive, resilient admin status check.
- * Checks Firebase custom claims, known admin emails, cached admin state,
- * and queries the backend with a strict timeout so users are never falsely locked out.
+ * Verifies admin status strictly against Supabase `public.is_admin_email` RPC
+ * and the backend `/api/check-admin` endpoint. Never trusts stale localStorage.
  */
 export async function verifyIsAdmin(user: User | null): Promise<boolean> {
-  // Check cached admin state from demo or previous verification
-  const cachedAdmin = localStorage.getItem("isAdmin") === "true";
-  const cachedEmail = localStorage.getItem("email");
-
-  if (isEmailAdmin(cachedEmail)) {
-    localStorage.setItem("isAdmin", "true");
-    return true;
+  if (!user || !user.email) {
+    localStorage.removeItem("isAdmin");
+    return false;
   }
 
-  if (!user) {
-    return cachedAdmin;
-  }
+  const cleanEmail = user.email.trim().toLowerCase();
 
-  // 1. Direct email verification
-  if (isEmailAdmin(user.email)) {
-    localStorage.setItem("isAdmin", "true");
-    localStorage.setItem("email", user.email || "");
-    return true;
-  }
-
-  // 2. Firebase token custom claims verification
+  // 1. Check Firebase custom claims
   try {
-    const idTokenResult = await user.getIdTokenResult(true);
-    if (idTokenResult.claims && idTokenResult.claims.admin === true) {
+    const idTokenResult = await user.getIdTokenResult();
+    if (idTokenResult.claims?.admin === true) {
       localStorage.setItem("isAdmin", "true");
       return true;
     }
   } catch (err) {
-    console.warn("Could not inspect user custom claims:", err);
+    console.warn("Could not inspect Firebase custom claims:", err);
   }
 
-  // 3. Query backend /check-admin with a 3.5-second timeout
+  // 2. Check Supabase SECURITY DEFINER RPC `public.is_admin_email`
+  try {
+    const { data, error } = await supabase.rpc("is_admin_email", {
+      check_email: cleanEmail,
+    });
+
+    if (!error && typeof data === "boolean") {
+      if (data) {
+        localStorage.setItem("isAdmin", "true");
+      } else {
+        localStorage.removeItem("isAdmin");
+      }
+      return data;
+    }
+  } catch (err) {
+    console.warn("Supabase is_admin_email RPC check failed:", err);
+  }
+
+  // 3. Fallback: Query backend /api/check-admin
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3500);
-
     const token = await user.getIdToken();
+
     const response = await fetch(`${API_BASE_URL}/check-admin`, {
       method: "GET",
       headers: {
@@ -84,16 +69,19 @@ export async function verifyIsAdmin(user: User | null): Promise<boolean> {
     clearTimeout(timeoutId);
 
     if (response.ok) {
-      const data = await response.json();
-      if (data && data.isAdmin === true) {
+      const result = await response.json();
+      const verified = result?.isAdmin === true;
+      if (verified) {
         localStorage.setItem("isAdmin", "true");
-        return true;
+      } else {
+        localStorage.removeItem("isAdmin");
       }
+      return verified;
     }
   } catch (err) {
-    console.warn("Backend /check-admin check timed out or failed:", err);
+    console.warn("Backend /check-admin check failed:", err);
   }
 
-  // Fallback to cached state
-  return cachedAdmin;
+  localStorage.removeItem("isAdmin");
+  return false;
 }
