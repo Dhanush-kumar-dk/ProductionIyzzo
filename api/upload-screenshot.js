@@ -107,6 +107,7 @@ export default async function handler(req, res) {
       user_id = "anonymous",
       order_id = "",
       filename = "screenshot.png",
+      notes = "",
       folder: requestedFolder,
       slot = "primary",
       product_id = "",
@@ -204,6 +205,7 @@ export default async function handler(req, res) {
         slot,
         folder,
         original_name: String(filename).replace(/[^a-zA-Z0-9._-]/g, "").slice(0, 80),
+        notes: String(notes).replace(/[^\x20-\x7E]/g, " ").trim().slice(0, 500),
       },
     });
 

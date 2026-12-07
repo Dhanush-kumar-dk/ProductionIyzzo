@@ -33,14 +33,17 @@ function fileToBase64DataUrl(file: File): Promise<string> {
 // ─────────────────────────────────────────────
 // Core upload function
 // ─────────────────────────────────────────────
+export interface ScreenshotUploadOptions {
+  category?: string;
+  userId?: string;
+  filename?: string;
+  orderId?: string;
+  notes?: string;
+}
+
 export async function uploadScreenshotToR2(
   file: File,
-  options?: {
-    category?: string;
-    userId?: string;
-    filename?: string;
-    orderId?: string;
-  }
+  options?: ScreenshotUploadOptions
 ): Promise<R2UploadResult> {
   // The backend API expects a JSON body with a base64 data URL
   const image_data = await fileToBase64DataUrl(file);
@@ -56,6 +59,7 @@ export async function uploadScreenshotToR2(
       user_id: options?.userId ?? "anonymous",
       order_id: options?.orderId ?? "",
       filename: options?.filename ?? file.name,
+      notes: options?.notes ?? "",
     }),
   });
 
@@ -118,12 +122,7 @@ export function useScreenshotUpload() {
 
   const upload = async (
     file: File,
-    options?: {
-      category?: string;
-      userId?: string;
-      filename?: string;
-      orderId?: string;
-    }
+    options?: ScreenshotUploadOptions
   ): Promise<R2UploadResult> => {
     setIsUploading(true);
     setError(null);

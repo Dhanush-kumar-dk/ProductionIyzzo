@@ -44,7 +44,7 @@ function setMetaTag(attrName: "name" | "property", attrVal: string, content: str
   element.setAttribute("content", content);
 }
 
-function removeMetaTag(attrName: "name" | "property", attrVal: string) {
+export function removeMetaTag(attrName: "name" | "property", attrVal: string) {
   document.querySelector(`meta[${attrName}="${attrVal}"]`)?.remove();
 }
 
