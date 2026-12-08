@@ -8,10 +8,44 @@
  */
 
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
 import { checkRateLimit, applyRateLimit } from "../api/_ratelimit.js";
 import { cleanText, isInvalidTitle, cleanSlug } from "../api/scrape.js";
 import { getCircuitBreaker } from "../api/_circuit.js";
-import { withGateway } from "../api/_gateway.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const apiDir = path.resolve(__dirname, "../api");
+
+async function loadTsGateway() {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "yearnit-smoke-"));
+  const transpile = (filename) => {
+    const src = fs.readFileSync(path.join(apiDir, filename), "utf8");
+    const out = ts.transpileModule(src, {
+      compilerOptions: {
+        module: ts.ModuleKind.ESNext,
+        target: ts.ScriptTarget.ES2022,
+        esModuleInterop: true,
+      },
+    });
+    const outPath = path.join(tmpDir, filename.replace(/\.ts$/, ".js"));
+    fs.writeFileSync(outPath, out.outputText, "utf8");
+    return outPath;
+  };
+
+  // Copy _ratelimit.js so relative ./_ratelimit.js import works inside temp dir
+  fs.copyFileSync(path.join(apiDir, "_ratelimit.js"), path.join(tmpDir, "_ratelimit.js"));
+  transpile("_adminAuth.ts");
+  const gwPath = transpile("_gateway.ts");
+  const mod = await import(pathToFileURL(gwPath).href);
+  return {
+    withGateway: mod.withGateway,
+    cleanup: () => fs.rmSync(tmpDir, { recursive: true, force: true }),
+  };
+}
 
 async function testRateLimiting() {
   console.log("➡️  Testing Rate Limiter...");
@@ -125,69 +159,74 @@ async function testCircuitBreaker() {
 async function testApiGateway() {
   console.log("➡️  Testing API Gateway Pattern...");
 
+  const { withGateway, cleanup } = await loadTsGateway();
   process.env.ADMIN_API_KEY = "test-secret-key-12345";
 
-  let handlerExecuted = false;
-  const rawHandler = async (req, res) => {
-    handlerExecuted = true;
-    res.status(200).json({ ok: true });
-  };
+  try {
+    let handlerExecuted = false;
+    const rawHandler = async (req, res) => {
+      handlerExecuted = true;
+      res.status(200).json({ ok: true });
+    };
 
-  const gatewayHandler = withGateway(rawHandler, {
-    name: "test-route",
-    allowedMethods: ["POST"],
-    requireAdmin: true,
-  });
+    const gatewayHandler = withGateway(rawHandler, {
+      name: "test-route",
+      allowedMethods: ["POST"],
+      requireAdmin: true,
+    });
 
-  // 1. Test 405 Method Not Allowed
-  const headers1 = {};
-  let status1 = 200;
-  let body1 = null;
-  const mockRes1 = {
-    setHeader: (k, v) => (headers1[k] = v),
-    status: (s) => {
-      status1 = s;
-      return { json: (b) => (body1 = b), end: () => {} };
-    },
-  };
-  await gatewayHandler({ method: "GET", headers: {} }, mockRes1);
-  assert.equal(status1, 405, "Must reject disallowed GET method");
+    // 1. Test 405 Method Not Allowed
+    const headers1 = {};
+    let status1 = 200;
+    let body1 = null;
+    const mockRes1 = {
+      setHeader: (k, v) => (headers1[k] = v),
+      status: (s) => {
+        status1 = s;
+        return { json: (b) => (body1 = b), end: () => {} };
+      },
+    };
+    await gatewayHandler({ method: "GET", headers: {} }, mockRes1);
+    assert.equal(status1, 405, "Must reject disallowed GET method");
 
-  // 2. Test 401 Unauthorized (Missing Admin Key)
-  let status2 = 200;
-  let body2 = null;
-  const mockRes2 = {
-    setHeader: () => {},
-    status: (s) => {
-      status2 = s;
-      return { json: (b) => (body2 = b), end: () => {} };
-    },
-  };
-  await gatewayHandler({ method: "POST", headers: {} }, mockRes2);
-  assert.equal(status2, 401, "Must reject request without Admin API key");
+    // 2. Test 401 Unauthorized (Missing Admin Key)
+    let status2 = 200;
+    let body2 = null;
+    const mockRes2 = {
+      setHeader: () => {},
+      status: (s) => {
+        status2 = s;
+        return { json: (b) => (body2 = b), end: () => {} };
+      },
+    };
+    await gatewayHandler({ method: "POST", headers: {} }, mockRes2);
+    assert.equal(status2, 401, "Must reject request without Admin API key");
 
-  // 3. Test Authorized Request with Bearer Token
-  let status3 = 200;
-  let body3 = null;
-  const mockRes3 = {
-    setHeader: () => {},
-    status: (s) => {
-      status3 = s;
-      return { json: (b) => (body3 = b), end: () => {} };
-    },
-  };
-  await gatewayHandler(
-    {
-      method: "POST",
-      headers: { authorization: "Bearer test-secret-key-12345" },
-    },
-    mockRes3
-  );
-  assert.equal(status3, 200, "Must allow request with valid Admin API key");
-  assert.equal(handlerExecuted, true, "Inner handler must execute");
+    // 3. Test Authorized Request with Bearer Token
+    let status3 = 200;
+    let body3 = null;
+    const mockRes3 = {
+      setHeader: () => {},
+      status: (s) => {
+        status3 = s;
+        return { json: (b) => (body3 = b), end: () => {} };
+      },
+    };
+    await gatewayHandler(
+      {
+        method: "POST",
+        headers: { authorization: "Bearer test-secret-key-12345" },
+      },
+      mockRes3
+    );
+    assert.equal(status3, 200, "Must allow request with valid Admin API key");
+    assert.equal(handlerExecuted, true, "Inner handler must execute");
 
-  delete process.env.ADMIN_API_KEY;
-  console.log("   ✅ API Gateway pattern passed (method guard, admin auth & error boundaries verified).");
+    console.log("   ✅ API Gateway pattern passed (method guard, admin auth & error boundaries verified).");
+  } finally {
+    delete process.env.ADMIN_API_KEY;
+    cleanup();
+  }
 }
 
 async function runAll() {

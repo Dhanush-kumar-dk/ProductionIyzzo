@@ -25,9 +25,13 @@ function pruneMemoryStore() {
 }
 
 export function getClientIp(req) {
+  const vercelFwd = req.headers["x-vercel-forwarded-for"];
+  if (vercelFwd) {
+    return String(Array.isArray(vercelFwd) ? vercelFwd[0] : vercelFwd).split(",")[0].trim();
+  }
   const forwarded = req.headers["x-forwarded-for"];
   if (forwarded) {
-    return forwarded.split(",")[0].trim();
+    return String(Array.isArray(forwarded) ? forwarded[0] : forwarded).split(",")[0].trim();
   }
   return (
     req.headers["x-real-ip"] ||
@@ -138,18 +142,41 @@ export async function checkRateLimit(identifier, options = {}) {
     return upstashResult;
   }
 
+  if (options.failClosed && process.env.VERCEL_ENV === "production") {
+    return {
+      success: false,
+      unavailable: true,
+      limit,
+      remaining: 0,
+      resetTime: Date.now() + windowMs,
+      retryAfter: windowSeconds,
+    };
+  }
+
   // Fallback to in-memory sliding window
   return checkMemory(cacheKey, limit, windowMs);
 }
 
 /**
  * Helper to apply rate limiting in a Vercel Serverless Function
- * @returns {Promise<boolean>} true if allowed, false if rate limited (429 response sent)
+ * @returns {Promise<boolean>} true if allowed, false if rate limited (429/503 response sent)
  */
 export async function applyRateLimit(req, res, options = {}) {
   const ip = getClientIp(req);
   const identifier = options.customKey || ip;
   const result = await checkRateLimit(identifier, options);
+
+  if (result.unavailable) {
+    const unavailablePayload = { success: false, error: "Service temporarily unavailable." };
+    if (typeof res.status === "function") {
+      res.status(503).json(unavailablePayload);
+    } else {
+      res.statusCode = 503;
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify(unavailablePayload));
+    }
+    return false;
+  }
 
   // Set standard rate limit headers
   res.setHeader("X-RateLimit-Limit", String(result.limit));
