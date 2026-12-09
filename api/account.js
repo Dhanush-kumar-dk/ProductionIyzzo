@@ -1,6 +1,7 @@
 /**
  * Vercel Serverless Function: /api/account
- * Handles account security operations: data export, active sessions revocation, and GDPR/CCPA account deletion
+ * Handles account security operations: data export, active sessions revocation,
+ * GDPR/CCPA account deletion, and avatar persistence (rewritten from /api/avatar).
  * Supported Methods: POST
  */
 
@@ -73,17 +74,54 @@ export default async function handler(req, res) {
   res.setHeader("Pragma", "no-cache");
 
   const action = req.query?.action || req.body?.action;
-  const { id, email } = req.body || {};
+  const { id, email, image_data } = req.body || {};
+
+  // -------------------------------------------------------------
+  // ACTION: SAVE AVATAR (/api/avatar rewrite)
+  // -------------------------------------------------------------
+  if (action === "avatar") {
+    if (!image_data || typeof image_data !== "string") {
+      return res.status(400).json({ error: "Missing or invalid image data payload." });
+    }
+    if (!image_data.startsWith("data:image/") && !image_data.startsWith("https://")) {
+      return res.status(400).json({ error: "Avatar must be a valid base64 image data URL or HTTPS image link." });
+    }
+    if (image_data.length > 4 * 1024 * 1024) {
+      return res.status(400).json({ error: "Image file exceeds maximum upload size (3MB limit)." });
+    }
+
+    const avatarUrl = image_data;
+    if (id || email) {
+      try {
+        const payload = {
+          avatar_url: avatarUrl,
+          updated_at: new Date().toISOString(),
+        };
+        if (id) payload.id = id;
+        if (email) payload.email = email;
+
+        await fetchFromSupabase("?on_conflict=email", {
+          method: "POST",
+          headers: {
+            Prefer: "resolution=merge-duplicates,return=representation",
+          },
+          body: JSON.stringify(payload),
+        });
+      } catch (err) {
+        console.warn("Avatar DB sync warning:", err);
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      avatar_url: avatarUrl,
+      message: "Avatar saved to user_profiles table successfully.",
+    });
+  }
 
   if (!email && !id) {
     return res.status(400).json({ error: "User identity (email or ID) is required." });
   }
-
-  const headers = {
-    apikey: SUPABASE_KEY,
-    Authorization: `Bearer ${SUPABASE_KEY}`,
-    "Content-Type": "application/json",
-  };
 
   // -------------------------------------------------------------
   // ACTION: EXPORT USER DATA

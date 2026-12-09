@@ -59,6 +59,14 @@
       "destination": "/api/screenshot?stream=true"
     },
     {
+      "source": "/api/avatar",
+      "destination": "/api/account?action=avatar"
+    },
+    {
+      "source": "/api/lead",
+      "destination": "/api/leads"
+    },
+    {
       "source": "/guides",
       "destination": "/guides/index.html"
     },

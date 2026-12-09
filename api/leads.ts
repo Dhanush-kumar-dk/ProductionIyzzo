@@ -3,13 +3,15 @@ import { createHash } from "node:crypto";
 import { applyRateLimit, getClientIp } from "./_ratelimit.js";
 import { sbFetch } from "./_supabase.js";
 
-const ORIGIN = "https://yearnit.in";
+const ALLOWED_ORIGINS = new Set(["https://yearnit.in", "https://www.yearnit.in"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 interface LeadBody { email?: unknown; source?: unknown; website?: unknown }
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
-  res.setHeader("Access-Control-Allow-Origin", ORIGIN);
+  const reqOrigin = typeof req.headers.origin === "string" ? req.headers.origin : "";
+  const corsOrigin = ALLOWED_ORIGINS.has(reqOrigin) ? reqOrigin : "https://yearnit.in";
+  res.setHeader("Access-Control-Allow-Origin", corsOrigin);
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");

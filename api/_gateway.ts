@@ -38,9 +38,15 @@ export function withGateway(handler: GatewayHandler, options: GatewayOptions = {
       : `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const ip = getClientIp(req);
 
-    // Standard CORS headers
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Credentials", "true");
+    // Standard CORS headers (avoid '*' + Allow-Credentials:true which browsers reject)
+    const origin = typeof req.headers.origin === "string" ? req.headers.origin : "";
+    if (origin && /^https:\/\/([a-z0-9-]+\.)?(yearnit\.in|vercel\.app)$/i.test(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Access-Control-Allow-Credentials", "true");
+      res.setHeader("Vary", "Origin");
+    } else {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+    }
     res.setHeader("Access-Control-Allow-Methods", allowedMethods.join(", "));
     res.setHeader(
       "Access-Control-Allow-Headers",
