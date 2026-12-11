@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
-import TopBar from "./TopBar";
-import LogIn from "./Login";
-import Footer from "./Footer";
+import SiteLayout from "./layout/SiteLayout";
 import ProductCard from "./ProductCard";
 import PriceHistoryTracker from "./PriceHistoryTracker";
+import SaveButton from "./SaveButton";
+import Stars from "./ui/Stars";
 import {
   getProductById,
   getProductByIdAsync,
@@ -17,6 +17,7 @@ import {
 } from "../data/products";
 import type { Product } from "../data/products";
 import { getAuthorById, getAuthorForCategory } from "../data/authors";
+import { SITE_URL } from "../config/api";
 import { buildAffiliateUrl } from "../utils/affiliate";
 import { calculateProductPricing } from "../utils/pricing";
 import { updateSEO } from "../utils/seo";
@@ -36,12 +37,10 @@ import {
 
 /* ───────────────────────── Shared helpers ───────────────────────── */
 
-const SITE_URL = "https://yearnit.in";
 const DEFAULT_CATEGORY = "Everyday Essentials";
 const AMAZON_CTA_CLASS =
-  "bg-[#FFD814] hover:bg-[#F7CA00] active:bg-[#F2BC00] text-slate-950 font-extrabold rounded-xl shadow-xs no-underline border border-[#FCD200]";
-const STAR_PATH =
-  "M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z";
+  "bg-amazon hover:bg-amazon-hover active:bg-amazon-active text-ink-950 font-extrabold rounded-xl shadow-xs border border-amazon-border";
+const LINK_CLASS = "font-semibold text-brand-700 hover:underline underline-offset-2";
 
 const positive = (n: unknown): n is number => typeof n === "number" && n > 0;
 const cleanList = (items?: string[]) => (items ?? []).map((s) => s.trim()).filter(Boolean);
@@ -68,24 +67,6 @@ function resolveSync(key: string, stateProduct: Product | null): Product | null 
   return getProductById(key) ?? stateProduct;
 }
 
-/* ───────────────────────── Page shell (was copy-pasted 3 times) ───────────────────────── */
-
-function PageShell({ children }: { children: ReactNode }) {
-  const [openLogIn, setOpenLogIn] = useState(false);
-  return (
-    <div className="min-h-screen bg-[#F7F9FA] flex flex-col font-poppins text-[#0F1111] selection:bg-orange-200">
-      <TopBar openLogIn={() => setOpenLogIn(true)} />
-      {openLogIn && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-zinc-900/60 z-50 flex items-center justify-center p-3 sm:p-4">
-          <LogIn onClose={() => setOpenLogIn(false)} />
-        </div>
-      )}
-      {children}
-      <Footer />
-    </div>
-  );
-}
-
 /* ───────────────────────── Data / routing container ───────────────────────── */
 
 export default function ProductDetailPage() {
@@ -94,16 +75,15 @@ export default function ProductDetailPage() {
   const location = useLocation();
   const stateProduct = (location.state as { product?: Product } | null)?.product ?? null;
 
-  // `key` records which route id this product was resolved for. That way we never
-  // treat the previous product as the current one for a render (which used to
-  // trigger a canonical redirect back to the OLD product's URL on navigation).
+  // `key` records which route id this product was resolved for, so the previous
+  // product is never treated as the current one (which caused a canonical redirect
+  // back to the OLD product's URL on navigation).
   const [resolved, setResolved] = useState<{ key: string; product: Product | null }>(() => ({
     key: id,
     product: resolveSync(id, stateProduct),
   }));
   const [catalogVersion, setCatalogVersion] = useState(0);
 
-  // New route id: resolve synchronously during render when possible (no spinner flash).
   if (resolved.key !== id) {
     const sync = resolveSync(id, stateProduct);
     if (sync) setResolved({ key: id, product: sync });
@@ -126,7 +106,6 @@ export default function ProductDetailPage() {
     };
   }, [id, resolved.key]);
 
-  // Catalog refreshed elsewhere: pick up fresher product data and related products.
   useEffect(() => {
     const onCatalogUpdated = () => {
       setCatalogVersion((v) => v + 1);
@@ -137,7 +116,6 @@ export default function ProductDetailPage() {
     return () => window.removeEventListener("catalogUpdated", onCatalogUpdated);
   }, [id]);
 
-  // Scroll to top only when the product actually changes (not on URL canonicalisation).
   const productId = product?.id;
   useEffect(() => {
     if (productId) window.scrollTo(0, 0);
@@ -151,46 +129,49 @@ export default function ProductDetailPage() {
     navigate(`${canonicalPath}${search}${hash}`, { replace: true, state: { product } });
   }, [product, canonicalPath, pathname, search, hash, navigate]);
 
-  // One shell for every state, so TopBar/Footer stay mounted between products.
   return (
-    <PageShell>
+    <SiteLayout>
       {!isResolved ? (
-        <main className="flex-1 flex flex-col items-center justify-center gap-3 py-24" aria-busy="true">
-          <div className="w-10 h-10 border-4 border-[#F25C05] border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs text-gray-500 font-medium">Loading review…</p>
-        </main>
+        <ProductSkeleton />
       ) : !product ? (
-        <NotFound onHome={() => navigate("/")} />
+        <ProductNotFound onHome={() => navigate("/")} />
       ) : (
-        <ProductView
-          key={product.id} // fresh gallery/share state per product
-          product={product}
-          isCanonical={pathname === canonicalPath}
-          catalogVersion={catalogVersion}
-        />
+        <ProductView key={product.id} product={product} isCanonical={pathname === canonicalPath} catalogVersion={catalogVersion} />
       )}
-    </PageShell>
+    </SiteLayout>
   );
 }
 
-function NotFound({ onHome }: { onHome: () => void }) {
+/** Layout-shaped placeholder instead of a centred spinner, so the page doesn't jump when it loads. */
+function ProductSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-7xl animate-pulse px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading review">
+      <div className="mb-6 h-4 w-64 rounded bg-ink-100" />
+      <div className="mb-3 h-8 w-3/4 rounded-lg bg-ink-100" />
+      <div className="mb-8 h-4 w-1/2 rounded bg-ink-100" />
+      <div className="grid gap-6 lg:grid-cols-10">
+        <div className="aspect-square rounded-2xl bg-ink-100 lg:col-span-6 lg:aspect-[4/3]" />
+        <div className="h-96 rounded-2xl bg-ink-100 lg:col-span-4" />
+      </div>
+    </div>
+  );
+}
+
+function ProductNotFound({ onHome }: { onHome: () => void }) {
   useEffect(() => {
-    document.title = "Product Review Not Found — Yearnit";
+    document.title = "Review not found | Yearnit";
   }, []);
   return (
-    <main className="flex-1 max-w-4xl mx-auto px-4 py-16 text-center text-gray-900">
-      <div className="bg-white p-8 sm:p-12 rounded-3xl shadow-sm border border-gray-200">
-        <h1 className="text-2xl font-bold text-gray-900 mb-3">Product Review Not Found</h1>
-        <p className="text-sm text-gray-600 mb-6">The product you are looking for may have been updated or moved.</p>
-        <button
-          onClick={onHome}
-          className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#F25C05] hover:bg-[#d94f00] text-white font-bold text-xs rounded-xl shadow-sm transition"
-        >
-          <ArrowLeftIcon className="w-4 h-4" />
-          <span>Back to Yearnit Home</span>
+    <div className="mx-auto max-w-xl px-4 py-20 text-center">
+      <div className="rounded-3xl border border-ink-100 bg-white p-8 shadow-card sm:p-12">
+        <h1 className="mb-3 text-2xl font-bold text-ink-950">Review not found</h1>
+        <p className="mb-6 text-sm text-ink-500">The product you’re looking for may have been updated or moved.</p>
+        <button onClick={onHome} className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700">
+          <ArrowLeftIcon className="h-4 w-4" />
+          Back to home
         </button>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -214,13 +195,11 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
   const [alertTrigger, setAlertTrigger] = useState(0);
   const [isPastVerdict, setIsPastVerdict] = useState(false);
 
-  /* Derived data - computed once per product instead of on every render */
   const affiliateUrl = useMemo(() => buildAffiliateUrl(product.url), [product.url]);
   const pricing = useMemo(() => calculateProductPricing(product.price, product.mrp), [product.price, product.mrp]);
   const relatedProducts = useMemo(
     () => getRelatedProducts(product.id, product.category, 4),
-    // catalogVersion: recompute when the catalog refreshes
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- catalogVersion: recompute when the catalog refreshes
     [product.id, product.category, catalogVersion]
   );
   const author = useMemo(
@@ -279,10 +258,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
       "@type": "Product",
       name: product.name,
       image: galleryImages.slice(0, 3),
-      description:
-        product.summary ||
-        product.shortDetail ||
-        `Independent editorial review, specifications, pros, and cons for ${product.name}.`,
+      description: product.summary || product.shortDetail || `Independent editorial review, specifications, pros, and cons for ${product.name}.`,
       sku: product.id,
       ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
     };
@@ -297,8 +273,8 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
       };
     }
 
-    // Our own editorial review (allowed). Amazon's star rating is NOT marked up as
-    // aggregateRating: Google's rules forbid marking up ratings collected on other sites.
+    // Our own editorial review is allowed. Amazon's star rating is NOT marked up as
+    // aggregateRating: Google forbids marking up ratings collected on other sites.
     if (yearnitScore !== null) {
       productJsonLd.review = {
         "@type": "Review",
@@ -319,19 +295,11 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
 
     updateSEO({
       title: `${product.name} — Yearnit Editorial Review & Price History`,
-      description: `Independent Yearnit verdict, specs, pros, cons, and price history for ${product.name}. ${verdictLineText || product.summary || ""
-        }`.trim(),
+      description: `Independent Yearnit verdict, specs, pros, cons, and price history for ${product.name}. ${verdictLineText || product.summary || ""}`.trim(),
       image: product.image,
       url: canonicalUrl,
       type: "product",
-      keywords: [
-        product.name,
-        `${product.name} review`,
-        `${product.name} price history`,
-        product.category || "Tech Review",
-        "India Review",
-        "Buyer Guide",
-      ],
+      keywords: [product.name, `${product.name} review`, `${product.name} price history`, product.category || "Tech Review", "India Review", "Buyer Guide"],
       jsonLd: [productJsonLd, breadcrumbsJsonLd],
     });
   }, [product, galleryImages, pricing.currentPrice, yearnitScore, verdictLineText, author.name]);
@@ -353,7 +321,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
   const handleShare = useCallback(async () => {
     const shareUrl = getProductCanonicalUrl(product, window.location.origin);
     if (navigator.share) {
-      navigator.share({ title: product.name, url: shareUrl }).catch(() => { });
+      navigator.share({ title: product.name, url: shareUrl }).catch(() => {});
       return;
     }
     try {
@@ -378,74 +346,70 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
 
   return (
     <>
-      <main className="flex-1 max-w-[1320px] w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24">
+      <div className="mx-auto w-full max-w-7xl px-4 py-4 pb-28 sm:px-6 sm:py-6 lg:px-8">
         {/* 1. Breadcrumbs */}
-        <div className="flex items-center justify-between text-xs text-slate-500 mb-4 pb-2 border-b border-slate-200/80 gap-2">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 overflow-x-auto scrollbar-none whitespace-nowrap min-w-0 pr-2">
-            <Link to="/" className="text-[#007185] hover:underline font-medium">
+        <div className="mb-5 flex items-center justify-between gap-2 text-xs text-ink-500">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 overflow-x-auto whitespace-nowrap pr-2 scrollbar-none">
+            <Link to="/" className={LINK_CLASS}>
               Home
             </Link>
-            <span className="text-slate-400" aria-hidden="true">›</span>
+            <span className="text-ink-300" aria-hidden="true">/</span>
             {product.category && (
               <>
-                <Link to="/#featured-catalog" className="text-[#007185] hover:underline font-medium">
+                <Link to="/#featured-catalog" className={LINK_CLASS}>
                   {product.category}
                 </Link>
-                <span className="text-slate-400" aria-hidden="true">›</span>
+                <span className="text-ink-300" aria-hidden="true">/</span>
               </>
             )}
-            <span className="text-slate-700 font-normal truncate max-w-xs sm:max-w-md" aria-current="page">
+            <span className="max-w-xs truncate text-ink-600 sm:max-w-md" aria-current="page">
               {product.name}
             </span>
           </nav>
 
           <button
             onClick={handleBack}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white px-2.5 py-1 rounded-md border border-slate-300 shadow-2xs hover:bg-slate-50 transition flex-shrink-0"
+            className="inline-flex flex-shrink-0 items-center gap-1 rounded-lg border border-ink-200 bg-white px-2.5 py-1 text-xs font-semibold text-ink-600 shadow-2xs transition hover:bg-ink-50 hover:text-ink-900"
             aria-label="Go back"
           >
-            <ArrowLeftIcon className="w-3.5 h-3.5" />
+            <ArrowLeftIcon className="h-3.5 w-3.5" />
             <span className="hidden xs:inline">Back</span>
           </button>
         </div>
 
         {/* 2. Title, byline, rating */}
-        <header className="mb-5 space-y-2.5">
+        <header className="mb-6 space-y-3">
           {product.category && (
-            <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#F25C05] bg-orange-50 border border-orange-200/80 px-2.5 py-0.5 rounded-full">
-              {product.category}
-            </span>
+            <span className="inline-block rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-700">{product.category}</span>
           )}
 
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-950 leading-snug break-words">{product.name}</h1>
+          <h1 className="break-words text-2xl font-extrabold leading-snug tracking-tight text-ink-950 lg:text-[34px]">{product.name}</h1>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
-            <Link to="/authors" className="inline-flex items-center gap-2 font-bold text-slate-900 hover:text-[#F25C05] no-underline">
-              <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#F25C05] to-[#FF8A00] text-white text-[10px] font-black flex items-center justify-center">
-                {author.initials}
-              </span>
-              <span>Reviewed by {author.name}</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-600">
+            <Link to="/authors" className="inline-flex items-center gap-2 font-bold text-ink-900 hover:text-brand-700">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-[10px] font-black text-white">{author.initials}</span>
+              Reviewed by {author.name}
             </Link>
             <Dot />
             <span>{author.role}</span>
             <Dot />
-            <span className="inline-flex items-center gap-1 text-slate-500">
-              <ClockIcon className="w-3.5 h-3.5 text-slate-400" />
-              <span>Updated {lastUpdated}</span>
+            <span className="inline-flex items-center gap-1 text-ink-500">
+              <ClockIcon className="h-3.5 w-3.5 text-ink-400" />
+              Updated {lastUpdated}
             </span>
             <Dot />
-            <Link to="/how-we-test" className="inline-flex items-center gap-1 font-semibold text-[#007185] hover:underline">
-              <BeakerIcon className="w-3.5 h-3.5" />
-              <span>How we test</span>
+            <Link to="/how-we-test" className={`inline-flex items-center gap-1 ${LINK_CLASS}`}>
+              <BeakerIcon className="h-3.5 w-3.5" />
+              How we test
             </Link>
 
             {rating !== null && ratingCount !== null && (
               <>
                 <Dot />
                 <div className="inline-flex items-center gap-1.5">
-                  <Stars rating={rating} label={`Rated ${rating.toFixed(1)} out of 5 from ${ratingCount} ratings`} />
-                  <span aria-hidden="true" className="font-bold text-slate-900">{rating.toFixed(1)}</span>
-                  <span aria-hidden="true" className="text-slate-500">({ratingCount.toLocaleString("en-IN")} ratings)</span>
+                  <Stars rating={rating} className="h-3.5 w-3.5" label={`Rated ${rating.toFixed(1)} out of 5 from ${ratingCount} Amazon ratings`} />
+                  <span aria-hidden="true" className="font-bold text-ink-900">{rating.toFixed(1)}</span>
+                  <span aria-hidden="true" className="text-ink-500">({ratingCount.toLocaleString("en-IN")} ratings)</span>
                 </div>
               </>
             )}
@@ -453,11 +417,11 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
         </header>
 
         {/* 3. Gallery (60%) + verdict card (40%) */}
-        <div className="grid grid-cols-1 lg:grid-cols-10 gap-6 lg:gap-8 items-start mb-8">
-          <div className="lg:col-span-6 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/90 shadow-xs">
-            <div className="flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 items-start">
+        <div className="mb-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-10 lg:gap-8">
+          <div className="rounded-3xl border border-ink-100 bg-white p-4 shadow-card sm:p-6 lg:col-span-6">
+            <div className="flex flex-col-reverse items-start gap-3 sm:flex-row sm:gap-4">
               {galleryImages.length > 1 && (
-                <div className="flex sm:flex-col gap-2 overflow-x-auto sm:overflow-y-auto max-h-[460px] pb-1 sm:pb-0 scrollbar-thin flex-shrink-0 w-full sm:w-16">
+                <div className="flex max-h-[460px] w-full flex-shrink-0 gap-2 overflow-x-auto pb-1 sm:w-16 sm:flex-col sm:overflow-y-auto sm:pb-0">
                   {galleryImages.map((img, idx) => (
                     <button
                       key={img}
@@ -465,18 +429,17 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
                       onMouseEnter={() => setSelectedImage(img)}
                       aria-label={`Show image ${idx + 1} of ${galleryImages.length}`}
                       aria-pressed={activeImage === img}
-                      className={`w-14 h-14 sm:w-16 sm:h-16 rounded-lg border-2 p-1 bg-white overflow-hidden transition-all duration-150 flex-shrink-0 flex items-center justify-center ${activeImage === img
-                          ? "border-[#F25C05] ring-1 ring-[#F25C05] shadow-xs"
-                          : "border-slate-200 hover:border-slate-400 opacity-80 hover:opacity-100"
-                        }`}
+                      className={`flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-white p-1 transition sm:h-16 sm:w-16 ${
+                        activeImage === img ? "border-brand-500 shadow-xs" : "border-ink-100 opacity-80 hover:border-ink-300 hover:opacity-100"
+                      }`}
                     >
-                      <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain mix-blend-multiply" />
+                      <img src={img} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain mix-blend-multiply" />
                     </button>
                   ))}
                 </div>
               )}
 
-              <div className="relative flex-1 w-full aspect-square max-h-[480px] bg-white rounded-xl p-4 sm:p-6 border border-slate-100 flex items-center justify-center overflow-hidden group">
+              <div className="group relative flex aspect-square max-h-[480px] w-full flex-1 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-ink-50 to-white p-4 sm:p-6">
                 {/* Main image is the page's LCP element: load it eagerly with high priority */}
                 <img
                   src={activeImage}
@@ -484,47 +447,42 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className="w-full h-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+                  className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
                 />
 
                 {product.editorBadge && (
-                  <div className="absolute top-3 left-3 z-10 bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-xs">
+                  <div className="absolute left-3 top-3 z-10 rounded-full bg-ink-950 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-xs">
                     {product.editorBadge}
                   </div>
                 )}
 
                 <button
                   onClick={handleShare}
-                  className="absolute top-3 right-3 p-2 bg-white/90 hover:bg-white text-slate-600 hover:text-slate-900 rounded-full border border-slate-200 shadow-2xs transition"
+                  className="absolute right-3 top-3 rounded-full border border-ink-100 bg-white/90 p-2 text-ink-600 shadow-2xs transition hover:bg-white hover:text-ink-900"
                   title="Share review"
                   aria-label="Share review"
                 >
-                  <ShareIcon className="w-4 h-4" />
+                  <ShareIcon className="h-4 w-4" />
                 </button>
                 <div role="status" aria-live="polite">
-                  {isCopied && (
-                    <div className="absolute top-12 right-3 bg-slate-900 text-white text-[11px] px-2 py-1 rounded shadow-md">Link copied!</div>
-                  )}
+                  {isCopied && <div className="absolute right-3 top-12 rounded bg-ink-900 px-2 py-1 text-[11px] text-white shadow-md">Link copied!</div>}
                 </div>
               </div>
             </div>
           </div>
 
-          <aside ref={verdictCardRef} className="lg:col-span-4 lg:sticky lg:top-24">
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-4">
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+          <aside ref={verdictCardRef} className="lg:sticky lg:top-32 lg:col-span-4">
+            <div className="space-y-4 rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-6">
+              <div className="flex items-start justify-between gap-3 border-b border-ink-100 pb-4">
                 <div className="space-y-1">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#F25C05]">
-                    <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-[#F25C05] text-white text-[9px] font-black">Y</span>
-                    <span>Yearnit Verdict</span>
-                  </span>
-                  {verdictLineText && <h2 className="text-base sm:text-lg font-extrabold text-slate-950 leading-snug">{verdictLineText}</h2>}
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600">Yearnit verdict</span>
+                  {verdictLineText && <h2 className="text-base font-extrabold leading-snug text-ink-950 sm:text-lg">{verdictLineText}</h2>}
                 </div>
 
                 {yearnitScore !== null && (
-                  <div className="flex-shrink-0 rounded-2xl bg-slate-950 text-white px-3.5 py-2 text-center shadow-xs" aria-label={`Yearnit score ${yearnitScore.toFixed(1)} out of 10`}>
-                    <div aria-hidden="true" className="text-xl sm:text-2xl font-black leading-none text-[#FF8A00]">{yearnitScore.toFixed(1)}</div>
-                    <div aria-hidden="true" className="text-[10px] font-bold text-slate-300 uppercase tracking-wider mt-0.5">/ 10</div>
+                  <div className="flex-shrink-0 rounded-2xl bg-ink-950 px-3.5 py-2 text-center shadow-xs" aria-label={`Yearnit score ${yearnitScore.toFixed(1)} out of 10`}>
+                    <div aria-hidden="true" className="text-2xl font-black leading-none text-amber-300">{yearnitScore.toFixed(1)}</div>
+                    <div aria-hidden="true" className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-300">/ 10</div>
                   </div>
                 )}
               </div>
@@ -545,46 +503,47 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
               )}
 
               {pricing.formattedPrice && (
-                <div className="pt-1 pb-2 border-t border-slate-100">
-                  <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">{pricing.formattedPrice}</span>
+                <div className="border-t border-ink-100 pb-1 pt-3">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="text-3xl font-black tracking-tight text-ink-950">{pricing.formattedPrice}</span>
                     {pricing.formattedMrp && (
-                      <span className="text-sm text-slate-400 line-through">
+                      <span className="text-sm text-ink-400 line-through">
                         <span className="sr-only">MRP </span>
                         {pricing.formattedMrp}
                       </span>
                     )}
-                    {pricing.discountPercent && (
-                      <span className="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">{pricing.discountPercent}% off</span>
-                    )}
+                    {pricing.discountPercent && <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-extrabold text-emerald-800">{pricing.discountPercent}% off</span>}
                   </div>
-                  {pricing.formattedSavings && <p className="text-xs font-semibold text-emerald-700 mt-0.5">You save {pricing.formattedSavings} off MRP</p>}
-                  <p className="text-[11px] text-slate-500 mt-1.5">Price as of {priceAsOf} on Amazon.in. Prices may change.</p>
+                  {pricing.formattedSavings && <p className="mt-0.5 text-xs font-semibold text-emerald-700">You save {pricing.formattedSavings} off MRP</p>}
+                  <p className="mt-1.5 text-[11px] text-ink-500">Price as of {priceAsOf} on Amazon.in. Prices may change.</p>
                 </div>
               )}
 
               <div className="space-y-2.5">
-                <AmazonLink href={affiliateUrl} onClick={handleCheckPrice} className={`w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm hover:shadow-sm transition ${AMAZON_CTA_CLASS}`}>
+                <AmazonLink href={affiliateUrl} onClick={handleCheckPrice} className={`inline-flex w-full items-center justify-center gap-2 px-4 py-3.5 text-sm transition hover:shadow-sm ${AMAZON_CTA_CLASS}`}>
                   <span>Check price on Amazon</span>
-                  <ArrowTopRightOnSquareIcon className="w-4 h-4 flex-shrink-0" />
+                  <ArrowTopRightOnSquareIcon className="h-4 w-4 flex-shrink-0" />
                 </AmazonLink>
 
-                <p className="text-[11px] text-center text-slate-500 font-medium">Opens Amazon.in · Same price, no extra cost to you</p>
+                <p className="text-center text-[11px] font-medium text-ink-500">Opens Amazon.in · Same price, no extra cost to you</p>
 
-                {pricing.currentPrice !== null && (
-                  <button
-                    type="button"
-                    onClick={handleOpenAlert}
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs sm:text-sm rounded-xl border border-slate-200 transition"
-                  >
-                    <BellAlertIcon className="w-4 h-4 text-[#F25C05]" />
-                    <span>Set price-drop alert</span>
-                  </button>
-                )}
+                <div className="grid grid-cols-2 gap-2">
+                  <SaveButton product={product} variant="pill" />
+                  {pricing.currentPrice !== null && (
+                    <button
+                      type="button"
+                      onClick={handleOpenAlert}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-ink-200 bg-white px-3 py-2.5 text-xs font-bold text-ink-800 transition hover:border-ink-300 hover:bg-ink-50 sm:text-sm"
+                    >
+                      <BellAlertIcon className="h-4 w-4 text-brand-600" />
+                      Price alert
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 text-center">
-                <Link to="/affiliate-disclosure" className="text-[11px] text-slate-500 hover:text-[#007185] hover:underline">
+              <div className="border-t border-ink-100 pt-3 text-center">
+                <Link to="/affiliate-disclosure" className="text-[11px] text-ink-500 hover:text-brand-700 hover:underline">
                   As an Amazon Associate, Yearnit earns from qualifying purchases.
                 </Link>
               </div>
@@ -595,10 +554,10 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
         {/* 4. Editorial summary */}
         {(product.summary || highlightBullets.length > 0) && (
           <Section>
-            <h2 className="text-base sm:text-lg font-bold text-slate-950 mb-4">Editorial Summary &amp; Key Highlights</h2>
-            {product.summary && <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">{product.summary}</p>}
+            <h2 className="mb-4 text-lg font-bold text-ink-950">Editorial summary &amp; key highlights</h2>
+            {product.summary && <p className="mb-4 text-sm leading-relaxed text-ink-700">{product.summary}</p>}
             {highlightBullets.length > 0 && (
-              <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed list-disc pl-5">
+              <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-700 marker:text-brand-400">
                 {highlightBullets.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
@@ -613,39 +572,39 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
         {/* 6. Specifications */}
         {specs.length > 0 && (
           <Section>
-            <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-200">
-              <h2 className="text-base sm:text-lg font-bold text-slate-950 flex items-center gap-2">
-                <SparklesIcon className="w-5 h-5 text-[#F25C05]" />
-                <span>Technical Details &amp; Specifications</span>
+            <div className="mb-4 flex items-center justify-between border-b border-ink-100 pb-4">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-ink-950">
+                <SparklesIcon className="h-5 w-5 text-brand-500" />
+                Specifications
               </h2>
-              <span className="text-xs text-slate-500">Manufacturer Specifications</span>
+              <span className="text-xs text-ink-500">From the manufacturer</span>
             </div>
-            <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-8 text-xs sm:text-sm">
+            <dl className="grid grid-cols-1 gap-x-8 text-sm md:grid-cols-2">
               {specs.map(([key, value], idx) => (
-                <div key={key} className={`flex justify-between gap-3 py-2.5 px-3 rounded-lg border-b border-slate-100 ${idx % 2 === 0 ? "bg-slate-50/70" : "bg-white"}`}>
-                  <dt className="text-slate-600 font-medium">{key}</dt>
-                  <dd className="text-slate-950 font-semibold text-right max-w-[60%] m-0">{value}</dd>
+                <div key={key} className={`flex justify-between gap-3 rounded-lg px-3 py-2.5 ${idx % 2 === 0 ? "bg-ink-50/70" : "bg-white"}`}>
+                  <dt className="font-medium text-ink-600">{key}</dt>
+                  <dd className="m-0 max-w-[60%] text-right font-semibold text-ink-950">{value}</dd>
                 </div>
               ))}
             </dl>
           </Section>
         )}
 
-        {/* 7. Pros & cons (hidden when both lists are empty - previously an empty array still showed the box) */}
+        {/* 7. Pros & cons */}
         {(pros.length > 0 || cons.length > 0) && (
           <Section>
-            <div className="pb-3 mb-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="mb-5 flex flex-col justify-between gap-2 border-b border-ink-100 pb-3 sm:flex-row sm:items-center">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-950">Pros &amp; Cons Breakdown</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Independent assessment of strengths and limitations by {author.name}.</p>
+                <h2 className="text-lg font-bold text-ink-950">Pros &amp; cons</h2>
+                <p className="mt-0.5 text-xs text-ink-500">Independent assessment by {author.name}.</p>
               </div>
-              <Link to="/how-we-test" className="text-xs font-semibold text-[#007185] hover:underline">
+              <Link to="/how-we-test" className={`text-xs ${LINK_CLASS}`}>
                 Read our testing methodology →
               </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {pros.length > 0 && <BulletBox tone="good" title="Strengths" items={pros} />}
-              {cons.length > 0 && <BulletBox tone="warn" title="Tradeoffs to Keep in Mind" items={cons} />}
+              {cons.length > 0 && <BulletBox tone="warn" title="Trade-offs to keep in mind" items={cons} />}
             </div>
           </Section>
         )}
@@ -653,26 +612,25 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
         {/* 8. Buyer feedback */}
         {feedback && (
           <Section>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-200">
+            <div className="mb-5 flex flex-col justify-between gap-2 border-b border-ink-100 pb-4 sm:flex-row sm:items-center">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-950 flex items-center gap-2">
-                  <ChatBubbleLeftRightIcon className="w-5 h-5 text-[#F25C05]" />
-                  <span>What Long-Term Buyers Say</span>
+                <h2 className="flex items-center gap-2 text-lg font-bold text-ink-950">
+                  <ChatBubbleLeftRightIcon className="h-5 w-5 text-brand-500" />
+                  What long-term buyers say
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">Original Yearnit synthesis of recurring post-purchase owner themes.</p>
+                <p className="mt-0.5 text-xs text-ink-500">Yearnit’s summary of recurring owner feedback.</p>
               </div>
-              {/* This link was the only Amazon CTA without click tracking */}
-              <AmazonLink href={affiliateUrl} onClick={handleCheckPrice} className="text-xs font-bold text-[#007185] hover:underline inline-flex items-center gap-1">
+              <AmazonLink href={affiliateUrl} onClick={handleCheckPrice} className={`inline-flex items-center gap-1 text-xs ${LINK_CLASS}`}>
                 <span>Check price on Amazon</span>
-                <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
+                <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
               </AmazonLink>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed mb-5">{feedback.overview}</p>
+            <p className="mb-5 text-sm leading-relaxed text-ink-700">{feedback.overview}</p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {feedback.praisedFor.length > 0 && <PlainList title="Frequently Praised" items={feedback.praisedFor} />}
-              {feedback.commonComplaints.length > 0 && <PlainList title="Common Buyer Caveats" items={feedback.commonComplaints} />}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {feedback.praisedFor.length > 0 && <PlainList title="Frequently praised" items={feedback.praisedFor} />}
+              {feedback.commonComplaints.length > 0 && <PlainList title="Common complaints" items={feedback.commonComplaints} />}
             </div>
           </Section>
         )}
@@ -680,43 +638,45 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
         {/* 9. Related products */}
         {relatedProducts.length > 0 && (
           <section className="mb-8">
-            <div className="flex items-center justify-between mb-4">
+            <div className="mb-4 flex items-end justify-between gap-4">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-950">More Reviewed Picks in {product.category || "This Category"}</h2>
-                <p className="text-xs text-slate-500">Compare alternatives before checking live prices on Amazon.in</p>
+                <h2 className="text-lg font-bold text-ink-950">More in {product.category || "this category"}</h2>
+                <p className="text-xs text-ink-500">Compare alternatives before you buy.</p>
               </div>
-              <Link to="/#featured-catalog" className="text-xs font-semibold text-[#007185] hover:underline">
-                View all reviewed products ›
+              <Link to="/#featured-catalog" className={`flex-shrink-0 text-xs ${LINK_CLASS}`}>
+                View all →
               </Link>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
           </section>
         )}
-      </main>
+      </div>
 
-      {/* Sticky bottom bar: always on mobile; on desktop once past the verdict card.
-          `invisible` (not just translate) keeps hidden links out of the keyboard tab order. */}
+      {/* Sticky buy bar: always on mobile; on desktop once past the verdict card.
+          `invisible` (not just translate) keeps hidden links out of the tab order. */}
       <div
-        className={`fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 shadow-2xl pb-safe transition-[transform,visibility] duration-200 ${isPastVerdict ? "translate-y-0" : "sm:translate-y-full sm:invisible"
-          }`}
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink-100 bg-white/95 pb-safe shadow-[0_-8px_24px_-12px_rgb(11_16_51/0.2)] backdrop-blur-md transition-[transform,visibility] duration-200 ${
+          isPastVerdict ? "translate-y-0" : "sm:invisible sm:translate-y-full"
+        }`}
       >
-        <div className="max-w-[1320px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-3 min-w-0 flex-1">
-            <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">{product.name}</span>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 pt-2.5 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+            <span className="truncate text-xs font-bold text-ink-900 sm:text-sm">{product.name}</span>
             {pricing.formattedPrice && (
-              <div className="flex items-baseline gap-1.5 flex-shrink-0 flex-wrap">
-                <span className="text-sm sm:text-base font-black text-slate-950">{pricing.formattedPrice}</span>
-                <span className="text-[10px] sm:text-[11px] text-slate-500">Price as of {priceAsOf}</span>
+              <div className="flex flex-shrink-0 flex-wrap items-baseline gap-1.5">
+                <span className="text-sm font-black text-ink-950 sm:text-base">{pricing.formattedPrice}</span>
+                <span className="text-[10px] text-ink-500 sm:text-[11px]">as of {priceAsOf}</span>
               </div>
             )}
           </div>
-          <AmazonLink href={affiliateUrl} onClick={handleCheckPrice} className={`flex-shrink-0 inline-flex items-center justify-center gap-1.5 py-2 sm:py-2.5 px-4 sm:px-5 text-xs sm:text-sm ${AMAZON_CTA_CLASS}`}>
-            <span>Check price on Amazon</span>
-            <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5 flex-shrink-0" />
+          <SaveButton product={product} className="hidden flex-shrink-0 sm:grid" />
+          <AmazonLink href={affiliateUrl} onClick={handleCheckPrice} className={`inline-flex flex-shrink-0 items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:px-5 sm:text-sm ${AMAZON_CTA_CLASS}`}>
+            <span>Check price</span>
+            <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5 flex-shrink-0" />
           </AmazonLink>
         </div>
       </div>
@@ -727,13 +687,13 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
 /* ───────────────────────── Small presentational pieces ───────────────────────── */
 
 const Dot = () => (
-  <span className="text-slate-400 hidden sm:inline" aria-hidden="true">
+  <span className="hidden text-ink-300 sm:inline" aria-hidden="true">
     •
   </span>
 );
 
 function Section({ children }: { children: ReactNode }) {
-  return <section className="bg-white rounded-2xl p-5 sm:p-7 shadow-xs border border-slate-200/90 mb-8">{children}</section>;
+  return <section className="mb-8 rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-7">{children}</section>;
 }
 
 function AmazonLink({ href, onClick, className, children }: { href: string; onClick: () => void; className: string; children: ReactNode }) {
@@ -745,23 +705,6 @@ function AmazonLink({ href, onClick, className, children }: { href: string; onCl
   );
 }
 
-function Stars({ rating, label }: { rating: number; label: string }) {
-  return (
-    <div className="flex items-center" role="img" aria-label={label}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <svg
-          key={i}
-          aria-hidden="true"
-          viewBox="0 0 20 20"
-          className={`w-3.5 h-3.5 ${i < Math.floor(rating) ? "fill-[#FFA41C]" : i < rating ? "fill-[#FFA41C]/60" : "fill-gray-200"}`}
-        >
-          <path d={STAR_PATH} />
-        </svg>
-      ))}
-    </div>
-  );
-}
-
 const TONES = {
   good: { box: "bg-emerald-50/70 border-emerald-200/60", icon: "text-emerald-600", label: "text-emerald-900", panel: "bg-emerald-50/60 border-emerald-200/70", head: "text-emerald-800", bullet: "text-emerald-600", Icon: CheckCircleIcon },
   warn: { box: "bg-amber-50/70 border-amber-200/60", icon: "text-amber-600", label: "text-amber-900", panel: "bg-amber-50/60 border-amber-200/70", head: "text-amber-800", bullet: "text-amber-600", Icon: ExclamationTriangleIcon },
@@ -770,9 +713,9 @@ const TONES = {
 function Callout({ tone, label, children }: { tone: keyof typeof TONES; label: string; children: ReactNode }) {
   const t = TONES[tone];
   return (
-    <div className={`flex items-start gap-2 border rounded-xl px-3 py-2 ${t.box}`}>
-      <t.Icon className={`w-4 h-4 flex-shrink-0 mt-0.5 ${t.icon}`} />
-      <p className="text-slate-800 leading-snug m-0">
+    <div className={`flex items-start gap-2 rounded-xl border px-3 py-2 ${t.box}`}>
+      <t.Icon className={`mt-0.5 h-4 w-4 flex-shrink-0 ${t.icon}`} />
+      <p className="m-0 leading-snug text-ink-800">
         <strong className={t.label}>{label}</strong> {children}
       </p>
     </div>
@@ -782,12 +725,12 @@ function Callout({ tone, label, children }: { tone: keyof typeof TONES; label: s
 function BulletBox({ tone, title, items }: { tone: keyof typeof TONES; title: string; items: string[] }) {
   const t = TONES[tone];
   return (
-    <div className={`rounded-xl p-4 sm:p-5 border ${t.panel}`}>
-      <h3 className={`text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-1.5 ${t.head}`}>
-        <t.Icon className={`w-4 h-4 ${t.icon}`} />
-        <span>{title}</span>
+    <div className={`rounded-2xl border p-4 sm:p-5 ${t.panel}`}>
+      <h3 className={`mb-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider ${t.head}`}>
+        <t.Icon className={`h-4 w-4 ${t.icon}`} />
+        {title}
       </h3>
-      <ul className="space-y-2 text-xs sm:text-[13px] text-slate-800">
+      <ul className="space-y-2 text-sm text-ink-800">
         {items.map((item, idx) => (
           <li key={idx} className="flex items-start gap-2">
             <span className={`font-bold ${t.bullet}`} aria-hidden="true">•</span>
@@ -801,9 +744,9 @@ function BulletBox({ tone, title, items }: { tone: keyof typeof TONES; title: st
 
 function PlainList({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-      <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">{title}</h3>
-      <ul className="space-y-1.5 text-xs text-slate-700 list-disc pl-4">
+    <div className="rounded-2xl border border-ink-100 bg-ink-50 p-4">
+      <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-900">{title}</h3>
+      <ul className="list-disc space-y-1.5 pl-4 text-sm text-ink-700">
         {items.map((item, idx) => (
           <li key={idx}>{item}</li>
         ))}

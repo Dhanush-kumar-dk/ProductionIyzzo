@@ -219,7 +219,7 @@ export default function AboutPage() {
             </p>
 
             {/* Section 1: Overview & Service Mission */}
-            <section id="overview" className="space-y-3 pt-2">
+            <section id="overview" className="space-y-4 pt-2">
               <h2 className="text-base sm:text-lg font-bold text-[#0F1111] border-b border-[#E7E7E7] pb-1.5">
                 1. Overview & Service Mission
               </h2>
@@ -232,7 +232,7 @@ export default function AboutPage() {
             </section>
 
             {/* Section 2: Amazon Associates Operating Disclosure */}
-            <section id="affiliate-disclosure" className="space-y-3 pt-2">
+            <section id="affiliate-disclosure" className="space-y-4 pt-2">
               <h2 className="text-base sm:text-lg font-bold text-[#0F1111] border-b border-[#E7E7E7] pb-1.5">
                 2. Amazon Associates Program Operating Disclosure
               </h2>
@@ -259,7 +259,7 @@ export default function AboutPage() {
             </section>
 
             {/* Section 3: Non-Affiliation & Trademarks */}
-            <section id="non-affiliation" className="space-y-3 pt-2">
+            <section id="non-affiliation" className="space-y-4 pt-2">
               <h2 className="text-base sm:text-lg font-bold text-[#0F1111] border-b border-[#E7E7E7] pb-1.5">
                 3. Non-Affiliation & Trademark Notice
               </h2>
@@ -272,7 +272,7 @@ export default function AboutPage() {
             </section>
 
             {/* Section 4: Pricing & Availability Terms */}
-            <section id="pricing-disclaimer" className="space-y-3 pt-2">
+            <section id="pricing-disclaimer" className="space-y-4 pt-2">
               <h2 className="text-base sm:text-lg font-bold text-[#0F1111] border-b border-[#E7E7E7] pb-1.5">
                 4. Pricing & Product Availability Terms
               </h2>
@@ -285,7 +285,7 @@ export default function AboutPage() {
             </section>
 
             {/* Section 5: Editorial Review Methodology */}
-            <section id="methodology" className="space-y-3 pt-2">
+            <section id="methodology" className="space-y-4 pt-2">
               <h2 className="text-base sm:text-lg font-bold text-[#0F1111] border-b border-[#E7E7E7] pb-1.5">
                 5. Editorial Review Methodology & Standards
               </h2>
@@ -312,7 +312,7 @@ export default function AboutPage() {
             </section>
 
             {/* Section 6: Children's Online Privacy & User Age */}
-            <section id="age-eligibility" className="space-y-3 pt-2">
+            <section id="age-eligibility" className="space-y-4 pt-2">
               <h2 className="text-base sm:text-lg font-bold text-[#0F1111] border-b border-[#E7E7E7] pb-1.5">
                 6. Children's Online Privacy & User Age Eligibility
               </h2>
@@ -325,7 +325,7 @@ export default function AboutPage() {
             </section>
 
             {/* Section 7: Disclaimer of Warranties & Limitation of Liability */}
-            <section id="liability" className="space-y-3 pt-2">
+            <section id="liability" className="space-y-4 pt-2">
               <h2 className="text-base sm:text-lg font-bold text-[#0F1111] border-b border-[#E7E7E7] pb-1.5">
                 7. Disclaimer of Warranties & Limitation of Liability
               </h2>
@@ -338,14 +338,14 @@ export default function AboutPage() {
             </section>
 
             {/* Section 8: Grievance Officer & Contact Information */}
-            <section id="contact" className="space-y-3 pt-2">
+            <section id="contact" className="space-y-4 pt-2">
               <h2 className="text-base sm:text-lg font-bold text-[#0F1111] border-b border-[#E7E7E7] pb-1.5">
                 8. Grievance Officer & Contact Information
               </h2>
               <p className="text-xs sm:text-sm text-[#333333]">
                 For editorial inquiries, compliance clarifications, copyright claims, or consumer grievances under the Information Technology Act, 2000, please contact our designated representative:
               </p>
-              <div className="bg-[#F7FAFA] border border-[#D5D9D9] rounded-lg p-4 text-xs sm:text-sm text-[#333333] space-y-1">
+              <div className="bg-[#F7FAFA] border border-[#D5D9D9] rounded-lg p-4 text-xs sm:text-sm text-[#333333] space-y-1.5">
                 <p><strong>Entity:</strong> Yearnit Editorial & Compliance Team</p>
                 <p><strong>Official Domain:</strong> <a href="https://yearnit.in" className="text-[#007185] hover:underline">https://yearnit.in</a></p>
                 <p><strong>Direct Email:</strong> <a href="mailto:support@yearnit.in" className="text-[#007185] hover:underline font-semibold">support@yearnit.in</a></p>

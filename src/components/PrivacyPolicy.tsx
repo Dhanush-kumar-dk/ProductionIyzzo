@@ -80,7 +80,7 @@ export default function PrivacyPolicy() {
           </div>
 
           {/* Introduction */}
-          <div className="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50/70 p-5 rounded-2xl border border-slate-200/60">
+          <div className="space-y-4 text-xs sm:text-sm text-slate-600 leading-relaxed bg-slate-50/70 p-5 rounded-2xl border border-slate-200/60">
             <p>
               This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.
             </p>
@@ -104,7 +104,7 @@ export default function PrivacyPolicy() {
               Interpretation and Definitions
             </h2>
             
-            <div className="space-y-2">
+            <div className="space-y-3">
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
                 Interpretation
               </h3>
@@ -113,7 +113,7 @@ export default function PrivacyPolicy() {
               </p>
             </div>
 
-            <div className="space-y-3 pt-2">
+            <div className="space-y-4 pt-2">
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
                 Definitions
               </h3>
@@ -225,7 +225,7 @@ export default function PrivacyPolicy() {
               </h3>
 
               {/* Personal Data */}
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <h4 className="text-xs sm:text-sm font-bold text-slate-700">
                   Personal Data
                 </h4>
@@ -241,7 +241,7 @@ export default function PrivacyPolicy() {
               </div>
 
               {/* Usage Data */}
-              <div className="space-y-2 pt-2">
+              <div className="space-y-4 pt-2">
                 <h4 className="text-xs sm:text-sm font-bold text-slate-700">
                   Usage Data
                 </h4>
@@ -260,7 +260,7 @@ export default function PrivacyPolicy() {
               </div>
 
               {/* Tracking Technologies and Cookies */}
-              <div className="space-y-3 pt-2">
+              <div className="space-y-4 pt-2">
                 <h4 className="text-xs sm:text-sm font-bold text-slate-700">
                   Tracking Technologies and Cookies
                 </h4>
@@ -339,7 +339,7 @@ export default function PrivacyPolicy() {
             </div>
 
             {/* Use of Your Personal Data */}
-            <div className="space-y-3 pt-4 border-t border-slate-100">
+            <div className="space-y-4 pt-4 border-t border-slate-100">
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
                 Use of Your Personal Data
               </h3>
@@ -420,7 +420,7 @@ export default function PrivacyPolicy() {
             </div>
 
             {/* Text Messages Privacy Notice */}
-            <div className="bg-amber-50/60 border border-amber-200/90 rounded-2xl p-5 space-y-3">
+            <div className="bg-amber-50/60 border border-amber-200/90 rounded-2xl p-5 space-y-4">
               <div className="flex items-center gap-2">
                 <InformationCircleIcon className="w-5 h-5 text-amber-600 flex-shrink-0" />
                 <h4 className="text-sm font-bold text-amber-950">
@@ -450,7 +450,7 @@ export default function PrivacyPolicy() {
             </div>
 
             {/* Retention of Your Personal Data */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-4 pt-2">
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
                 Retention of Your Personal Data
               </h3>
@@ -508,7 +508,7 @@ export default function PrivacyPolicy() {
             </div>
 
             {/* Transfer of Your Personal Data */}
-            <div className="space-y-2 pt-2 border-t border-slate-100">
+            <div className="space-y-4 pt-2 border-t border-slate-100">
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
                 Transfer of Your Personal Data
               </h3>
@@ -521,7 +521,7 @@ export default function PrivacyPolicy() {
             </div>
 
             {/* Delete Your Personal Data */}
-            <div className="space-y-2 pt-2 border-t border-slate-100">
+            <div className="space-y-4 pt-2 border-t border-slate-100">
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
                 Delete Your Personal Data
               </h3>
@@ -540,12 +540,12 @@ export default function PrivacyPolicy() {
             </div>
 
             {/* Disclosure of Your Personal Data */}
-            <div className="space-y-3 pt-2 border-t border-slate-100">
+            <div className="space-y-4 pt-2 border-t border-slate-100">
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
                 Disclosure of Your Personal Data
               </h3>
 
-              <div className="space-y-2">
+              <div className="space-y-3">
                 <h4 className="text-xs sm:text-sm font-bold text-slate-700">
                   Business Transactions
                 </h4>
@@ -554,7 +554,7 @@ export default function PrivacyPolicy() {
                 </p>
               </div>
 
-              <div className="space-y-2 pt-1">
+              <div className="space-y-3 pt-1">
                 <h4 className="text-xs sm:text-sm font-bold text-slate-700">
                   Law Enforcement
                 </h4>
@@ -563,7 +563,7 @@ export default function PrivacyPolicy() {
                 </p>
               </div>
 
-              <div className="space-y-2 pt-1">
+              <div className="space-y-3 pt-1">
                 <h4 className="text-xs sm:text-sm font-bold text-slate-700">
                   Other Legal Requirements
                 </h4>
@@ -581,7 +581,7 @@ export default function PrivacyPolicy() {
             </div>
 
             {/* Security of Your Personal Data */}
-            <div className="space-y-2 pt-2 border-t border-slate-100">
+            <div className="space-y-3 pt-2 border-t border-slate-100">
               <h3 className="text-sm sm:text-base font-bold text-slate-800">
                 Security of Your Personal Data
               </h3>
@@ -592,7 +592,7 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* Section 3: Children's and Minors' Privacy */}
-          <section className="space-y-3 border-t border-slate-100 pt-6">
+          <section className="space-y-4 border-t border-slate-100 pt-6">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3">
               Children's and Minors' Privacy
             </h2>
@@ -608,7 +608,7 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* Section 4: Links to Other Websites */}
-          <section className="space-y-3 border-t border-slate-100 pt-6">
+          <section className="space-y-4 border-t border-slate-100 pt-6">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3">
               Links to Other Websites
             </h2>
@@ -632,7 +632,7 @@ export default function PrivacyPolicy() {
           </section>
 
           {/* Section 5: Changes to this Privacy Policy */}
-          <section className="space-y-3 border-t border-slate-100 pt-6">
+          <section className="space-y-4 border-t border-slate-100 pt-6">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3">
               Changes to this Privacy Policy
             </h2>

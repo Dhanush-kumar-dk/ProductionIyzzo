@@ -1,24 +1,31 @@
-import { BrowserRouter as Router, Route, Routes, useLocation, Navigate } from "react-router-dom";
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { BrowserRouter as Router, Route, Routes, useLocation, Navigate, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, lazy, Suspense, useCallback } from "react";
+import type { ReactElement } from "react";
 import { AnimatePresence } from "framer-motion";
 import PageTransition, { TopProgressBar } from "./components/PageTransition";
 import ErrorBoundary from "./components/ErrorBoundary";
-import TopBar from "./components/TopBar";
-import LogIn from "./components/Login";
-import Carousel from "./components/Carousel";
+import SiteLayout from "./components/layout/SiteLayout";
 import HeroBanner from "./components/HeroBanner";
 import CategoryStrip from "./components/CategoryStrip";
+import ProductGrid from "./components/ProductGrid";
 import TrustFeatures from "./components/TrustFeatures";
 import DealsNewsletter from "./components/DealsNewsletter";
-import Footer from "./components/Footer";
-import SavedDealsModal from "./components/SavedDealsModal";
 import CookieConsent from "./components/CookieConsent";
 import InstallAppPrompt from "./components/InstallAppPrompt";
+import { UIProvider } from "./context/UIContext";
+import { useCatalog } from "./hooks/useCatalog";
+import { getCategory } from "./data/categories";
+import type { Product } from "./data/products";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
+import { initAllTrackers, trackPageView } from "./utils/tracking";
+import { captureAttribution } from "./utils/attribution";
+import { updateSEO, DEFAULT_OG_IMAGE } from "./utils/seo";
 
-import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
+// Bootstrap (CSS + JS bundle) was imported here alongside Tailwind. Nothing used it,
+// it added ~80 KB gzipped, and its reboot styles fought Tailwind (hence the
+// `!important` footer overrides that are now gone).
 
-// Lazy-loaded secondary & admin routes to optimize initial bundle performance
 const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
 const SearchResults = lazy(() => import("./components/SearchResults"));
 const AdminUpload = lazy(() => import("./components/AdminUpload"));
@@ -37,15 +44,37 @@ const ContactPage = lazy(() => import("./components/ContactPage"));
 const ProductDetailPage = lazy(() => import("./components/ProductDetailPage"));
 const UserProfilePage = lazy(() => import("./components/profile/UserProfilePage"));
 
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/react";
-import { initAllTrackers, trackPageView } from "./utils/tracking";
-import { captureAttribution } from "./utils/attribution";
-import { updateSEO, DEFAULT_OG_IMAGE } from "./utils/seo";
+const HOME_JSON_LD = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Yearnit",
+    url: "https://yearnit.in/",
+    description: "Independent product reviews and curated buyer guides in India.",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: "https://yearnit.in/search/{search_term_string}",
+      "query-input": "required name=search_term_string",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Yearnit",
+    url: "https://yearnit.in/",
+    logo: "https://yearnit.in/logo.png",
+    description: "Independent product evaluation and review publication.",
+    foundingDate: "2024",
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "Customer Support",
+      url: "https://yearnit.in/contact",
+      availableLanguage: ["English", "Hindi"],
+    },
+  },
+];
 
-/**
- * Route Tracker Component: handles SPA route transitions and attribution captures
- */
+/** SPA route changes: tracking + attribution. */
 function RouteTracker() {
   const location = useLocation();
   const isFirstLoad = useRef(true);
@@ -53,33 +82,51 @@ function RouteTracker() {
   useEffect(() => {
     initAllTrackers();
     captureAttribution();
-    if (isFirstLoad.current) {
-      isFirstLoad.current = false;
-      trackPageView(location.pathname, { skipMetaPixel: true });
-    } else {
-      trackPageView(location.pathname);
-    }
+    // index.html already fired the first Meta PageView.
+    trackPageView(location.pathname, { skipMetaPixel: isFirstLoad.current });
+    isFirstLoad.current = false;
   }, [location.pathname]);
 
   return null;
 }
 
-/**
- * Lightweight loading skeleton for lazy-loaded route transitions
- */
 function PageFallback() {
   return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 space-y-3">
-      <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-      <span className="text-xs font-medium text-gray-400">Loading page...</span>
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 p-8" role="status">
+      <span className="h-8 w-8 animate-spin rounded-full border-2 border-brand-500 border-t-transparent" />
+      <span className="text-xs font-medium text-ink-400">Loading…</span>
     </div>
   );
 }
 
 function HomePage() {
-  const [openLogIn, setOpenLogIn] = useState(false);
-  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const products = useCatalog();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Category lives in the URL (?category=audio) so filtered views can be shared and bookmarked.
+  const categoryId = getCategory(searchParams.get("category"))?.id ?? "all";
+  const setCategory = useCallback(
+    (id: string) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (id === "all") next.delete("category");
+          else next.set("category", id);
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
+
+  // Highest-scored product becomes the hero's "Editor's top pick".
+  const featured = useMemo(() => {
+    let best: Product | undefined;
+    for (const p of products) if ((p.yearnitScore ?? 0) > (best?.yearnitScore ?? 0)) best = p;
+    return best;
+  }, [products]);
 
   useEffect(() => {
     updateSEO({
@@ -94,153 +141,93 @@ function HomePage() {
         "Electronics Buyer Guides",
         "Best Earbuds India",
         "Best Smartphones 2026",
-        "Curated Deals & Cashback",
         "Unbiased Tech Comparisons",
         "Yearnit",
       ],
-      jsonLd: [
-        {
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          "name": "Yearnit",
-          "url": "https://yearnit.in/",
-          "description": "Independent product reviews and curated buyer guides in India.",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://yearnit.in/search/{search_term_string}",
-            "query-input": "required name=search_term_string",
-          },
-        },
-        {
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "name": "Yearnit",
-          "url": "https://yearnit.in/",
-          "logo": "https://yearnit.in/logo.png",
-          "description": "Independent product evaluation and review publication.",
-          "foundingDate": "2024",
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "contactType": "Customer Support",
-            "url": "https://yearnit.in/contact",
-            "availableLanguage": ["English", "Hindi"],
-          },
-        },
-      ],
+      jsonLd: HOME_JSON_LD,
     });
   }, []);
 
-  const scrollToCatalog = () => {
-    const el = document.getElementById("featured-catalog");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  // React Router doesn't scroll to #hash targets; do it once the page has rendered.
+  useEffect(() => {
+    if (location.hash !== "#featured-catalog") return;
+    const id = requestAnimationFrame(() => document.getElementById("featured-catalog")?.scrollIntoView({ behavior: "smooth" }));
+    return () => cancelAnimationFrame(id);
+  }, [location.hash]);
+
+  const scrollToCatalog = () => document.getElementById("featured-catalog")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F9FA] flex flex-col font-poppins text-gray-900">
-      {/* Login Modal */}
-      {openLogIn && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-zinc-900/60 z-50 flex items-center justify-center p-3 sm:p-4">
-          <LogIn onClose={() => setOpenLogIn(false)} />
+    <SiteLayout onCategorySelect={setCategory}>
+      <div className="mx-auto w-full max-w-7xl space-y-10 px-4 pt-5 sm:space-y-12 sm:px-6 sm:pt-8 lg:px-8">
+        <HeroBanner onExploreClick={scrollToCatalog} featured={featured} reviewCount={products.length} />
+        <div className="space-y-5">
+          <CategoryStrip selectedCategory={categoryId} onSelectCategory={setCategory} />
+          <ProductGrid products={products} categoryId={categoryId} onCategoryChange={setCategory} />
         </div>
-      )}
-
-      {/* Saved Deals Drawer */}
-      <SavedDealsModal
-        isOpen={isWishlistOpen}
-        onClose={() => setIsWishlistOpen(false)}
-      />
-
-      {/* Main Header */}
-      <TopBar
-        openLogIn={() => setOpenLogIn(true)}
-        onOpenWishlist={() => setIsWishlistOpen(true)}
-        onCategorySelect={setSelectedCategory}
-      />
-
-      {/* Main Page Flow */}
-      <main className="flex-1 space-y-2">
-        {/* Editorial Hero with Homepage H1 */}
-        <HeroBanner onExploreClick={scrollToCatalog} />
-
-        {/* Quick Category Filter Chips */}
-        <CategoryStrip
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-        />
-
-        {/* Reviewed Products Grid with Filter Toolbar */}
-        <Carousel
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-        />
-
-        {/* Editorial Trust & Methodology Links */}
+      </div>
+      <div className="mt-12 space-y-2">
         <TrustFeatures />
-
-        {/* WhatsApp Price-Drop Alerts */}
         <DealsNewsletter />
-      </main>
-
-      {/* Comprehensive Footer */}
-      <Footer />
-    </div>
+      </div>
+    </SiteLayout>
   );
 }
 
-/**
- * Animated Routes Wrapper: enables smooth AnimatePresence page transitions across all routes
- */
+const ROUTES: { path: string; element: ReactElement }[] = [
+  { path: "/", element: <HomePage /> },
+  { path: "/lp", element: <AdLandingPage /> },
+  { path: "/privacy", element: <PrivacyPolicy /> },
+  { path: "/privacy-policy", element: <PrivacyPolicy /> },
+  { path: "/terms", element: <TermsOfService /> },
+  { path: "/about", element: <AboutPage /> },
+  { path: "/how-we-test", element: <HowWeTestPage /> },
+  { path: "/authors", element: <AuthorsPage /> },
+  { path: "/affiliate-disclosure", element: <AffiliateDisclosure /> },
+  { path: "/contact", element: <ContactPage /> },
+  { path: "/profile", element: <UserProfilePage /> },
+  { path: "/profile/:tab", element: <UserProfilePage /> },
+  { path: "/product/:id", element: <ProductDetailPage /> },
+  { path: "/p/:id", element: <ProductDetailPage /> },
+  { path: "/search/:searchTerm", element: <SearchResults /> },
+  { path: "/admin/dashboard", element: <AdminDashboard /> },
+  { path: "/admin/products", element: <AdminProducts /> },
+  { path: "/admin/upload", element: <AdminUpload /> },
+  { path: "/admin/orders", element: <AdminOrders /> },
+  { path: "/admin/users", element: <AdminUsers /> },
+  { path: "*", element: <NotFound /> },
+];
+
 function AnimatedRoutes() {
   const location = useLocation();
-
   return (
     <Suspense fallback={<PageFallback />}>
       <AnimatePresence mode="wait" initial={false}>
         <Routes location={location} key={location.pathname}>
-          <Route path="/" element={<PageTransition><HomePage /></PageTransition>} />
-          <Route path="/lp" element={<PageTransition><AdLandingPage /></PageTransition>} />
-          <Route path="/privacy" element={<PageTransition><PrivacyPolicy /></PageTransition>} />
-          <Route path="/privacy-policy" element={<PageTransition><PrivacyPolicy /></PageTransition>} />
-          <Route path="/terms" element={<PageTransition><TermsOfService /></PageTransition>} />
-          <Route path="/about" element={<PageTransition><AboutPage /></PageTransition>} />
-          <Route path="/how-we-test" element={<PageTransition><HowWeTestPage /></PageTransition>} />
-          <Route path="/authors" element={<PageTransition><AuthorsPage /></PageTransition>} />
-          <Route path="/affiliate-disclosure" element={<PageTransition><AffiliateDisclosure /></PageTransition>} />
-          <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
-          <Route path="/profile" element={<PageTransition><UserProfilePage /></PageTransition>} />
-          <Route path="/profile/:tab" element={<PageTransition><UserProfilePage /></PageTransition>} />
-          <Route path="/product/:id" element={<PageTransition><ProductDetailPage /></PageTransition>} />
-          <Route path="/p/:id" element={<PageTransition><ProductDetailPage /></PageTransition>} />
           <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="/admin/dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
-          <Route path="/admin/products" element={<PageTransition><AdminProducts /></PageTransition>} />
-          <Route path="/search/:searchTerm" element={<PageTransition><SearchResults /></PageTransition>} />
-          <Route path="/admin/upload" element={<PageTransition><AdminUpload /></PageTransition>} />
-          <Route path="/admin/orders" element={<PageTransition><AdminOrders /></PageTransition>} />
-          <Route path="/admin/users" element={<PageTransition><AdminUsers /></PageTransition>} />
-          <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+          {ROUTES.map(({ path, element }) => (
+            <Route key={path} path={path} element={<PageTransition>{element}</PageTransition>} />
+          ))}
         </Routes>
       </AnimatePresence>
     </Suspense>
   );
 }
 
-function App() {
+export default function App() {
   return (
     <ErrorBoundary>
       <Router>
-        <TopProgressBar />
-        <RouteTracker />
-        <AnimatedRoutes />
-        <CookieConsent />
-        <InstallAppPrompt />
+        <UIProvider>
+          <TopProgressBar />
+          <RouteTracker />
+          <AnimatedRoutes />
+          <CookieConsent />
+          <InstallAppPrompt />
+        </UIProvider>
       </Router>
       <Analytics />
       <SpeedInsights />
     </ErrorBoundary>
   );
 }
-
-export default App;

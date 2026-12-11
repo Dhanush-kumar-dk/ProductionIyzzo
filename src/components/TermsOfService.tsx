@@ -32,7 +32,7 @@ export default function TermsOfService() {
             </p>
           </div>
 
-          <section className="space-y-3">
+          <section className="space-y-4">
             <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
               1. Acceptance of Terms & Eligibility
             </h2>
@@ -44,7 +44,7 @@ export default function TermsOfService() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section className="space-y-4">
             <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
               2. Nature of Service & Amazon Associates Disclosure
             </h2>
@@ -59,7 +59,7 @@ export default function TermsOfService() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section className="space-y-4">
             <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
               3. Pricing & Availability Disclaimer
             </h2>
@@ -71,7 +71,7 @@ export default function TermsOfService() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section className="space-y-4">
             <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
               4. Non-Affiliation & Intellectual Property
             </h2>
@@ -80,7 +80,7 @@ export default function TermsOfService() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section className="space-y-4">
             <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
               5. Limitation of Liability
             </h2>
@@ -89,7 +89,7 @@ export default function TermsOfService() {
             </p>
           </section>
 
-          <section className="space-y-3">
+          <section className="space-y-4">
             <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
               6. Contact Information
             </h2>

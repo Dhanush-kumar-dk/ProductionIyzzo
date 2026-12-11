@@ -10,78 +10,105 @@ export function isEmailAdmin(_email?: string | null): boolean {
   return false;
 }
 
+const CACHE_MS = 60_000; // how long a verified answer is reused for the same signed-in user
+const BACKEND_TIMEOUT_MS = 3500;
+
+/** Last answer per Firebase uid, plus checks in progress so parallel callers share one. */
+const cache = new Map<string, { at: number; value: boolean }>();
+const inflight = new Map<string, Promise<boolean>>();
+
+function setAdminFlag(isAdmin: boolean) {
+  if (isAdmin) localStorage.setItem("isAdmin", "true");
+  else localStorage.removeItem("isAdmin");
+}
+
+/** Forget cached answers, e.g. after changing someone's admin role. Sign-out clears it automatically. */
+export function clearAdminCache(): void {
+  cache.clear();
+}
+
 /**
- * Verifies admin status strictly against Supabase `public.is_admin_email` RPC
- * and the backend `/api/check-admin` endpoint. Never trusts stale localStorage.
+ * Verifies admin status against Firebase custom claims, the Supabase
+ * `public.is_admin_email` RPC and, only if that RPC fails, the backend
+ * `/api/check-admin` endpoint. Never trusts stale localStorage.
+ *
+ * Results are cached per user for 60 s and simultaneous calls share one check,
+ * so several admin pages/components mounting together cost a single round of requests.
  */
-export async function verifyIsAdmin(user: User | null): Promise<boolean> {
+export function verifyIsAdmin(user: User | null): Promise<boolean> {
   if (!user || !user.email) {
-    localStorage.removeItem("isAdmin");
-    return false;
+    cache.clear();
+    setAdminFlag(false);
+    return Promise.resolve(false);
   }
 
-  const cleanEmail = user.email.trim().toLowerCase();
+  const hit = cache.get(user.uid);
+  if (hit && Date.now() - hit.at < CACHE_MS) return Promise.resolve(hit.value);
 
-  // 1. Check Firebase custom claims
-  try {
-    const idTokenResult = await user.getIdTokenResult();
-    if (idTokenResult.claims?.admin === true) {
-      localStorage.setItem("isAdmin", "true");
-      return true;
-    }
-  } catch (err) {
-    console.warn("Could not inspect Firebase custom claims:", err);
+  let pending = inflight.get(user.uid);
+  if (!pending) {
+    pending = runChecks(user)
+      .then((value) => {
+        // Only "yes" is cached: a "no" may come from a network failure, and
+        // caching it would lock a real admin out until the cache expires.
+        if (value) cache.set(user.uid, { at: Date.now(), value });
+        setAdminFlag(value);
+        return value;
+      })
+      .finally(() => inflight.delete(user.uid));
+    inflight.set(user.uid, pending);
+  }
+  return pending;
+}
+
+async function runChecks(user: User): Promise<boolean> {
+  const cleanEmail = user.email!.trim().toLowerCase();
+
+  // 1 + 2 in parallel: Firebase claims (usually local, no network) and the Supabase RPC.
+  const [claimsResult, rpcResult] = await Promise.allSettled([
+    user.getIdTokenResult(),
+    supabase.rpc("is_admin_email", { check_email: cleanEmail }),
+  ]);
+
+  // 1. Firebase custom claim wins outright.
+  let token: string | undefined;
+  if (claimsResult.status === "fulfilled") {
+    if (claimsResult.value.claims?.admin === true) return true;
+    token = claimsResult.value.token;
+  } else {
+    console.warn("Could not inspect Firebase custom claims:", claimsResult.reason);
   }
 
-  // 2. Check Supabase SECURITY DEFINER RPC `public.is_admin_email`
-  try {
-    const { data, error } = await supabase.rpc("is_admin_email", {
-      check_email: cleanEmail,
-    });
-
-    if (!error && typeof data === "boolean") {
-      if (data) {
-        localStorage.setItem("isAdmin", "true");
-      } else {
-        localStorage.removeItem("isAdmin");
-      }
-      return data;
-    }
-  } catch (err) {
-    console.warn("Supabase is_admin_email RPC check failed:", err);
+  // 2. Supabase RPC answer is authoritative when it succeeds.
+  if (rpcResult.status === "fulfilled") {
+    const { data, error } = rpcResult.value;
+    if (!error && typeof data === "boolean") return data;
+    if (error) console.warn("Supabase is_admin_email RPC error:", error);
+  } else {
+    console.warn("Supabase is_admin_email RPC check failed:", rpcResult.reason);
   }
 
-  // 3. Fallback: Query backend /api/check-admin
+  // 3. Fallback only when the RPC failed: backend /check-admin.
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), BACKEND_TIMEOUT_MS);
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
-    const token = await user.getIdToken();
-
+    // Reuse the token we already have instead of fetching it again.
+    token ??= await user.getIdToken();
     const response = await fetch(`${API_BASE_URL}/check-admin`, {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      headers: { Authorization: `Bearer ${token}` },
       credentials: "include",
       signal: controller.signal,
     });
-
-    clearTimeout(timeoutId);
-
     if (response.ok) {
       const result = await response.json();
-      const verified = result?.isAdmin === true;
-      if (verified) {
-        localStorage.setItem("isAdmin", "true");
-      } else {
-        localStorage.removeItem("isAdmin");
-      }
-      return verified;
+      return result?.isAdmin === true;
     }
   } catch (err) {
     console.warn("Backend /check-admin check failed:", err);
+  } finally {
+    clearTimeout(timeoutId); // always cleared, even when fetch throws
   }
 
-  localStorage.removeItem("isAdmin");
   return false;
 }

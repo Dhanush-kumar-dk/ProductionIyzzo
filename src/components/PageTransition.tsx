@@ -1,5 +1,7 @@
-import { motion } from "framer-motion";
-import { ReactNode, useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import type { Variants } from "framer-motion";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 
 interface PageTransitionProps {
@@ -7,81 +9,55 @@ interface PageTransitionProps {
   className?: string;
 }
 
-/**
- * High-performance cubic-bezier easing curve (mimics iOS / Linear buttery smooth deceleration)
- */
-const pageVariants = {
-  initial: {
-    opacity: 0,
-    y: 8,
-    scale: 0.998,
-  },
-  animate: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.28,
-      ease: [0.22, 1, 0.36, 1], // easeOutQuint
-    },
-  },
-  exit: {
-    opacity: 0,
-    y: -6,
-    scale: 0.998,
-    transition: {
-      duration: 0.18,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
+const EASE = [0.22, 1, 0.36, 1] as const; // easeOutQuint
+
+const pageVariants: Variants = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: EASE } },
+  exit: { opacity: 0, y: -6, transition: { duration: 0.18, ease: EASE } },
+};
+
+const fadeOnly: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.15 } },
+  exit: { opacity: 0, transition: { duration: 0.1 } },
 };
 
 /**
- * Top Progress Bar: ultra-sleek 2px gradient line indicator across the top of the viewport on route change
+ * 2px progress line on route change, and scroll-to-top for new pages.
+ * Runs on pathname changes only: query-string changes (e.g. ?category=audio on
+ * the home page) used to jump the page back to the top.
  */
 export function TopProgressBar() {
-  const location = useLocation();
+  const { pathname } = useLocation();
   const [isNavigating, setIsNavigating] = useState(false);
 
   useEffect(() => {
     setIsNavigating(true);
-    // Automatically reset scroll position to top on route change
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-
-    const timer = setTimeout(() => {
-      setIsNavigating(false);
-    }, 320);
-
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    const timer = setTimeout(() => setIsNavigating(false), 320);
     return () => clearTimeout(timer);
-  }, [location.pathname, location.search]);
+  }, [pathname]);
 
   if (!isNavigating) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 pointer-events-none h-[2.5px] overflow-hidden bg-transparent">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2.5px] overflow-hidden">
       <motion.div
         initial={{ x: "-100%" }}
         animate={{ x: "0%" }}
-        exit={{ opacity: 0 }}
         transition={{ duration: 0.32, ease: "easeInOut" }}
-        className="w-full h-full bg-gradient-to-r from-blue-500 via-emerald-500 to-amber-400 shadow-[0_0_8px_rgba(16,185,129,0.6)]"
+        className="h-full w-full bg-gradient-to-r from-brand-500 via-fuchsia-500 to-amber-400"
       />
     </div>
   );
 }
 
-/**
- * PageTransition wrapper for each route
- */
+/** Route wrapper with a short fade/slide; respects "reduce motion". */
 export default function PageTransition({ children, className = "" }: PageTransitionProps) {
+  const reduce = useReducedMotion();
   return (
-    <motion.div
-      variants={pageVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      className={`w-full min-h-screen ${className}`}
-    >
+    <motion.div variants={reduce ? fadeOnly : pageVariants} initial="initial" animate="animate" exit="exit" className={`min-h-screen w-full ${className}`}>
       {children}
     </motion.div>
   );

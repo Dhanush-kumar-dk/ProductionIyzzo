@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import type { User } from "firebase/auth";
 import { auth } from "../firebase";
-import AdminButton from "./AdminButton";
 import { API_BASE_URL } from "../config/api";
 import { getActiveTrackingId } from "../utils/affiliate";
 import { verifyIsAdmin } from "../utils/admin";
-import { getSavedDeals } from "../utils/wishlist";
+import { useSavedDeals } from "../hooks/useWishlist";
+import { useUI } from "../context/UIContext";
+import { CATEGORIES, SEARCHABLE_CATEGORIES, getCategory } from "../data/categories";
+import BrandLogo from "./BrandLogo";
+import Modal from "./ui/Modal";
 import { ShieldCheckIcon, PlusCircleIcon } from "@heroicons/react/24/solid";
 import {
   MagnifyingGlassIcon,
@@ -22,23 +25,13 @@ import {
 } from "@heroicons/react/24/outline";
 
 interface TopBarProps {
-  openLogIn: () => void;
+  /** Optional: pages that still manage their own login modal can pass it. Defaults to the app-wide dialog. */
+  openLogIn?: () => void;
+  /** Optional: defaults to the app-wide saved-deals drawer. */
   onOpenWishlist?: () => void;
-  onCategorySelect?: (category: string) => void;
+  /** Home page passes this to filter the grid in place; elsewhere we navigate home with ?category= */
+  onCategorySelect?: (categoryId: string) => void;
 }
-
-/* ───────────────────────── Constants ───────────────────────── */
-
-// Single source of truth for categories (search dropdown + mobile drawer).
-const CATEGORIES = [
-  { value: "All", label: "All Categories", drawerLabel: "All Reviewed Products" },
-  { value: "Audio", label: "Audio & Wearables" },
-  { value: "Mobiles", label: "Mobiles & Tech" },
-  { value: "Computers", label: "Computers & Tech" },
-  { value: "Home", label: "Home & Kitchen" },
-  { value: "Books", label: "Books & Mindset" },
-  { value: "Health", label: "Health & Wellness" },
-] as const;
 
 // /guides is served outside the SPA, so it needs a full page load (<a>).
 const SUB_NAV_LINKS = [
@@ -55,144 +48,25 @@ const SUB_NAV_LINKS = [
 // also wipe the saved wishlist and the affiliate tracking id.
 const AUTH_STORAGE_KEYS = ["email", "isAdmin"];
 
-const readStoredEmail = () => localStorage.getItem("email");
+const readStoredEmail = () => {
+  try {
+    return localStorage.getItem("email");
+  } catch {
+    return null;
+  }
+};
 
-/* ───────────────────────── Search bar ───────────────────────── */
+/* ───────────────────────── Auth state ───────────────────────── */
 
-interface SearchBarProps {
-  value: string;
-  onChange: (v: string) => void;
-  category: string;
-  onCategoryChange: (c: string) => void;
-  onSubmit: () => void;
-  isSearching: boolean;
-  showCategory: boolean;
-}
-
-function SearchBar({
-  value,
-  onChange,
-  category,
-  onCategoryChange,
-  onSubmit,
-  isSearching,
-  showCategory,
-}: SearchBarProps) {
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault(); // a <form> handles Enter natively - no keydown handler needed
-    onSubmit();
-  };
-
-  return (
-    <form
-      role="search"
-      onSubmit={handleSubmit}
-      className="relative flex items-center w-full bg-white rounded-2xl shadow-sm border border-slate-200/90 focus-within:border-amber-400 focus-within:ring-4 focus-within:ring-amber-400/20 transition-all duration-200 overflow-hidden"
-    >
-      {showCategory && (
-        <div className="relative border-r border-slate-200/80 hidden md:block flex-shrink-0">
-          <select
-            value={category}
-            onChange={(e) => onCategoryChange(e.target.value)}
-            aria-label="Filter search category"
-            className="appearance-none bg-slate-50 hover:bg-slate-100/80 text-slate-700 text-xs font-semibold py-2.5 pl-3.5 pr-8 cursor-pointer outline-none transition"
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-          <ChevronDownIcon className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-        </div>
-      )}
-
-      <div className="relative flex-1 flex items-center min-w-0">
-        <input
-          type="search"
-          enterKeyHint="search"
-          placeholder="Search products, brands, reviews..."
-          aria-label="Search products"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full py-2.5 px-3.5 text-xs sm:text-sm text-slate-900 outline-none placeholder-slate-400 bg-transparent font-medium [&::-webkit-search-cancel-button]:hidden"
-        />
-        {value && (
-          <button
-            type="button"
-            onClick={() => onChange("")}
-            className="p-1.5 text-slate-400 hover:text-slate-600 mr-1 flex-shrink-0 transition rounded-full hover:bg-slate-100"
-            aria-label="Clear search text"
-          >
-            <XMarkIcon className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-
-      <button
-        type="submit"
-        disabled={isSearching || !value.trim()}
-        className="bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 text-slate-950 px-4 sm:px-5 py-2.5 transition-all flex items-center justify-center disabled:opacity-50 flex-shrink-0 m-1 rounded-xl shadow-xs"
-        aria-label="Search"
-      >
-        {isSearching ? (
-          <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-        ) : (
-          <MagnifyingGlassIcon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.4]" />
-        )}
-      </button>
-    </form>
-  );
-}
-
-/* ───────────────────────── Brand mark ───────────────────────── */
-
-function BrandMark({ onClick, compact = false }: { onClick?: () => void; compact?: boolean }) {
-  return (
-    <Link
-      to="/"
-      aria-label="Yearnit home"
-      onClick={onClick}
-      className="flex items-center gap-2 flex-shrink-0 no-underline group"
-    >
-      <span
-        className={`inline-flex items-center justify-center rounded-lg bg-gradient-to-br from-[#F25C05] to-[#FF8A00] text-white font-extrabold shadow-sm group-hover:scale-105 transition-transform ${compact ? "w-8 h-8 text-base" : "w-8 h-8 sm:w-9 sm:h-9 text-base sm:text-lg"
-          }`}
-      >
-        Y
-      </span>
-      <span className={`text-white font-extrabold tracking-tight ${compact ? "text-lg" : "text-lg sm:text-xl"}`}>
-        Yearnit
-      </span>
-    </Link>
-  );
-}
-
-/* ───────────────────────── TopBar ───────────────────────── */
-
-export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: TopBarProps) {
-  const navigate = useNavigate();
-
+function useAuthState() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [storedEmail, setStoredEmail] = useState<string | null>(readStoredEmail);
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [isSearching, setIsSearching] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [wishlistCount, setWishlistCount] = useState(() => getSavedDeals().length);
-
-  const menuRef = useRef<HTMLDivElement>(null);
-  const searchAbortRef = useRef<AbortController | null>(null);
-
-  /* Auth state + admin verification (guards against stale async results) */
   useEffect(() => {
     let latestUid: string | null = null;
-
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser: User | null) => {
+    return onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
       latestUid = currentUser?.uid ?? null;
@@ -211,38 +85,130 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
 
       try {
         const verified = await verifyIsAdmin(currentUser);
-        if (latestUid === currentUser.uid) {
-          setIsAdmin(verified);
-        }
+        if (latestUid === currentUser.uid) setIsAdmin(verified);
       } catch (err) {
         console.error("Admin verification failed:", err);
-        if (latestUid === currentUser.uid) setIsAdmin(false);
       }
     });
-
-    return unsubscribe;
   }, []);
 
-  /* Wishlist count - same tab (custom event) and other tabs (storage event) */
-  useEffect(() => {
-    const update = () => setWishlistCount(getSavedDeals().length);
-    window.addEventListener("wishlistUpdated", update);
-    window.addEventListener("storage", update);
-    return () => {
-      window.removeEventListener("wishlistUpdated", update);
-      window.removeEventListener("storage", update);
-    };
-  }, []);
+  const email = user?.email ?? storedEmail;
+  // Before Firebase answers, trust the cached email so the header doesn't flash "Sign in".
+  const isLoggedIn = authReady ? !!user : !!storedEmail;
+  return { user, email, isLoggedIn, isAdmin: isLoggedIn && isAdmin };
+}
 
-  /* User dropdown: listeners only while it is open; Escape closes it */
+/* ───────────────────────── Search bar ───────────────────────── */
+
+interface SearchBarProps {
+  value: string;
+  onChange: (v: string) => void;
+  category: string;
+  onCategoryChange: (c: string) => void;
+  onSubmit: () => void;
+  isSearching: boolean;
+  showCategory: boolean;
+}
+
+function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSearching, showCategory }: SearchBarProps) {
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    onSubmit();
+  };
+
+  return (
+    <form
+      role="search"
+      onSubmit={handleSubmit}
+      className="relative flex w-full items-center overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-white/10 transition focus-within:ring-4 focus-within:ring-brand-400/40"
+    >
+      {showCategory && (
+        <div className="relative hidden flex-shrink-0 border-r border-ink-100 md:block">
+          <select
+            value={category}
+            onChange={(e) => onCategoryChange(e.target.value)}
+            aria-label="Search in category"
+            className="h-11 cursor-pointer appearance-none bg-ink-50 pl-3.5 pr-8 text-xs font-semibold text-ink-700 outline-none transition hover:bg-ink-100"
+          >
+            {SEARCHABLE_CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.id === "all" ? "All categories" : c.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
+        </div>
+      )}
+
+      <div className="relative flex min-w-0 flex-1 items-center">
+        <MagnifyingGlassIcon className="pointer-events-none ml-3.5 h-4 w-4 flex-shrink-0 text-ink-400" />
+        <input
+          type="search"
+          enterKeyHint="search"
+          placeholder="Search products, brands, reviews…"
+          aria-label="Search products"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-11 w-full bg-transparent px-2.5 text-sm font-medium text-ink-900 outline-none placeholder:text-ink-400 [&::-webkit-search-cancel-button]:hidden"
+        />
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            className="mr-1 flex-shrink-0 rounded-full p-1.5 text-ink-400 transition hover:bg-ink-100 hover:text-ink-600"
+            aria-label="Clear search"
+          >
+            <XMarkIcon className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      <button
+        type="submit"
+        disabled={isSearching || !value.trim()}
+        className="m-1 flex h-9 flex-shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition hover:bg-brand-500 active:scale-95 disabled:bg-ink-200 disabled:text-ink-500"
+        aria-label="Search"
+      >
+        {isSearching ? (
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+        ) : (
+          <>
+            <MagnifyingGlassIcon className="h-4 w-4 stroke-[2.4] sm:hidden" />
+            <span className="hidden sm:inline">Search</span>
+          </>
+        )}
+      </button>
+    </form>
+  );
+}
+
+/* ───────────────────────── TopBar ───────────────────────── */
+
+export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: TopBarProps) {
+  const navigate = useNavigate();
+  const ui = useUI();
+  const openLogin = openLogIn ?? ui.openLogin;
+  const openWishlist = onOpenWishlist ?? ui.openWishlist;
+
+  const { user, email, isLoggedIn, isAdmin } = useAuthState();
+  const wishlistCount = useSavedDeals().length;
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchCategory, setSearchCategory] = useState("all");
+  const [isSearching, setIsSearching] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const menuRef = useRef<HTMLDivElement>(null);
+  const searchAbortRef = useRef<AbortController | null>(null);
+
+  /* User dropdown: outside click / Escape closes it */
   useEffect(() => {
     if (!userMenuOpen) return;
     const onPointerDown = (e: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setUserMenuOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setUserMenuOpen(false);
-    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setUserMenuOpen(false);
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -251,22 +217,6 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
     };
   }, [userMenuOpen]);
 
-  /* Mobile drawer: lock body scroll + close on Escape */
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileMenuOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [mobileMenuOpen]);
-
-  /* Cancel any in-flight search when the component unmounts */
   useEffect(() => () => searchAbortRef.current?.abort(), []);
 
   const handleLogout = useCallback(async () => {
@@ -285,8 +235,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
     const keyword = searchTerm.trim();
     if (!keyword) return;
 
-    // Abort a previous search so a slow earlier response can't win.
-    searchAbortRef.current?.abort();
+    searchAbortRef.current?.abort(); // a slow earlier response must not win
     const controller = new AbortController();
     searchAbortRef.current = controller;
 
@@ -298,14 +247,13 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           keyword,
-          searchIndex: selectedCategory,
+          searchIndex: getCategory(searchCategory)?.searchIndex ?? "All",
           partnerTag: getActiveTrackingId(),
         }),
         signal: controller.signal,
       });
       if (!response.ok) throw new Error(`Search failed: ${response.status}`);
-      const data = await response.json();
-      navigate(path, { state: { results: data } });
+      navigate(path, { state: { results: await response.json() } });
     } catch (error) {
       if ((error as Error).name === "AbortError") return;
       console.warn("Backend search fallback:", error);
@@ -313,360 +261,274 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
     } finally {
       if (searchAbortRef.current === controller) setIsSearching(false);
     }
-  }, [searchTerm, selectedCategory, navigate]);
+  }, [searchTerm, searchCategory, navigate]);
 
-  const handleQuickCategoryClick = useCallback(
-    (category: string) => {
-      onCategorySelect?.(category === "All" ? "" : category);
-      const catalogEl = document.getElementById("featured-catalog");
-      if (catalogEl) {
-        catalogEl.scrollIntoView({ behavior: "smooth" });
+  const selectCategory = useCallback(
+    (categoryId: string) => {
+      if (onCategorySelect) {
+        onCategorySelect(categoryId);
+        document.getElementById("featured-catalog")?.scrollIntoView({ behavior: "smooth" });
       } else {
-        // Not on the home page - go there so the category actually shows.
-        navigate("/#featured-catalog");
+        // Not on the home page: go there with the filter in the URL.
+        navigate(categoryId === "all" ? "/#featured-catalog" : `/?category=${categoryId}#featured-catalog`);
       }
     },
     [onCategorySelect, navigate]
   );
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
+  const go = (path: string) => {
+    setUserMenuOpen(false);
+    closeMobileMenu();
+    navigate(path);
+  };
 
-  /* Derived values */
-  const email = user?.email ?? storedEmail;
-  const isLoggedIn = authReady ? !!user : !!storedEmail;
-  const showAdmin = isLoggedIn && isAdmin;
-  const userDisplayName =
-    user?.displayName?.split(" ")[0] || email?.split("@")[0] || "Member";
+  const userDisplayName = user?.displayName?.split(" ")[0] || email?.split("@")[0] || "Member";
   const avatarInitial = (email || "U").charAt(0).toUpperCase();
 
   const searchProps = {
     value: searchTerm,
     onChange: setSearchTerm,
-    category: selectedCategory,
-    onCategoryChange: setSelectedCategory,
+    category: searchCategory,
+    onCategoryChange: setSearchCategory,
     onSubmit: handleSearch,
     isSearching,
   };
 
   return (
     <>
-      {/* ── 1. Main Header ── */}
-      {/* No wrapper element: a sticky header must be a direct child of the scrolling page. */}
-      <header className="font-poppins w-full bg-[#0F172A]/95 text-white shadow-lg sticky top-0 z-40 border-b border-white/[0.08] backdrop-blur-md">
-        <div className="w-full px-3 sm:px-6 lg:px-12 py-2.5 sm:py-3 flex items-center gap-2 sm:gap-4 lg:gap-6">
-          {/* Left: menu toggle + brand */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+      {/* Sticky header must be a direct child of the scrolling page, so no wrapper element. */}
+      <header className="sticky top-0 z-40 w-full border-b border-white/[0.06] bg-ink-950/95 font-poppins text-white backdrop-blur-md supports-[backdrop-filter]:bg-ink-950/85">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-900"
+        >
+          Skip to content
+        </a>
+
+        <div className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:gap-8 lg:px-8">
+          <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition"
+              className="-ml-2 rounded-xl p-2 text-ink-300 transition hover:bg-white/10 hover:text-white lg:hidden"
               aria-label="Open menu"
               aria-expanded={mobileMenuOpen}
             >
-              <Bars3Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+              <Bars3Icon className="h-6 w-6" />
             </button>
-            <BrandMark />
+            <BrandLogo />
           </div>
 
-          {/* Center: search */}
-          <div className="hidden sm:flex flex-1 min-w-0 justify-center">
-            <div className="w-full max-w-3xl">
+          <div className="hidden min-w-0 flex-1 justify-center sm:flex">
+            <div className="w-full max-w-2xl">
               <SearchBar {...searchProps} showCategory />
             </div>
           </div>
 
-          {/* Right: wishlist, admin, account */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 ml-auto sm:ml-0">
-            {onOpenWishlist && (
+          <div className="ml-auto flex flex-shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-2.5">
+            {isAdmin && (
               <button
-                onClick={onOpenWishlist}
-                className="p-2 sm:p-2.5 rounded-xl text-slate-300 hover:text-amber-400 hover:bg-white/10 transition relative group border border-transparent hover:border-white/10"
-                aria-label={`Saved deals (${wishlistCount})`}
-                title="Saved Deals"
+                onClick={() => go("/admin/dashboard")}
+                className="hidden items-center gap-1.5 rounded-xl border border-brand-400/30 bg-brand-500/15 px-3 py-2 text-xs font-bold text-brand-100 transition hover:bg-brand-500/25 lg:inline-flex"
               >
-                <HeartIcon className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:scale-110" />
-                {wishlistCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-amber-400 text-slate-950 rounded-full text-[10px] font-black flex items-center justify-center shadow-md animate-scale-in">
-                    {wishlistCount}
-                  </span>
-                )}
+                <ShieldCheckIcon className="h-4 w-4 text-amber-300" />
+                Admin
               </button>
             )}
 
-            <div className="hidden lg:block">
-              <AdminButton />
-            </div>
+            <button
+              onClick={openWishlist}
+              className="relative rounded-xl p-2.5 text-ink-200 transition hover:bg-white/10 hover:text-white"
+              aria-label={`Saved deals, ${wishlistCount} ${wishlistCount === 1 ? "item" : "items"}`}
+              title="Saved deals"
+            >
+              <HeartIcon className="h-6 w-6" />
+              {wishlistCount > 0 && (
+                <span className="absolute right-1 top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-amber-400 px-1 text-[10px] font-black text-ink-950 ring-2 ring-ink-950">
+                  {wishlistCount}
+                </span>
+              )}
+            </button>
 
             {isLoggedIn ? (
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setUserMenuOpen((prev) => !prev)}
-                  className="flex items-center gap-2 p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] transition text-left"
+                  className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1 text-left transition hover:bg-white/10 sm:py-1 sm:pl-1 sm:pr-2.5"
                   aria-label="Account menu"
                   aria-haspopup="menu"
                   aria-expanded={userMenuOpen}
                 >
                   {user?.photoURL ? (
-                    <img
-                      src={user.photoURL}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-amber-400 flex-shrink-0"
-                    />
+                    <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-8 w-8 flex-shrink-0 rounded-lg object-cover" />
                   ) : (
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-amber-400 to-yellow-500 text-slate-950 font-black flex items-center justify-center text-xs flex-shrink-0 shadow-xs">
+                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-black text-white">
                       {avatarInitial}
-                    </div>
+                    </span>
                   )}
-                  <div className="hidden md:block leading-tight pr-0.5 min-w-0">
-                    <span className="text-[10px] text-slate-400 block font-normal truncate max-w-[110px]">
-                      Hello, {userDisplayName}
+                  <span className="hidden min-w-0 leading-tight md:block">
+                    <span className="block max-w-[110px] truncate text-[10px] text-ink-300">Hi, {userDisplayName}</span>
+                    <span className="flex items-center gap-1 text-xs font-bold text-white">
+                      Account <ChevronDownIcon className="h-3 w-3 text-ink-300" />
                     </span>
-                    <span className="text-xs font-bold text-white flex items-center gap-1">
-                      Account <ChevronDownIcon className="w-3 h-3 text-slate-400" />
-                    </span>
-                  </div>
+                  </span>
                 </button>
 
                 {userMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 text-slate-800 animate-fade-in font-poppins"
+                    className="absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-ink-100 bg-white py-1.5 text-ink-800 shadow-2xl"
                   >
-                    <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/80 rounded-t-xl">
-                      <p className="text-[11px] text-slate-400 font-medium">Signed in as</p>
-                      <p className="text-xs font-bold text-slate-900 truncate mt-0.5">{email}</p>
+                    <div className="border-b border-ink-100 px-4 pb-3 pt-2">
+                      <p className="text-[11px] text-ink-400">Signed in as</p>
+                      <p className="truncate text-sm font-bold text-ink-900">{email}</p>
                     </div>
-
-                    <div className="py-1">
-                      <MenuItem
-                        icon={<UserCircleIcon className="w-4 h-4 text-amber-500 flex-shrink-0" />}
-                        label="My Profile & Settings"
-                        className="text-slate-800 hover:bg-slate-50 font-bold"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          navigate("/profile");
-                        }}
-                      />
-                      {onOpenWishlist && (
-                        <MenuItem
-                          icon={<HeartIcon className="w-4 h-4 text-rose-500 flex-shrink-0" />}
-                          label={`Saved Wishlist (${wishlistCount})`}
-                          className="text-slate-700 hover:bg-slate-50 font-semibold"
-                          onClick={() => {
-                            setUserMenuOpen(false);
-                            onOpenWishlist();
-                          }}
-                        />
-                      )}
-                      {showAdmin && (
-                        <>
-                          <MenuItem
-                            icon={<PlusCircleIcon className="w-4 h-4 text-amber-600 flex-shrink-0" />}
-                            label="Add & Manage Products"
-                            className="text-amber-700 hover:bg-amber-50 font-bold"
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              navigate("/admin/products");
-                            }}
-                          />
-                          <MenuItem
-                            icon={<ShieldCheckIcon className="w-4 h-4 text-purple-600 flex-shrink-0" />}
-                            label="Admin Dashboard"
-                            className="text-purple-700 hover:bg-purple-50 font-bold"
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              navigate("/admin/dashboard");
-                            }}
-                          />
-                        </>
-                      )}
-                    </div>
-
-                    <div className="border-t border-slate-100 pt-1">
-                      <MenuItem
-                        icon={<ArrowRightOnRectangleIcon className="w-4 h-4" />}
-                        label="Sign Out"
-                        className="py-2.5 text-red-600 hover:bg-red-50 font-semibold"
-                        onClick={handleLogout}
-                      />
-                    </div>
+                    <MenuItem icon={<UserCircleIcon className="h-4 w-4 text-brand-600" />} label="Profile & settings" onClick={() => go("/profile")} />
+                    <MenuItem
+                      icon={<HeartIcon className="h-4 w-4 text-rose-500" />}
+                      label={`Saved deals (${wishlistCount})`}
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        openWishlist();
+                      }}
+                    />
+                    {isAdmin && (
+                      <>
+                        <div className="my-1 border-t border-ink-100" />
+                        <MenuItem icon={<PlusCircleIcon className="h-4 w-4 text-brand-600" />} label="Add & manage products" onClick={() => go("/admin/products")} />
+                        <MenuItem icon={<ShieldCheckIcon className="h-4 w-4 text-brand-600" />} label="Admin dashboard" onClick={() => go("/admin/dashboard")} />
+                      </>
+                    )}
+                    <div className="my-1 border-t border-ink-100" />
+                    <MenuItem icon={<ArrowRightOnRectangleIcon className="h-4 w-4" />} label="Sign out" className="text-red-600 hover:bg-red-50" onClick={handleLogout} />
                   </div>
                 )}
               </div>
             ) : (
               <button
-                onClick={openLogIn}
-                className="flex items-center gap-1.5 bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 active:scale-95 text-slate-950 px-3.5 sm:px-4 py-2 rounded-xl font-bold text-xs shadow-md shadow-amber-500/20 hover:shadow-lg transition-all flex-shrink-0 whitespace-nowrap"
+                onClick={openLogin}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-ink-950 shadow-xs transition hover:bg-ink-100 active:scale-95"
               >
-                <UserCircleIcon className="w-4 h-4 stroke-[2.2]" />
-                <span>Sign In</span>
+                <UserCircleIcon className="h-4 w-4 stroke-2" />
+                Sign in
               </button>
             )}
           </div>
         </div>
 
-        {/* Mobile search */}
-        <div className="sm:hidden px-3 pb-3 pt-0">
+        <div className="px-4 pb-3 sm:hidden">
           <SearchBar {...searchProps} showCategory={false} />
         </div>
 
-        {/* ── 2. Sub-nav ── */}
-        <nav aria-label="Site sections" className="bg-[#0B1120] text-xs text-slate-300 border-t border-white/[0.06] font-medium">
-          <div className="w-full px-3 sm:px-6 lg:px-12 py-2 flex items-center gap-2 sm:gap-2.5 overflow-x-auto scrollbar-none touch-scroll">
+        <nav aria-label="Site sections" className="border-t border-white/[0.06] bg-ink-900/60 text-xs font-medium text-ink-200">
+          <div className="mx-auto flex w-full max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 scrollbar-none touch-scroll sm:px-6 lg:px-8">
             {SUB_NAV_LINKS.map((item) => {
-              const className = item.highlight
-                ? "flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F25C05]/20 text-[#FF8A00] hover:bg-[#F25C05]/30 border border-[#F25C05]/40 font-bold whitespace-nowrap flex-shrink-0 transition no-underline"
-                : "px-3 py-1.5 rounded-xl hover:bg-white/10 hover:text-white text-slate-300 whitespace-nowrap transition flex-shrink-0 no-underline";
-              const content = (
-                <>
-                  {item.highlight && <BookOpenIcon className="w-3.5 h-3.5 text-[#FF8A00] flex-shrink-0" />}
-                  <span>{item.label}</span>
-                </>
-              );
-              return item.external ? (
-                <a key={item.href} href={item.href} className={className}>
-                  {content}
-                </a>
-              ) : (
-                <Link key={item.href} to={item.href} className={className}>
-                  {content}
-                </Link>
+              const base = "flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 transition";
+              if (item.external) {
+                return (
+                  <a key={item.href} href={item.href} className={`${base} font-bold text-amber-300 hover:bg-amber-400/10`}>
+                    <BookOpenIcon className="h-3.5 w-3.5" />
+                    {item.label}
+                  </a>
+                );
+              }
+              return (
+                <NavLink
+                  key={item.href}
+                  to={item.href}
+                  end={item.href === "/"}
+                  className={({ isActive }) => `${base} ${isActive ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"}`}
+                >
+                  {item.label}
+                </NavLink>
               );
             })}
           </div>
         </nav>
       </header>
 
-      {/* ── 3. Mobile drawer ── */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden font-poppins">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={closeMobileMenu} />
-
-          <aside
-            role="dialog"
-            aria-modal="true"
-            aria-label="Main menu"
-            className="fixed inset-y-0 left-0 w-[85%] max-w-xs bg-white text-slate-900 shadow-2xl flex flex-col z-50"
-          >
-            <div className="bg-[#0A0E1A] text-white px-4 pt-4 pb-3.5 border-b border-white/[0.08]">
+        <Modal onClose={closeMobileMenu} placement="left" labelledBy="mobile-menu-title" className="w-[85%] max-w-xs lg:hidden">
+          <aside className="flex h-full flex-col bg-white font-poppins text-ink-900 shadow-2xl">
+            <div className="bg-ink-950 px-4 pb-4 pt-4 text-white">
               <div className="flex items-center justify-between gap-3">
-                <BrandMark compact onClick={closeMobileMenu} />
-                <button
-                  onClick={closeMobileMenu}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition flex-shrink-0"
-                  aria-label="Close menu"
-                  autoFocus
-                >
-                  <XMarkIcon className="w-5 h-5" />
+                <BrandLogo size="sm" onClick={closeMobileMenu} />
+                <button onClick={closeMobileMenu} className="rounded-lg p-1.5 text-ink-300 transition hover:bg-white/10 hover:text-white" aria-label="Close menu">
+                  <XMarkIcon className="h-5 w-5" />
                 </button>
               </div>
-              <p className="mt-3 font-bold text-sm leading-tight text-white truncate">
-                {isLoggedIn ? `Hello, ${userDisplayName}` : "Welcome to Yearnit"}
+              <p id="mobile-menu-title" className="mt-3 truncate text-sm font-bold">
+                {isLoggedIn ? `Hi, ${userDisplayName}` : "Welcome to Yearnit"}
               </p>
             </div>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
-              <div>
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
-                  Browse Categories
-                </p>
-                <div className="space-y-1">
-                  {CATEGORIES.map((c) => (
-                    <button
-                      key={c.value}
-                      onClick={() => {
-                        closeMobileMenu();
-                        handleQuickCategoryClick(c.value);
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition"
-                    >
-                      {"drawerLabel" in c ? c.drawerLabel : c.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {isLoggedIn && (
-                <div className="border-t border-slate-100 pt-3">
-                  <button
+            <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
+              <DrawerSection title="Browse categories">
+                {CATEGORIES.map((c) => (
+                  <DrawerItem
+                    key={c.id}
                     onClick={() => {
                       closeMobileMenu();
-                      navigate("/profile");
+                      selectCategory(c.id);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-slate-800 bg-amber-50/50 hover:bg-amber-100/50 transition text-left"
                   >
-                    <UserCircleIcon className="w-4 h-4 text-amber-500" />
-                    My Profile & Settings
-                  </button>
-                </div>
-              )}
+                    {c.label}
+                  </DrawerItem>
+                ))}
+              </DrawerSection>
 
-              {onOpenWishlist && (
-                <div className="border-t border-slate-100 pt-3">
-                  <button
-                    onClick={() => {
-                      closeMobileMenu();
-                      onOpenWishlist();
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
-                  >
+              <DrawerSection title="Yearnit">
+                {SUB_NAV_LINKS.filter((l) => l.href !== "/").map((l) =>
+                  l.external ? (
+                    <a key={l.href} href={l.href} className="block rounded-xl px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+                      {l.label}
+                    </a>
+                  ) : (
+                    <Link key={l.href} to={l.href} onClick={closeMobileMenu} className="block rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50">
+                      {l.label}
+                    </Link>
+                  )
+                )}
+              </DrawerSection>
+
+              <DrawerSection title="You">
+                <DrawerItem
+                  onClick={() => {
+                    closeMobileMenu();
+                    openWishlist();
+                  }}
+                >
+                  <span className="flex items-center justify-between">
                     <span className="flex items-center gap-2">
-                      <HeartIcon className="w-4 h-4 text-rose-500" />
-                      Saved Wishlist
+                      <HeartIcon className="h-4 w-4 text-rose-500" /> Saved deals
                     </span>
-                    {wishlistCount > 0 && (
-                      <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full">
-                        {wishlistCount}
-                      </span>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {showAdmin && (
-                <div className="border-t border-slate-100 pt-3">
-                  <p className="text-[11px] font-bold text-purple-600 uppercase tracking-wider mb-2">
-                    Admin Tools
-                  </p>
-                  <button
-                    onClick={() => {
-                      closeMobileMenu();
-                      navigate("/admin/dashboard");
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 transition text-left"
-                  >
-                    <ShieldCheckIcon className="w-4 h-4 text-purple-600 flex-shrink-0" />
-                    <span>Open Admin Console</span>
-                  </button>
-                </div>
-              )}
+                    {wishlistCount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">{wishlistCount}</span>}
+                  </span>
+                </DrawerItem>
+                {isLoggedIn && <DrawerItem onClick={() => go("/profile")}>Profile & settings</DrawerItem>}
+                {isAdmin && <DrawerItem onClick={() => go("/admin/dashboard")}>Admin console</DrawerItem>}
+              </DrawerSection>
             </div>
 
-            <div className="p-4 border-t border-slate-100 bg-slate-50">
+            <div className="border-t border-ink-100 bg-ink-50 p-4 pb-safe">
               {isLoggedIn ? (
-                <button
-                  onClick={handleLogout}
-                  className="w-full py-2.5 px-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5"
-                >
-                  <ArrowRightOnRectangleIcon className="w-4 h-4" />
-                  <span>Sign Out</span>
+                <button onClick={handleLogout} className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-50 px-3 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-100">
+                  <ArrowRightOnRectangleIcon className="h-4 w-4" /> Sign out
                 </button>
               ) : (
                 <button
                   onClick={() => {
                     closeMobileMenu();
-                    openLogIn();
+                    openLogin();
                   }}
-                  className="w-full py-2.5 px-3 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
                 >
-                  <UserCircleIcon className="w-4 h-4" />
-                  <span>Sign In</span>
+                  <UserCircleIcon className="h-4 w-4" /> Sign in
                 </button>
               )}
             </div>
           </aside>
-        </div>
+        </Modal>
       )}
     </>
   );
@@ -674,25 +536,28 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
 
 /* ───────────────────────── Small helpers ───────────────────────── */
 
-function MenuItem({
-  icon,
-  label,
-  onClick,
-  className = "",
-}: {
-  icon: ReactNode;
-  label: string;
-  onClick: () => void;
-  className?: string;
-}) {
+function MenuItem({ icon, label, onClick, className = "hover:bg-ink-50" }: { icon: ReactNode; label: string; onClick: () => void; className?: string }) {
   return (
-    <button
-      role="menuitem"
-      onClick={onClick}
-      className={`w-full flex items-center gap-2.5 px-4 py-2 text-xs transition text-left ${className}`}
-    >
+    <button role="menuitem" onClick={onClick} className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium transition ${className}`}>
       {icon}
       <span>{label}</span>
+    </button>
+  );
+}
+
+function DrawerSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-ink-400">{title}</p>
+      <div className="space-y-0.5">{children}</div>
+    </div>
+  );
+}
+
+function DrawerItem({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <button onClick={onClick} className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-700 transition hover:bg-brand-50 hover:text-brand-700">
+      {children}
     </button>
   );
 }
