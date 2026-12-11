@@ -115,41 +115,41 @@ export default function PriceDropAlertBox({ product }: PriceDropAlertBoxProps) {
     <section
       id="price-alerts"
       aria-label="WhatsApp Price-Drop Alerts"
-      className="yn-card p-5 sm:p-7 mb-8 font-sans"
+      className="bg-white rounded-2xl p-5 sm:p-7 shadow-xs border border-slate-200/90 mb-8 font-poppins"
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="max-w-xl space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-bg border border-border text-caption font-bold text-success">
-            <BellAlertIcon className="w-4 h-4 text-success" />
-            <span>WhatsApp price-drop alerts</span>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">
+            <BellAlertIcon className="w-3.5 h-3.5 text-emerald-600" />
+            <span>WhatsApp Price-Drop Alerts</span>
           </div>
-          <h2 className="text-h2 font-bold text-ink tracking-tight">
+          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
             Get a WhatsApp alert when the price drops on {product.name.split("(")[0].trim()}
           </h2>
-          <p className="text-body text-ink-muted leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             {product.price
               ? `Last recorded price: ₹${product.price} (as of ${priceAsOf}). `
               : ""}
-            We only message when a meaningful price drop or festival sale goes live on Amazon India.
+            We only message when a meaningful price drop or festival deal goes live on Amazon India.
           </p>
         </div>
 
         <div className="flex-1 max-w-lg w-full">
           {savedWatch ? (
-            <div className="rounded-xl bg-success-bg border border-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <CheckCircleIcon className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
-                <div className="text-caption text-ink space-y-0.5">
+                <CheckCircleIcon className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                <div className="text-xs text-emerald-900 space-y-0.5">
                   <p className="font-bold">WhatsApp alert active for {savedWatch.whatsapp}</p>
-                  <p className="text-ink-muted">
-                    Watching since {savedWatch.createdAt}. We&apos;ll ping you if this drops.
+                  <p className="text-emerald-700">
+                    Watching since {savedWatch.createdAt}. We'll ping you if this drops.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-caption font-semibold text-ink-muted hover:text-danger underline self-start sm:self-center min-h-[36px]"
+                className="text-xs font-semibold text-slate-600 hover:text-rose-600 underline self-start sm:self-center"
               >
                 Remove alert
               </button>
@@ -157,8 +157,8 @@ export default function PriceDropAlertBox({ product }: PriceDropAlertBoxProps) {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-2.5">
               <div className="flex flex-col sm:flex-row gap-2">
-                <div className="flex items-center flex-1 bg-surface border border-border-control rounded-lg overflow-hidden min-h-[44px]">
-                  <span className="px-3 py-2.5 text-label font-bold text-ink-muted bg-surface-sunken border-r border-border self-stretch flex items-center">
+                <div className="flex items-center flex-1 bg-slate-50 border border-slate-300 rounded-xl overflow-hidden focus-within:border-[#F25C05] focus-within:ring-2 focus-within:ring-[#F25C05]/20">
+                  <span className="px-3 py-2.5 text-xs font-bold text-slate-600 bg-slate-100 border-r border-slate-200">
                     +91
                   </span>
                   <input
@@ -168,28 +168,28 @@ export default function PriceDropAlertBox({ product }: PriceDropAlertBoxProps) {
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="WhatsApp mobile number"
                     required
-                    className="w-full px-3 py-2.5 text-body text-ink bg-transparent outline-none"
+                    className="w-full px-3 py-2.5 text-xs sm:text-sm text-slate-900 bg-transparent outline-none"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="yn-btn yn-btn--action whitespace-nowrap"
+                  className="px-5 py-2.5 bg-[#F25C05] hover:bg-[#d94f00] text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition disabled:opacity-60 whitespace-nowrap"
                 >
-                  {submitting ? "Saving..." : "Notify me on WhatsApp"}
+                  {submitting ? "Saving..." : "Notify Me on WhatsApp"}
                 </button>
               </div>
-              {errorMsg && <p className="text-caption text-danger font-medium">{errorMsg}</p>}
-              <div className="flex items-center justify-between gap-2 flex-wrap text-caption text-ink-subtle">
+              {errorMsg && <p className="text-xs text-rose-600 font-medium">{errorMsg}</p>}
+              <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-500">
                 <span>No spam. Opt out anytime.</span>
                 <a
                   href={affiliateUrl}
                   target="_blank"
                   rel="sponsored nofollow noopener"
-                  className="inline-flex items-center gap-1 font-semibold text-link hover:underline"
+                  className="inline-flex items-center gap-1 font-semibold text-[#007185] hover:underline"
                 >
                   <span>Check current price on Amazon</span>
-                  <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
+                  <ArrowTopRightOnSquareIcon className="w-3 h-3" />
                 </a>
               </div>
             </form>

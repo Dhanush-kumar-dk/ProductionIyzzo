@@ -4,7 +4,6 @@ import {
   createUserWithEmailAndPassword,
   User,
 } from "firebase/auth";
-import { ShieldCheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { auth } from "../firebase";
 import SignIn from "./GoogleSignUp";
 import { API_BASE_URL, DEFAULT_PARTNER_TAG } from "../config/api";
@@ -146,9 +145,9 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
   return (
     <div
       className={`
-        relative w-full max-w-sm mx-auto rounded-xl bg-surface text-ink shadow-xl border border-border
-        p-5 sm:p-7 font-sans max-h-[92vh] overflow-y-auto touch-scroll
-        transition-all duration-300
+        relative w-full max-w-sm mx-auto rounded-2xl sm:rounded-3xl bg-white shadow-2xl border border-gray-100 
+        p-4 sm:p-7 font-poppins max-h-[92vh] overflow-y-auto touch-scroll
+        transform transition-all duration-300
         ${mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}
       `}
     >
@@ -156,42 +155,42 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
       <button
         type="button"
         onClick={onClose}
-        className="absolute top-4 right-4 p-1.5 text-ink-muted hover:text-ink rounded-full hover:bg-surface-sunken transition"
+        className="absolute top-4 right-4 p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition"
         aria-label="Close modal"
       >
-        <XMarkIcon className="w-5 h-5" />
+        ✕
       </button>
 
       {/* Header */}
       <div className="mb-4 text-center">
-        <div className="w-11 h-11 bg-brand-tint text-action rounded-xl flex items-center justify-center mx-auto mb-2 shadow-xs">
-          <ShieldCheckIcon className="w-6 h-6" />
+        <div className="w-11 h-11 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-2 text-xl shadow-sm">
+          🛍️
         </div>
-        <h2 className="text-h2 text-ink">
-          {isSignUp ? "Create your account" : "Welcome back"}
+        <h2 className="font-extrabold text-xl sm:text-2xl text-gray-900 tracking-tight">
+          {isSignUp ? "Create Your Account" : "Welcome Back"}
         </h2>
-        <p className="text-caption text-ink-muted mt-1">
+        <p className="text-xs text-gray-500 mt-1">
           {isSignUp
-            ? "Sign up to track price drops, save deals, and manage alerts."
-            : "Sign in to save deals and manage your price alerts."}
+            ? "Sign up to track price drops, save deals, and access member benefits."
+            : "Sign in to save deals and access your affiliate dashboard."}
         </p>
       </div>
 
       {/* Mode Switcher Tabs */}
-      <div className="flex bg-surface-sunken p-1 rounded-lg border border-border-control mb-4 text-caption font-semibold">
+      <div className="flex bg-gray-100 p-1 rounded-xl mb-4 text-xs font-semibold">
         <button
           type="button"
           onClick={() => {
             setIsSignUp(false);
             setError(null);
           }}
-          className={`flex-1 min-h-[36px] py-1.5 rounded-md transition ${
+          className={`flex-1 py-1.5 rounded-lg transition-all ${
             !isSignUp
-              ? "bg-surface text-ink shadow-xs"
-              : "text-ink-muted hover:text-ink"
+              ? "bg-white text-gray-900 shadow-sm"
+              : "text-gray-500 hover:text-gray-900"
           }`}
         >
-          Sign in
+          Sign In
         </button>
         <button
           type="button"
@@ -199,35 +198,36 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
             setIsSignUp(true);
             setError(null);
           }}
-          className={`flex-1 min-h-[36px] py-1.5 rounded-md transition ${
+          className={`flex-1 py-1.5 rounded-lg transition-all ${
             isSignUp
-              ? "bg-surface text-ink shadow-xs"
-              : "text-ink-muted hover:text-ink"
+              ? "bg-white text-gray-900 shadow-sm"
+              : "text-gray-500 hover:text-gray-900"
           }`}
         >
-          Create account
+          Create Account
         </button>
       </div>
 
       {/* Status Alerts */}
       {error && (
-        <div role="alert" className="mb-3 text-caption text-danger bg-danger-bg border border-danger/25 px-3 py-2 rounded-lg font-medium">
+        <div className="mb-3 text-xs text-red-600 bg-red-50 border border-red-100 px-3 py-2 rounded-xl">
           {error}
         </div>
       )}
 
       {successMsg && (
-        <div role="status" className="mb-3 text-caption text-success bg-success-bg border border-success/25 px-3 py-2 rounded-lg font-medium">
+        <div className="mb-3 text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 px-3 py-2 rounded-xl">
           {successMsg}
         </div>
       )}
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-3.5 flex flex-col">
+        {/* Email */}
         <div className="flex flex-col gap-1">
           <label
             htmlFor="email"
-            className="block text-label text-ink"
+            className="block text-xs font-semibold text-gray-700"
           >
             Email address
           </label>
@@ -238,23 +238,32 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="px-3 min-h-[44px] border border-border-control bg-surface block w-full rounded-lg text-body text-ink placeholder-ink-subtle shadow-xs outline-none"
+            className="
+              px-3 h-10
+              border border-gray-300
+              block w-full rounded-xl
+              text-xs sm:text-sm text-gray-900
+              shadow-sm
+              focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none
+              transition-all
+            "
             placeholder="you@example.com"
           />
         </div>
 
+        {/* Password */}
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
             <label
               htmlFor="password"
-              className="block text-label text-ink"
+              className="block text-xs font-semibold text-gray-700"
             >
               Password
             </label>
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="text-caption text-link hover:underline font-medium"
+              className="text-[11px] text-blue-600 hover:text-blue-700 font-medium transition-colors"
             >
               {showPassword ? "Hide" : "Show"}
             </button>
@@ -268,32 +277,54 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={6}
-              className="px-3 min-h-[44px] border border-border-control bg-surface block w-full rounded-lg text-body text-ink placeholder-ink-subtle shadow-xs outline-none"
+              className="
+                px-3 h-10
+                border border-gray-300
+                block w-full rounded-xl
+                text-xs sm:text-sm text-gray-900
+                shadow-sm
+                focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none
+                transition-all
+              "
               placeholder="At least 6 characters"
             />
           </div>
         </div>
 
+        {/* Submit Button */}
         <button
           type="submit"
           disabled={isLoggingIn}
-          className="yn-btn yn-btn--action w-full"
+          className={`
+            w-full py-2.5 px-4
+            text-xs sm:text-sm font-bold
+            text-white 
+            rounded-xl 
+            shadow-md hover:shadow-lg
+            transition-all
+            transform active:scale-[0.99]
+            ${
+              isLoggingIn
+                ? "bg-blue-400 cursor-not-allowed"
+                : "bg-blue-600 hover:bg-blue-700"
+            }
+          `}
         >
           {isLoggingIn
             ? isSignUp
-              ? "Creating account..."
-              : "Signing in..."
+              ? "Creating Account..."
+              : "Signing In..."
             : isSignUp
-            ? "Create account"
-            : "Sign in"}
+            ? "Create Account"
+            : "Sign In"}
         </button>
       </form>
 
       {/* Divider */}
       <div className="flex items-center space-x-2 my-3">
-        <div className="flex-grow border-t border-border"></div>
-        <span className="text-caption text-ink-subtle font-medium">Or</span>
-        <div className="flex-grow border-t border-border"></div>
+        <div className="flex-grow border-t border-gray-200"></div>
+        <span className="text-[11px] text-gray-400 font-medium">Or</span>
+        <div className="flex-grow border-t border-gray-200"></div>
       </div>
 
       {/* Google Sign In */}

@@ -137,7 +137,7 @@ function SignIn({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col items-center w-full">
       {error && (
-        <p className="text-danger text-caption mb-2 text-center bg-danger-bg border border-border p-2.5 rounded-lg w-full">
+        <p className="text-red-500 text-xs sm:text-sm mb-2 text-center bg-red-50 border border-red-100 p-2 rounded-lg w-full">
           {error}
         </p>
       )}
@@ -146,9 +146,11 @@ function SignIn({ onClose }: { onClose: () => void }) {
         type="button"
         disabled={isSigningIn}
         onClick={handleClick}
-        className={`w-full flex items-center justify-center gap-3 px-4 min-h-[44px] bg-surface border border-border-control rounded-lg
-        hover:bg-surface-sunken shadow-xs transition-all duration-150 text-label font-semibold text-ink
-        ${isSigningIn ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+        className={`w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-white border border-gray-300 rounded-xl
+        hover:bg-gray-50 shadow-sm hover:shadow transition-all duration-150 text-xs sm:text-sm font-semibold text-gray-700
+        focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 active:scale-[0.99] ${
+          isSigningIn ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
+        }`}
       >
         <img src={GoogleIcon} alt="Google" className="w-5 h-5 object-contain" />
         <span>{isSigningIn ? "Connecting with Google..." : "Continue with Google"}</span>

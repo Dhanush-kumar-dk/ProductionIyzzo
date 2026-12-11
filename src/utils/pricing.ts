@@ -22,38 +22,12 @@ export function parseNumericPrice(val?: string | number | null): number | null {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
-const inr0 = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  maximumFractionDigits: 0,
-});
-
-const inr2 = new Intl.NumberFormat("en-IN", {
-  style: "currency",
-  currency: "INR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-/** Format INR with Indian grouping, omitting decimals for prices over ₹100. */
 export function formatINRValue(val: number): string {
-  if (!Number.isFinite(val)) return "—";
-  if (val > 100 || Number.isInteger(Math.round(val * 100) / 100)) {
-    return inr0.format(Math.round(val));
-  }
-  return inr2.format(val);
-}
-
-/** Format large counts in Indian K / L notation (e.g. "2.3L", "18K", "950"). */
-export function formatIndianCount(n: number): string {
-  if (!Number.isFinite(n) || n <= 0) return "0";
-  if (n >= 100_000) {
-    return `${(n / 100_000).toFixed(1).replace(/\.0$/, "")}L`;
-  }
-  if (n >= 1_000) {
-    return `${(n / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
-  }
-  return n.toLocaleString("en-IN");
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(val);
 }
 
 /**

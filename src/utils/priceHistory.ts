@@ -313,8 +313,8 @@ export function getProductPriceHistory(product: Product): ProductPriceHistoryRes
 
   if (stats.diffPercentFromLowest <= 2.5 || currentPrice <= stats.lowestPrice) {
     verdict = "BEST_TIME";
-    badgeText = "↓ BEST TIME TO BUY — NEAR ALL-TIME LOW";
-    verdictTitle = "Great time to buy: within 3% of its lowest recorded price";
+    badgeText = "🔥 BEST TIME TO BUY — NEAR ALL-TIME LOW";
+    verdictTitle = "Best Time to Buy! Price is Near its Lowest Recorded Level";
     verdictDescription = `Outstanding deal! At ${formatINR(
       currentPrice
     )}, this product is within ${stats.diffPercentFromLowest}% of its all-time lowest price (${formatINR(
@@ -326,8 +326,8 @@ export function getProductPriceHistory(product: Product): ProductPriceHistoryRes
     dropChanceLabel = "Low (<15%)";
   } else if (currentPrice > stats.averagePrice * 1.03) {
     verdict = "WAIT_FOR_SALE";
-    badgeText = "↑ WAIT — PRICE IS HIGH RIGHT NOW";
-    verdictTitle = "Consider waiting — price is higher than average";
+    badgeText = "⏳ WAIT FOR SALE — PRICE CURRENTLY HIGH";
+    verdictTitle = "Consider Waiting — Price is Higher than Average";
     verdictDescription = `The current price (${formatINR(
       currentPrice
     )}) is ${formatINR(
@@ -341,8 +341,8 @@ export function getProductPriceHistory(product: Product): ProductPriceHistoryRes
     dropChanceLabel = "High (>60%)";
   } else {
     verdict = "GOOD_TIME";
-    badgeText = "✓ GOOD — BELOW AVERAGE PRICE";
-    verdictTitle = "Below average price — stable buying window";
+    badgeText = "✅ GOOD TIME TO BUY — BELOW AVERAGE";
+    verdictTitle = "Fair Price — Below 90-Day Average";
     verdictDescription = `Current price (${formatINR(
       currentPrice
     )}) is lower than regular retail price (${formatINR(

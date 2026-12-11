@@ -11,8 +11,8 @@ import {
 
 export { buildProductSlug, getProductPath, getProductCanonicalUrl, slugifyProductName };
 
-export const DEFAULT_PRICE_AS_OF = "11 Dec 2026";
-export const DEFAULT_LAST_UPDATED = "11 Dec 2026";
+export const DEFAULT_PRICE_AS_OF = "03 Dec 2026, 12:30 PM IST";
+export const DEFAULT_LAST_UPDATED = "03 Dec 2026";
 
 export type BuyerFeedbackSummary = {
   overview: string;
@@ -830,12 +830,17 @@ function formatRowTimestamp(iso?: string | null): string {
   try {
     const dt = new Date(iso);
     if (isNaN(dt.getTime())) return DEFAULT_PRICE_AS_OF;
-    return dt.toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "Asia/Kolkata",
-    });
+    return (
+      dt.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: "Asia/Kolkata",
+      }) + " IST"
+    );
   } catch {
     return DEFAULT_PRICE_AS_OF;
   }

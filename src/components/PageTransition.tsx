@@ -64,7 +64,7 @@ export function TopProgressBar() {
         animate={{ x: "0%" }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.32, ease: "easeInOut" }}
-        className="w-full h-full bg-brand"
+        className="w-full h-full bg-gradient-to-r from-blue-500 via-emerald-500 to-amber-400 shadow-[0_0_8px_rgba(16,185,129,0.6)]"
       />
     </div>
   );

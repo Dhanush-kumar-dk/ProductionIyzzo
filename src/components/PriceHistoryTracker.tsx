@@ -29,7 +29,7 @@ import {
   ArrowTopRightOnSquareIcon,
   ArrowPathIcon,
   LightBulbIcon,
-} from "@heroicons/react/24/outline";
+} from "@heroicons/react/24/solid";
 
 interface PriceHistoryTrackerProps {
   product: Product;
@@ -39,7 +39,7 @@ interface PriceHistoryTrackerProps {
 interface SavedAlert {
   alertId: string;
   targetPrice: number;
-  contactHint: string;
+  contactHint: string; // masked, e.g. "na***@gmail.com" - never the full contact
   createdAt: string;
 }
 
@@ -78,11 +78,14 @@ function readSavedAlert(productId: string): SavedAlert | null {
     const raw = localStorage.getItem(alertKey(productId));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
+    // Old local-only alerts (no alertId) were never sent anywhere - treat as not set.
     return parsed?.alertId ? (parsed as SavedAlert) : null;
   } catch {
     return null;
   }
 }
+
+/* ───────────────────────── Component ───────────────────────── */
 
 export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: PriceHistoryTrackerProps) {
   const [history, setHistory] = useState<PricePoint[] | null>(null);
@@ -98,6 +101,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
   const affiliateUrl = useMemo(() => buildAffiliateUrl(product.url), [product.url]);
   const priceAsOf = product.priceTimestamp || DEFAULT_PRICE_AS_OF;
 
+  /* Load recorded history */
   useEffect(() => {
     const controller = new AbortController();
     setHistory(null);
@@ -106,12 +110,13 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
       .then((pts) => {
         if (controller.signal.aborted) return;
         setHistory(pts);
+        // Short history: show all of it instead of an almost-empty window.
         if (pts.length && Date.now() - pts[0].t < (TIMEFRAME_DAYS["3M"] as number) * 86_400_000) setTimeframe("ALL");
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
         console.warn("Price history load failed:", err);
-        setLoadError("Could not load the price history.");
+        setLoadError("Couldn't load the price history.");
       });
     return () => controller.abort();
   }, [product.id, reloadKey]);
@@ -133,6 +138,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
   const stats = useMemo(() => (history ? computeWindow(history, timeframe) : null), [history, timeframe]);
   const advice = stats ? buyingAdvice(stats) : null;
 
+  // Newest first, with change vs. the previous recorded price
   const changeLog = useMemo(() => {
     if (!history) return [];
     return history
@@ -178,28 +184,28 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
     <section
       id="price-history"
       aria-labelledby="price-history-title"
-      className="yn-card p-4 sm:p-7 mb-8 md:mb-10 font-sans text-ink scroll-mt-24"
+      className="bg-white rounded-3xl p-4 sm:p-7 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.06)] border border-slate-200/80 mb-8 font-poppins text-slate-900 scroll-mt-24"
     >
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between pb-5 mb-6 border-b border-border gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between pb-5 mb-6 border-b border-slate-100 gap-4">
         <div>
-          <h2 id="price-history-title" className="text-h2 text-ink">
-            Price history &amp; buying window
+          <h2 id="price-history-title" className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
+            Price History &amp; Buying Window
           </h2>
-          <p className="text-caption text-ink-muted mt-1 max-w-2xl">
-            Every price change we recorded on Amazon.in
-            {stats ? `, tracked since ${formatDate(stats.trackingSince)}` : ""}. Price as of {priceAsOf}.
+          <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
+            Every price change we have recorded for this product on Amazon.in
+            {stats ? `, tracked since ${formatDate(stats.trackingSince)}` : ""}. Current price as of {priceAsOf}.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap self-start md:self-auto">
           {activeAlert ? (
-            <div className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 bg-success-bg text-success border border-success/25 rounded-lg text-caption font-semibold">
-              <BellAlertIcon className="w-4 h-4 flex-shrink-0" />
-              <span className="yn-numeral">
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-bold shadow-2xs">
+              <BellAlertIcon className="w-4 h-4 text-emerald-600" />
+              <span>
                 Alert at {formatINR(activeAlert.targetPrice)} · {activeAlert.contactHint}
               </span>
-              <button type="button" onClick={handleRemoveAlert} className="text-ink-muted hover:text-danger font-semibold ml-1 underline transition">
+              <button type="button" onClick={handleRemoveAlert} className="text-slate-500 hover:text-rose-600 font-semibold ml-1 underline transition">
                 Cancel
               </button>
             </div>
@@ -207,10 +213,10 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
             <button
               type="button"
               onClick={() => setShowAlertModal(true)}
-              className="yn-btn yn-btn--action"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-xs transition"
             >
-              <BellAlertIcon className="w-4 h-4 flex-shrink-0" />
-              <span>Set price alert</span>
+              <BellAlertIcon className="w-4 h-4 text-[#FF8A00]" />
+              <span>Set price-drop alert</span>
             </button>
           )}
 
@@ -219,106 +225,108 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
             target="_blank"
             rel="sponsored nofollow noopener"
             onClick={handleCheckPrice}
-            className="yn-btn yn-btn--retail"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#FFD814] hover:bg-[#F7CA00] active:bg-[#F2BC00] text-slate-950 font-bold text-xs rounded-xl shadow-xs border border-[#FCD200] transition no-underline"
           >
             <span>Check price on Amazon</span>
-            <ArrowTopRightOnSquareIcon className="w-4 h-4 flex-shrink-0" />
+            <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
           </a>
         </div>
       </div>
 
       {toast && (
-        <div role="status" className="mb-6 p-3.5 rounded-xl bg-success-bg border border-success/25 text-success text-caption font-semibold flex items-center justify-between">
+        <div role="status" className="mb-6 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200/90 text-emerald-900 text-xs font-bold flex items-center justify-between shadow-2xs">
           <div className="flex items-center gap-2.5">
-            <CheckCircleIcon className="w-5 h-5 flex-shrink-0" />
+            <CheckCircleIcon className="w-5 h-5 text-emerald-600 flex-shrink-0" />
             <span>{toast}</span>
           </div>
-          <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="p-1 rounded-md text-success hover:bg-success/10 transition">
+          <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className="p-1 rounded-lg text-emerald-700 hover:bg-emerald-100 transition">
             <XMarkIcon className="w-4 h-4" />
           </button>
         </div>
       )}
 
+      {/* Loading / error / data */}
       {loadError ? (
-        <div className="rounded-xl border border-danger/25 bg-danger-bg p-5 text-center text-caption text-danger">
-          <p className="font-semibold mb-3">{loadError}</p>
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-center text-xs text-rose-800">
+          <p className="font-semibold mb-2">{loadError}</p>
           <button
             type="button"
             onClick={() => setReloadKey((k) => k + 1)}
-            className="yn-btn yn-btn--sm bg-surface border border-border-control text-ink hover:bg-surface-sunken"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-rose-200 font-bold hover:bg-rose-100"
           >
-            <ArrowPathIcon className="w-4 h-4" /> Try again
+            <ArrowPathIcon className="w-3.5 h-3.5" /> Try again
           </button>
         </div>
       ) : !history ? (
         <div className="space-y-4 animate-pulse" aria-busy="true" aria-label="Loading price history">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="h-28 rounded-xl bg-surface-sunken" />
+              <div key={i} className="h-28 rounded-2xl bg-slate-100" />
             ))}
           </div>
-          <div className="h-72 rounded-xl bg-surface-sunken" />
+          <div className="h-72 rounded-3xl bg-slate-100" />
         </div>
       ) : !stats ? (
-        <div className="rounded-xl border border-border bg-surface-sunken p-6 text-center text-caption text-ink-muted">
-          <p className="font-semibold text-ink text-body mb-1">Price tracking has just started for this product.</p>
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-600">
+          <p className="font-semibold text-slate-900 mb-1">Price tracking has just started for this product.</p>
           <p>
-            Price as of {priceAsOf}: <strong className="text-ink yn-numeral">{pricing.formattedPrice}</strong>. The chart appears as soon as the first price change is recorded — set an alert to hear about drops.
+            Current price: <strong>{pricing.formattedPrice}</strong> (as of {priceAsOf}). The chart appears as soon as the first
+            price is recorded - set an alert to hear about drops.
           </p>
         </div>
       ) : (
         <>
-          {/* Metric cards */}
+          {/* Metric cards - all from recorded prices in the selected period */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-            <Metric label="Current price" value={pricing.formattedPrice ?? formatINR(stats.current)} tone="slate">
+            <Metric label="Current Price" value={pricing.formattedPrice ?? formatINR(stats.current)} tone="slate">
               {pricing.discountPercent && pricing.formattedMrp ? (
                 <>
-                  <span className="inline-flex items-center px-2 py-0.5 bg-success-bg text-success rounded-sm text-caption font-semibold yn-numeral">
-                    ↓ {pricing.discountPercent}% off
+                  <span className="inline-flex items-center px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-md text-[10px] font-black">
+                    {pricing.discountPercent}% OFF
                   </span>
-                  <span className="text-caption text-ink-subtle line-through yn-numeral">{pricing.formattedMrp}</span>
+                  <span className="text-[11px] text-slate-400 line-through">{pricing.formattedMrp}</span>
                 </>
               ) : (
-                <span className="text-caption text-ink-subtle">Price as of {priceAsOf}</span>
+                <span className="text-[10px] text-slate-500">As of {priceAsOf}</span>
               )}
             </Metric>
 
-            <Metric label="Lowest recorded" value={formatINR(stats.lowest)} tone="emerald" icon={<ArrowTrendingDownIcon className="w-4 h-4 text-success" />}>
-              <span className="text-caption text-success font-medium">{formatDate(stats.lowestAt)}</span>
+            <Metric label="Lowest Recorded" value={formatINR(stats.lowest)} tone="emerald" icon={<ArrowTrendingDownIcon className="w-4 h-4 text-emerald-700" />}>
+              <span className="text-[11px] text-emerald-800 font-medium">{formatDate(stats.lowestAt)}</span>
             </Metric>
 
-            <Metric label="Average (time-weighted)" value={formatINR(stats.average)} tone="blue" icon={<ChartBarIcon className="w-4 h-4 text-info" />}>
+            <Metric label="Average (time-weighted)" value={formatINR(stats.average)} tone="blue" icon={<ChartBarIcon className="w-4 h-4 text-blue-700" />}>
               {Math.abs(stats.current - stats.average) < 0.5 ? (
-                <span className="text-caption text-ink-muted font-semibold">At average</span>
+                <span className="text-[11px] text-slate-500 font-semibold">At average</span>
               ) : stats.current < stats.average ? (
-                <span className="text-caption text-success font-semibold yn-numeral">↓ {formatINR(stats.average - stats.current)} below avg</span>
+                <span className="text-[11px] text-emerald-700 font-semibold">{formatINR(stats.average - stats.current)} below avg</span>
               ) : (
-                <span className="text-caption text-warning font-semibold yn-numeral">↑ {formatINR(stats.current - stats.average)} above avg</span>
+                <span className="text-[11px] text-amber-800 font-semibold">{formatINR(stats.current - stats.average)} above avg</span>
               )}
             </Metric>
 
-            <Metric label="Highest recorded" value={formatINR(stats.highest)} tone="amber" icon={<ArrowTrendingUpIcon className="w-4 h-4 text-warning" />}>
-              <span className="text-caption text-warning font-medium">{formatDate(stats.highestAt)}</span>
+            <Metric label="Highest Recorded" value={formatINR(stats.highest)} tone="amber" icon={<ArrowTrendingUpIcon className="w-4 h-4 text-amber-700" />}>
+              <span className="text-[11px] text-amber-900 font-medium">{formatDate(stats.highestAt)}</span>
             </Metric>
           </div>
 
           {/* Chart */}
-          <div className="bg-surface rounded-xl p-4 sm:p-6 border border-border shadow-xs mb-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-border">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-sm mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-brand" />
-                  <span className="yn-overline text-ink">Price trend</span>
+                <div className="flex items-center gap-2.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#0288D1]" />
+                  <span className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">Price Trend</span>
                 </div>
-                <p className="text-caption text-ink-muted mt-1 yn-numeral">
+                <p className="text-[11px] text-slate-500 mt-1">
                   {formatDate(stats.start)} – {formatDate(stats.end)} · {stats.changeCount} price{" "}
                   {stats.changeCount === 1 ? "change" : "changes"}
                   {stats.changeInWindow !== 0 &&
-                    ` · ${stats.changeInWindow < 0 ? "↓" : "↑"} ${formatINR(Math.abs(stats.changeInWindow))} in this period`}
+                    ` · ${stats.changeInWindow < 0 ? "down" : "up"} ${formatINR(Math.abs(stats.changeInWindow))} in this period`}
                 </p>
               </div>
 
-              <div role="radiogroup" aria-label="Time range" className="inline-flex items-center p-1 bg-surface-sunken rounded-lg border border-border-control text-caption font-semibold self-start sm:self-auto">
+              <div role="radiogroup" aria-label="Time range" className="inline-flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200/70 text-xs font-bold shadow-2xs self-start sm:self-auto">
                 {TIMEFRAMES.map((tf) => (
                   <button
                     key={tf.id}
@@ -326,11 +334,8 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
                     role="radio"
                     aria-checked={timeframe === tf.id}
                     onClick={() => setTimeframe(tf.id)}
-                    className={`min-h-[36px] px-3 py-1 rounded-md transition ${
-                      timeframe === tf.id
-                        ? "bg-action text-on-action font-bold shadow-xs"
-                        : "text-ink-muted hover:text-ink hover:bg-surface"
-                    }`}
+                    className={`px-2.5 sm:px-3 py-1 rounded-lg transition-all ${timeframe === tf.id ? "bg-[#0288D1] text-white shadow-2xs font-black" : "text-slate-500 hover:text-slate-950 hover:bg-white/50"
+                      }`}
                   >
                     {tf.label}
                   </button>
@@ -348,10 +353,10 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
               height={280}
             />
 
-            <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 text-caption text-ink-muted">
-              <LegendSwatch className="border-brand" label="Recorded price (holds until the next change)" />
-              <LegendSwatch className="border-dashed border-success" label="Lowest" />
-              <LegendSwatch className="border-dashed border-warning" label="Highest" />
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[10px] text-slate-500">
+              <LegendSwatch className="border-[#0288D1]" label="Recorded price (holds until the next change)" />
+              <LegendSwatch className="border-dashed border-emerald-600" label="Lowest" />
+              <LegendSwatch className="border-dashed border-amber-600" label="Highest" />
             </div>
           </div>
 
@@ -359,32 +364,27 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {advice && (
               <div
-                className={`rounded-xl p-4 sm:p-5 border space-y-2 ${
-                  advice.tone === "good"
-                    ? "bg-success-bg border-success/25"
-                    : advice.tone === "wait"
-                    ? "bg-warning-bg border-warning/25"
-                    : "bg-surface-sunken border-border"
-                }`}
+                className={`rounded-2xl p-4 sm:p-5 border space-y-2 ${advice.tone === "good" ? "bg-emerald-50/70 border-emerald-200" : advice.tone === "wait" ? "bg-amber-50/70 border-amber-200" : "bg-slate-50/70 border-slate-200/80"
+                  }`}
               >
-                <h3 className="yn-overline text-ink flex items-center gap-2">
-                  <LightBulbIcon className="w-4 h-4 text-action" />
-                  <span>Buying window</span>
+                <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                  <LightBulbIcon className="w-4 h-4 text-[#F25C05]" />
+                  <span>Buying Window</span>
                 </h3>
-                <p className="text-body text-ink">{advice.text}</p>
-                <p className="text-caption text-ink-muted">Based only on prices we recorded. Prices on Amazon.in can change at any time.</p>
+                <p className="text-xs text-slate-700 leading-relaxed">{advice.text}</p>
+                <p className="text-[11px] text-slate-500">Based only on prices we recorded. Prices on Amazon.in can change at any time.</p>
               </div>
             )}
 
-            <details className="bg-surface-sunken rounded-xl p-4 sm:p-5 border border-border group">
-              <summary className="yn-overline text-ink cursor-pointer list-none flex items-center justify-between min-h-[36px]">
+            <details className="bg-slate-50/70 rounded-2xl p-4 sm:p-5 border border-slate-200/80 group">
+              <summary className="text-xs font-bold text-slate-900 uppercase tracking-wider cursor-pointer list-none flex items-center justify-between">
                 <span>All recorded prices ({changeLog.length})</span>
-                <span className="text-link normal-case font-semibold text-caption group-open:hidden">Show</span>
-                <span className="text-link normal-case font-semibold text-caption hidden group-open:inline">Hide</span>
+                <span className="text-[#007185] normal-case font-semibold group-open:hidden">Show</span>
+                <span className="text-[#007185] normal-case font-semibold hidden group-open:inline">Hide</span>
               </summary>
               <div className="mt-3 max-h-64 overflow-y-auto">
-                <table className="w-full text-caption">
-                  <thead className="yn-overline text-ink-muted text-left">
+                <table className="w-full text-xs">
+                  <thead className="text-[10px] uppercase text-slate-500 text-left">
                     <tr>
                       <th className="py-1.5 font-semibold">Date &amp; time</th>
                       <th className="py-1.5 font-semibold text-right">Price</th>
@@ -395,13 +395,13 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
                     {changeLog.map((row) => {
                       const diff = row.prev === null ? null : row.price - row.prev;
                       return (
-                        <tr key={row.t} className="border-t border-border">
-                          <td className="py-2 text-ink-muted">{formatDateTime(row.t)}</td>
-                          <td className="py-2 text-right font-bold text-ink yn-numeral">{formatINR(row.price)}</td>
-                          <td className={`py-2 text-right font-semibold yn-numeral ${diff === null ? "text-ink-subtle" : diff < 0 ? "text-success" : "text-warning"}`}>
+                        <tr key={row.t} className="border-t border-slate-200/70">
+                          <td className="py-1.5 text-slate-600">{formatDateTime(row.t)}</td>
+                          <td className="py-1.5 text-right font-bold text-slate-900">{formatINR(row.price)}</td>
+                          <td className={`py-1.5 text-right font-semibold ${diff === null ? "text-slate-400" : diff < 0 ? "text-emerald-700" : "text-amber-700"}`}>
                             {diff === null
                               ? "First recorded"
-                              : `${diff < 0 ? "↓" : "↑"} ${formatINR(Math.abs(diff))} (${((Math.abs(diff) / (row.prev as number)) * 100).toFixed(1)}%)`}
+                              : `${diff < 0 ? "−" : "+"}${formatINR(Math.abs(diff))} (${((Math.abs(diff) / (row.prev as number)) * 100).toFixed(1)}%)`}
                           </td>
                         </tr>
                       );
@@ -424,7 +424,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
           onSaved={(alert) => {
             setActiveAlert(alert);
             setShowAlertModal(false);
-            showToast(`Alert saved — we'll notify you when it drops to ${formatINR(alert.targetPrice)} or below.`);
+            showToast(`Alert saved - we'll notify you when it drops to ${formatINR(alert.targetPrice)} or below.`);
           }}
         />
       )}
@@ -469,8 +469,8 @@ function AlertModal({
 
   const quick = [
     ...(lowest !== null && lowest < currentPrice ? [{ label: "Lowest", value: Math.round(lowest) }] : []),
-    { label: "↓ 5%", value: Math.round(currentPrice * 0.95) },
-    { label: "↓ 10%", value: Math.round(currentPrice * 0.9) },
+    { label: "5% drop", value: Math.round(currentPrice * 0.95) },
+    { label: "10% drop", value: Math.round(currentPrice * 0.9) },
   ];
 
   const handleSubmit = async (e: FormEvent) => {
@@ -506,34 +506,34 @@ function AlertModal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-overlay backdrop-blur-sm font-sans" onClick={() => !saving && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm font-poppins" onClick={() => !saving && onClose()}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="price-alert-title"
-        className="relative w-full max-w-md bg-surface rounded-xl p-6 shadow-xl border border-border text-ink"
+        className="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-100 text-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between pb-3.5 border-b border-border mb-4">
-          <h2 id="price-alert-title" className="flex items-center gap-2.5 text-ink font-bold text-h3">
-            <span className="w-9 h-9 rounded-lg bg-brand-tint text-action flex items-center justify-center">
+        <div className="flex items-start justify-between pb-3.5 border-b border-slate-100 mb-4">
+          <h2 id="price-alert-title" className="flex items-center gap-2.5 text-slate-950 font-bold text-base">
+            <span className="w-9 h-9 rounded-xl bg-orange-100 text-[#F25C05] flex items-center justify-center">
               <BellAlertIcon className="w-5 h-5" />
             </span>
-            Set price alert
+            Set price-drop alert
           </h2>
-          <button type="button" onClick={onClose} disabled={saving} aria-label="Close" className="p-1.5 rounded-full text-ink-muted hover:text-ink hover:bg-surface-sunken transition">
+          <button type="button" onClick={onClose} disabled={saving} aria-label="Close" className="p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
             <XMarkIcon className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-caption text-ink-muted mb-4 leading-relaxed">
-          We&apos;ll message you once when <strong className="text-ink">{productName}</strong> drops to your target price or below on Amazon.in. Current
-          price: <strong className="text-ink yn-numeral">{formatINR(currentPrice)}</strong>.
+        <p className="text-xs text-slate-600 mb-4 leading-relaxed">
+          We'll message you once when <strong>{productName}</strong> drops to your target price or below on Amazon.in. Current
+          price: <strong>{formatINR(currentPrice)}</strong>.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div>
-            <label htmlFor="alert-target" className="text-label text-ink block mb-1">
+            <label htmlFor="alert-target" className="text-xs font-bold text-slate-700 block mb-1">
               Target price (₹)
             </label>
             <input
@@ -542,18 +542,18 @@ function AlertModal({
               inputMode="numeric"
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 py-2.5 border border-border-control bg-surface rounded-lg text-body font-bold text-ink outline-none yn-numeral"
+              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-950 outline-none focus:border-[#F25C05] focus:ring-1 focus:ring-[#F25C05]"
             />
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-caption text-ink-subtle font-semibold mr-1">Quick select:</span>
+            <span className="text-[11px] text-slate-400 font-semibold mr-1">Quick select:</span>
             {quick.map((q) => (
               <button
                 key={q.label}
                 type="button"
                 onClick={() => setTarget(String(q.value))}
-                className="yn-btn yn-btn--sm bg-surface-sunken text-ink border border-border hover:bg-border/50 yn-numeral"
+                className="px-2.5 py-1 bg-slate-100 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-200 transition"
               >
                 {q.label} ({formatINR(q.value)})
               </button>
@@ -561,7 +561,7 @@ function AlertModal({
           </div>
 
           <div>
-            <label htmlFor="alert-contact" className="text-label text-ink block mb-1">
+            <label htmlFor="alert-contact" className="text-xs font-bold text-slate-700 block mb-1">
               WhatsApp number or email
             </label>
             <input
@@ -571,12 +571,12 @@ function AlertModal({
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="98765 43210 or name@example.com"
-              className="w-full min-h-[44px] px-3.5 py-2.5 border border-border-control bg-surface rounded-lg text-body text-ink placeholder-ink-subtle outline-none"
+              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-medium text-slate-950 outline-none focus:border-[#F25C05] focus:ring-1 focus:ring-[#F25C05]"
             />
           </div>
 
-          <label className="flex items-start gap-2.5 text-caption text-ink-muted leading-snug">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-action border-border-control" />
+          <label className="flex items-start gap-2 text-[11px] text-slate-600 leading-snug">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-[#F25C05]" />
             <span>
               I agree that Yearnit may contact me on this number/email about this price drop. My details are used only for
               this alert and can be removed by cancelling it.
@@ -584,21 +584,21 @@ function AlertModal({
           </label>
 
           {error && (
-            <p role="alert" className="text-caption text-danger bg-danger-bg border border-danger/25 rounded-lg px-3 py-2 font-medium">
+            <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
               {error}
             </p>
           )}
 
           <div className="pt-2 flex items-center justify-end gap-2.5">
-            <button type="button" onClick={onClose} disabled={saving} className="yn-btn bg-surface-sunken hover:bg-border/50 text-ink border border-border-control">
+            <button type="button" onClick={onClose} disabled={saving} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition">
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="yn-btn yn-btn--action"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#F25C05] hover:bg-[#d94f00] text-white text-xs font-bold rounded-xl shadow-md transition disabled:opacity-60"
             >
-              {saving && <ArrowPathIcon className="w-4 h-4 animate-spin" />}
+              {saving && <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />}
               {saving ? "Saving…" : "Save price alert"}
             </button>
           </div>
@@ -612,10 +612,10 @@ function AlertModal({
 /* ───────────────────────── Small pieces ───────────────────────── */
 
 const METRIC_TONES = {
-  slate: { border: "border-border", label: "text-ink-subtle", value: "text-ink" },
-  emerald: { border: "border-success/25", label: "text-success", value: "text-success" },
-  blue: { border: "border-info/25", label: "text-info", value: "text-ink" },
-  amber: { border: "border-warning/25", label: "text-warning", value: "text-ink" },
+  slate: { border: "border-slate-200/90", label: "text-slate-500", value: "text-slate-950" },
+  emerald: { border: "border-emerald-200/90", label: "text-emerald-800", value: "text-emerald-700" },
+  blue: { border: "border-blue-200/90", label: "text-blue-800", value: "text-blue-950" },
+  amber: { border: "border-amber-200/90", label: "text-amber-900", value: "text-amber-950" },
 } as const;
 
 function Metric({
@@ -633,13 +633,13 @@ function Metric({
 }) {
   const t = METRIC_TONES[tone];
   return (
-    <div className={`bg-surface rounded-xl p-4 sm:p-5 border shadow-xs ${t.border}`}>
+    <div className={`bg-white rounded-2xl p-4 sm:p-5 border shadow-2xs ${t.border}`}>
       <div className="flex items-center justify-between mb-2 gap-1">
-        <span className={`yn-overline ${t.label}`}>{label}</span>
+        <span className={`text-[11px] font-bold uppercase tracking-wider ${t.label}`}>{label}</span>
         {icon}
       </div>
-      <div className={`text-stat tracking-tight yn-numeral ${t.value}`}>{value}</div>
-      <div className="mt-1.5 flex items-center gap-1.5 flex-wrap min-h-[20px]">{children}</div>
+      <div className={`text-xl sm:text-2xl lg:text-3xl font-black tracking-tight ${t.value}`}>{value}</div>
+      <div className="mt-1.5 flex items-center gap-1.5 flex-wrap min-h-[18px]">{children}</div>
     </div>
   );
 }
