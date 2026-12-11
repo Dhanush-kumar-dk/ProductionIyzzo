@@ -7,7 +7,6 @@ import TopBar from "./components/TopBar";
 import LogIn from "./components/Login";
 import Carousel from "./components/Carousel";
 import HeroBanner from "./components/HeroBanner";
-import FeaturedGuidesGrid from "./components/FeaturedGuidesGrid";
 import CategoryStrip from "./components/CategoryStrip";
 import TrustFeatures from "./components/TrustFeatures";
 import DealsNewsletter from "./components/DealsNewsletter";
@@ -131,8 +130,8 @@ function HomePage() {
     });
   }, []);
 
-  const scrollToGuides = () => {
-    const el = document.getElementById("top-guides");
+  const scrollToCatalog = () => {
+    const el = document.getElementById("featured-catalog");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
@@ -160,13 +159,10 @@ function HomePage() {
         onCategorySelect={setSelectedCategory}
       />
 
-      {/* Main Page Flow: Lead with Hero + Top 6 Guides */}
+      {/* Main Page Flow */}
       <main className="flex-1 space-y-2">
         {/* Editorial Hero with Homepage H1 */}
-        <HeroBanner onExploreClick={scrollToGuides} />
-
-        {/* Top 6 Buyer Guides Right Below the Hero */}
-        <FeaturedGuidesGrid />
+        <HeroBanner onExploreClick={scrollToCatalog} />
 
         {/* Quick Category Filter Chips */}
         <CategoryStrip

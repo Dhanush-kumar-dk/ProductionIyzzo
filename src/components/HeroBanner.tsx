@@ -43,7 +43,7 @@ export default function HeroBanner({ onExploreClick }: HeroBannerProps) {
               onClick={onExploreClick}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#F25C05] to-[#FF8A00] hover:from-[#d94f00] hover:to-[#e67c00] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#F25C05]/25 transition cursor-pointer"
             >
-              <span>Browse Top 6 Guides</span>
+              <span>Browse Reviewed Products</span>
               <ArrowDownIcon className="w-4 h-4" />
             </button>
 
