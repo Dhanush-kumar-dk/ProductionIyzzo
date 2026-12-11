@@ -127,22 +127,21 @@ export const CashbackSteps: FC<CashbackStepsProps> = ({
 
   return (
     <section
-      aria-label="How Yearnit Works - Three steps Towards Cashback"
-      className="w-full px-4 sm:px-6 lg:px-12 py-10 sm:py-14 font-poppins bg-white"
+      aria-label="How Yearnit works - Three steps towards cashback"
+      className="w-full px-3 sm:px-6 lg:px-12 py-10 sm:py-12 font-sans bg-surface-page"
     >
-      <div className="max-w-7xl mx-auto">
-        {/* Header matching design mockup */}
+      <div className="yn-container">
         <div className="mb-6 sm:mb-8 text-left">
-          <p className="text-xs sm:text-[13px] font-semibold text-slate-400 tracking-wider uppercase mb-1.5">
-            HOW YEARNIT WORKS
+          <p className="yn-overline text-ink-subtle mb-1.5">
+            How Yearnit works
           </p>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Three steps Towards Cashback
+          <h2 className="text-h2 sm:text-h1 text-ink">
+            Three steps towards cashback
           </h2>
         </div>
 
         {/* 3 Unified Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           {stepsData.map((step) => {
             const IconComponent = step.icon;
             return (
@@ -157,45 +156,37 @@ export const CashbackSteps: FC<CashbackStepsProps> = ({
                     handleAction(step.actionType);
                   }
                 }}
-                className="group relative overflow-hidden rounded-[26px] bg-white border border-slate-100 p-6 sm:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_36px_rgba(242,92,5,0.09)] hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between min-h-[195px]"
+                className="group relative overflow-hidden yn-card yn-card-hover p-6 sm:p-7 cursor-pointer flex flex-col justify-between min-h-[195px]"
               >
-                {/* Subtle soft orange top ambient glow */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -top-10 inset-x-8 h-14 bg-gradient-to-b from-[#FF6B20]/15 to-transparent blur-xl pointer-events-none rounded-full group-hover:from-[#FF6B20]/25 transition-all duration-300"
-                />
-
-                {/* Card Top: Signature Vibrant Orange Rounded Icon (Left) & Large Number (Right) */}
                 <div className="relative z-10 flex items-start justify-between">
-                  <div className="w-12 h-12 rounded-2xl bg-[#F25C05] text-white flex items-center justify-center shadow-md shadow-[#F25C05]/20 group-hover:scale-105 transition-transform duration-200 flex-shrink-0">
-                    <IconComponent className="w-5 h-5 text-white" />
+                  <div className="w-12 h-12 rounded-xl bg-brand text-ink-inverse flex items-center justify-center shadow-xs flex-shrink-0">
+                    <IconComponent className="w-5 h-5 text-ink-inverse" />
                   </div>
 
                   <span
                     aria-hidden="true"
-                    className="font-black text-3xl sm:text-4xl text-slate-200 select-none tracking-tight leading-none"
+                    className="font-extrabold text-display text-border select-none leading-none yn-numeral"
                   >
                     {step.number}
                   </span>
                 </div>
 
-                {/* Card Bottom: Text on Left, Mascot on Right */}
                 <div className="relative z-10 flex items-end justify-between gap-3 mt-5 sm:mt-6">
                   <div className="flex-1 min-w-0 pr-1">
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug group-hover:text-[#F25C05] transition-colors duration-200">
+                    <h3 className="text-h3 text-ink group-hover:text-action transition-colors">
                       {step.title}
                     </h3>
-                    <p className="text-xs sm:text-[13px] text-slate-500 font-normal leading-relaxed mt-1.5">
+                    <p className="text-body text-ink-muted mt-1.5">
                       {step.description}
                     </p>
                   </div>
 
-                  {/* 3D Mascot Illustration */}
+                  {/* Mascot Illustration */}
                   <div className="flex-shrink-0 w-20 sm:w-24 h-20 sm:h-24 flex items-end justify-end">
                     <img
                       src={step.mascotSrc}
                       alt={step.mascotAlt}
-                      className="max-h-20 sm:max-h-24 w-auto object-contain select-none pointer-events-none drop-shadow-sm group-hover:scale-105 transition-transform duration-300"
+                      className="max-h-20 sm:max-h-24 w-auto object-contain select-none pointer-events-none"
                       loading="lazy"
                     />
                   </div>

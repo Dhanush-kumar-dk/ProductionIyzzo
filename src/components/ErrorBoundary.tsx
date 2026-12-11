@@ -36,24 +36,24 @@ export default class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-[500px] flex items-center justify-center p-4 sm:p-8 font-poppins">
-          <div className="max-w-md w-full bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-8 text-center space-y-4">
-            <div className="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
+        <div className="min-h-[500px] flex items-center justify-center p-4 sm:p-8 font-sans">
+          <div className="max-w-md w-full bg-surface rounded-2xl shadow-xl border border-border p-6 sm:p-8 text-center space-y-4">
+            <div className="w-14 h-14 bg-brand-tint text-action rounded-xl flex items-center justify-center mx-auto">
               <ExclamationTriangleIcon className="w-8 h-8" />
             </div>
 
             <div className="space-y-1.5">
-              <h2 className="text-xl font-extrabold text-gray-900 tracking-tight">
+              <h2 className="text-h2 font-bold text-ink tracking-tight">
                 Something went wrong
               </h2>
-              <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">
+              <p className="text-body text-ink-muted leading-relaxed">
                 An unexpected interface issue occurred. You can reload the section or navigate back to the store safely.
               </p>
             </div>
 
             {this.state.error && (
-              <div className="p-3 bg-gray-50 rounded-xl text-left border border-gray-200/80">
-                <p className="text-[11px] font-mono text-gray-600 break-words line-clamp-3">
+              <div className="p-3 bg-surface-sunken rounded-xl text-left border border-border">
+                <p className="text-caption font-mono text-ink-muted break-words line-clamp-3">
                   {this.state.error.message}
                 </p>
               </div>
@@ -62,18 +62,18 @@ export default class ErrorBoundary extends Component<Props, State> {
             <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
               <button
                 onClick={this.handleReset}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#FFD814] hover:bg-[#F7CA00] active:bg-[#F2BC00] text-gray-950 font-bold text-xs sm:text-sm rounded-xl transition shadow-xs"
+                className="flex-1 yn-btn yn-btn--action"
               >
                 <ArrowPathIcon className="w-4 h-4" />
-                <span>Try Again</span>
+                <span>Try again</span>
               </button>
 
               <a
                 href="/"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold text-xs sm:text-sm rounded-xl transition no-underline"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 min-h-[44px] bg-surface-sunken hover:bg-border text-ink font-semibold text-label rounded-lg border border-border-control transition no-underline"
               >
                 <HomeIcon className="w-4 h-4" />
-                <span>Home Page</span>
+                <span>Home page</span>
               </a>
             </div>
           </div>

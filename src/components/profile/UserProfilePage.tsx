@@ -209,10 +209,10 @@ export default function UserProfilePage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F9FA] flex flex-col font-poppins text-gray-900">
+    <div className="min-h-screen w-full bg-surface-page flex flex-col font-sans text-ink">
       {/* Login Modal */}
       {openLogIn && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-zinc-900/60 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div className="fixed inset-0 backdrop-blur-sm bg-overlay z-modal flex items-center justify-center p-3 sm:p-4">
           <LogIn onClose={() => setOpenLogIn(false)} />
         </div>
       )}
@@ -224,18 +224,18 @@ export default function UserProfilePage() {
       <main className="flex-1">
         {loading ? (
           /* Skeleton Loader */
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-pulse space-y-6">
-            <div className="h-8 bg-slate-200 rounded-xl w-64" />
+          <div className="yn-container py-8 animate-pulse space-y-6">
+            <div className="h-8 bg-surface-sunken rounded-xl w-64" />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="hidden lg:block lg:col-span-3 space-y-3">
-                <div className="h-12 bg-slate-200 rounded-xl w-full" />
-                <div className="h-12 bg-slate-200 rounded-xl w-full" />
-                <div className="h-12 bg-slate-200 rounded-xl w-full" />
-                <div className="h-12 bg-slate-200 rounded-xl w-full" />
+                <div className="h-12 bg-surface-sunken rounded-xl w-full" />
+                <div className="h-12 bg-surface-sunken rounded-xl w-full" />
+                <div className="h-12 bg-surface-sunken rounded-xl w-full" />
+                <div className="h-12 bg-surface-sunken rounded-xl w-full" />
               </div>
               <div className="lg:col-span-9 space-y-4">
-                <div className="h-32 bg-slate-200 rounded-2xl w-full" />
-                <div className="h-64 bg-slate-200 rounded-2xl w-full" />
+                <div className="h-32 bg-surface-sunken rounded-2xl w-full" />
+                <div className="h-64 bg-surface-sunken rounded-2xl w-full" />
               </div>
             </div>
           </div>
@@ -282,27 +282,28 @@ export default function UserProfilePage() {
       </main>
 
       {/* Floating Toast Notification Stack */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+      <div className="fixed bottom-5 right-5 z-modal flex flex-col gap-2 max-w-sm w-full pointer-events-none">
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center justify-between p-3.5 rounded-2xl shadow-xl text-xs font-semibold border backdrop-blur-md transition-all animate-slide-up ${
+            className={`pointer-events-auto flex items-center justify-between p-3.5 rounded-xl shadow-xl text-caption font-semibold border transition-all animate-slide-up ${
               toast.type === "success"
-                ? "bg-emerald-950/90 text-emerald-100 border-emerald-500/30"
+                ? "bg-success-bg text-success border-border"
                 : toast.type === "error"
-                ? "bg-rose-950/90 text-rose-100 border-rose-500/30"
-                : "bg-slate-950/90 text-slate-100 border-slate-700/40"
+                ? "bg-danger-bg text-danger border-border"
+                : "bg-surface-inverse text-ink-inverse border-border-inverse"
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
-              {toast.type === "success" && <CheckCircleIcon className="w-5 h-5 text-emerald-400 flex-shrink-0" />}
-              {toast.type === "error" && <XCircleIcon className="w-5 h-5 text-rose-400 flex-shrink-0" />}
-              {toast.type === "info" && <InformationCircleIcon className="w-5 h-5 text-amber-400 flex-shrink-0" />}
+              {toast.type === "success" && <CheckCircleIcon className="w-5 h-5 text-success flex-shrink-0" />}
+              {toast.type === "error" && <XCircleIcon className="w-5 h-5 text-danger flex-shrink-0" />}
+              {toast.type === "info" && <InformationCircleIcon className="w-5 h-5 text-brand flex-shrink-0" />}
               <span className="truncate">{toast.message}</span>
             </div>
             <button
               onClick={() => removeToast(toast.id)}
-              className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition"
+              aria-label="Dismiss notification"
+              className="p-1 rounded-lg hover:bg-surface-sunken text-ink-subtle hover:text-ink transition"
             >
               <XMarkIcon className="w-4 h-4" />
             </button>

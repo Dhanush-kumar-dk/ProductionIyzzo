@@ -260,77 +260,77 @@ export default function DailyViewersChart() {
   const labelInterval = timeRange <= 7 ? 1 : timeRange <= 14 ? 2 : timeRange <= 30 ? 5 : 10;
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-4 sm:p-6 lg:p-7 space-y-5">
+    <div className="yn-card p-4 sm:p-6 lg:p-7 space-y-5">
       {/* Header with Title, Live Badge, and Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-5">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="p-1.5 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
+            <span className="p-2 bg-brand-tint text-action rounded-lg flex items-center justify-center">
               <EyeIcon className="w-5 h-5" />
             </span>
-            <h3 className="text-base sm:text-lg font-bold text-gray-900 tracking-tight">
-              Total Viewers Day-Wise Graph
+            <h3 className="text-h3 font-bold text-ink tracking-tight">
+              Total viewers day-wise graph
             </h3>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-full text-[11px] font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Live Visitor Stream
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-success-bg text-success border border-border rounded-full text-caption font-semibold">
+              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+              Live visitor stream
             </span>
           </div>
-          <p className="text-xs text-gray-500">
-            Real-time tracking of unique daily visitors, page impressions, and audience growth across your storefront.
+          <p className="text-caption text-ink-muted">
+            Real-time tracking of unique daily visitors, page impressions, and audience growth across Yearnit.
           </p>
         </div>
 
         {/* Action Controls Toolbar */}
         <div className="flex items-center gap-2.5 flex-wrap">
           {/* Metric Mode Switcher */}
-          <div className="inline-flex bg-gray-100/90 p-1 rounded-xl text-xs font-semibold text-gray-600">
+          <div className="inline-flex bg-surface-sunken p-1 rounded-lg text-caption font-semibold text-ink-muted border border-border">
             <button
               type="button"
               onClick={() => setMetricMode("viewers")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
+              className={`px-3 min-h-[36px] rounded-md transition-all ${
                 metricMode === "viewers"
-                  ? "bg-white text-blue-700 shadow-xs font-bold"
-                  : "hover:text-gray-900"
+                  ? "bg-surface text-action shadow-xs font-bold"
+                  : "hover:text-ink"
               }`}
             >
-              Unique Viewers
+              Unique viewers
             </button>
             <button
               type="button"
               onClick={() => setMetricMode("pageviews")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
+              className={`px-3 min-h-[36px] rounded-md transition-all ${
                 metricMode === "pageviews"
-                  ? "bg-white text-emerald-700 shadow-xs font-bold"
-                  : "hover:text-gray-900"
+                  ? "bg-surface text-success shadow-xs font-bold"
+                  : "hover:text-ink"
               }`}
             >
-              Page Views
+              Page views
             </button>
             <button
               type="button"
               onClick={() => setMetricMode("both")}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
+              className={`px-3 min-h-[36px] rounded-md transition-all ${
                 metricMode === "both"
-                  ? "bg-white text-purple-700 shadow-xs font-bold"
-                  : "hover:text-gray-900"
+                  ? "bg-surface text-ink shadow-xs font-bold"
+                  : "hover:text-ink"
               }`}
             >
-              Dual View
+              Dual view
             </button>
           </div>
 
           {/* Time Range Pills */}
-          <div className="inline-flex bg-gray-100/90 p-1 rounded-xl text-xs font-semibold text-gray-600">
+          <div className="inline-flex bg-surface-sunken p-1 rounded-lg text-caption font-semibold text-ink-muted border border-border">
             {([7, 14, 30, 60] as TimeRange[]).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setTimeRange(r)}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg transition-all ${
+                className={`px-2.5 sm:px-3 min-h-[36px] rounded-md transition-all ${
                   timeRange === r
-                    ? "bg-white text-gray-950 shadow-xs font-bold"
-                    : "hover:text-gray-900"
+                    ? "bg-surface text-ink shadow-xs font-bold"
+                    : "hover:text-ink"
                 }`}
               >
                 {r}D
@@ -342,20 +342,21 @@ export default function DailyViewersChart() {
           <button
             type="button"
             onClick={refreshData}
-            title="Refresh Live Analytics"
-            className="p-2 bg-gray-50 hover:bg-gray-100 active:bg-gray-200 text-gray-600 rounded-xl transition border border-gray-200/80"
+            title="Refresh live analytics"
+            aria-label="Refresh live analytics"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center bg-surface hover:bg-surface-sunken text-ink-muted rounded-lg transition border border-border-control"
           >
-            <ArrowPathIcon className={`w-4 h-4 ${isRefreshing ? "animate-spin text-blue-600" : ""}`} />
+            <ArrowPathIcon className={`w-4 h-4 ${isRefreshing ? "animate-spin text-action" : ""}`} />
           </button>
 
           {/* Export CSV */}
           <button
             type="button"
             onClick={exportCSV}
-            title="Download CSV Report"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-gray-100 text-gray-700 text-xs font-semibold rounded-xl transition border border-gray-200/80"
+            title="Download CSV report"
+            className="inline-flex items-center gap-1.5 px-3 min-h-[36px] bg-surface hover:bg-surface-sunken text-ink text-caption font-semibold rounded-lg transition border border-border-control"
           >
-            <ArrowDownTrayIcon className="w-3.5 h-3.5 text-gray-500" />
+            <ArrowDownTrayIcon className="w-4 h-4 text-ink-muted" />
             <span className="hidden sm:inline">Export</span>
           </button>
         </div>
@@ -365,72 +366,72 @@ export default function DailyViewersChart() {
       {summary && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {/* Today's Viewers */}
-          <div className="bg-gradient-to-br from-blue-50/70 to-indigo-50/40 rounded-2xl p-3.5 sm:p-4 border border-blue-100/70">
-            <div className="flex items-center justify-between text-xs text-blue-700 font-semibold mb-1">
-              <span>Today's Viewers</span>
-              <span className="w-2 h-2 rounded-full bg-blue-500 animate-ping" />
+          <div className="bg-brand-tint rounded-xl p-3.5 sm:p-4 border border-border">
+            <div className="flex items-center justify-between text-caption text-action font-semibold mb-1">
+              <span>Today&apos;s viewers</span>
+              <span className="w-2 h-2 rounded-full bg-brand animate-ping" />
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-black text-blue-950">
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-stat font-extrabold text-ink">
                 {summary.todayUniqueViewers.toLocaleString()}
               </span>
-              <span className="text-[11px] font-medium text-blue-600">
+              <span className="text-caption font-medium text-ink-muted">
                 ({summary.todayPageViews} views)
               </span>
             </div>
-            <p className="text-[10px] text-blue-600/90 font-medium mt-1">
+            <p className="text-caption text-ink-subtle font-medium mt-1">
               Live counter updated in real-time
             </p>
           </div>
 
           {/* Total Period Viewers */}
-          <div className="bg-gradient-to-br from-slate-50 to-gray-50/80 rounded-2xl p-3.5 sm:p-4 border border-gray-200/70">
-            <p className="text-xs text-gray-500 font-semibold mb-1">
-              Total {timeRange}-Day Viewers
+          <div className="bg-surface-sunken rounded-xl p-3.5 sm:p-4 border border-border">
+            <p className="text-caption text-ink-muted font-semibold mb-1">
+              Total {timeRange}-day viewers
             </p>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-black text-gray-900">
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-stat font-extrabold text-ink">
                 {summary.totalUniqueViewers.toLocaleString()}
               </span>
-              <span className="text-[11px] font-medium text-gray-500">
+              <span className="text-caption font-medium text-ink-muted">
                 ({summary.totalPageViews.toLocaleString()} views)
               </span>
             </div>
-            <div className="flex items-center gap-1 text-[10px] text-emerald-600 font-bold mt-1">
-              <ArrowTrendingUpIcon className="w-3 h-3 flex-shrink-0" />
-              <span>+{summary.growthRatePercent}% audience velocity</span>
+            <div className="flex items-center gap-1 text-caption text-success font-bold mt-1">
+              <ArrowTrendingUpIcon className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>↑ {summary.growthRatePercent}% audience velocity</span>
             </div>
           </div>
 
           {/* Daily Average Viewers */}
-          <div className="bg-gradient-to-br from-purple-50/60 to-pink-50/30 rounded-2xl p-3.5 sm:p-4 border border-purple-100/70">
-            <p className="text-xs text-purple-700 font-semibold mb-1">
-              Daily Average Viewers
+          <div className="bg-info-bg rounded-xl p-3.5 sm:p-4 border border-border">
+            <p className="text-caption text-info font-semibold mb-1">
+              Daily average viewers
             </p>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-black text-purple-950">
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-stat font-extrabold text-ink">
                 {summary.avgDailyViewers.toLocaleString()}
               </span>
-              <span className="text-[11px] font-medium text-purple-600">/ day</span>
+              <span className="text-caption font-medium text-ink-muted">/ day</span>
             </div>
-            <p className="text-[10px] text-purple-600/90 font-medium mt-1">
+            <p className="text-caption text-ink-subtle font-medium mt-1">
               Mean daily unique visitors
             </p>
           </div>
 
           {/* Peak Traffic Day */}
-          <div className="bg-gradient-to-br from-amber-50/70 to-yellow-50/40 rounded-2xl p-3.5 sm:p-4 border border-amber-100/70">
-            <div className="flex items-center justify-between text-xs text-amber-800 font-semibold mb-1">
-              <span>Peak Day Traffic</span>
-              <SparklesIcon className="w-3.5 h-3.5 text-amber-500" />
+          <div className="bg-warning-bg rounded-xl p-3.5 sm:p-4 border border-border">
+            <div className="flex items-center justify-between text-caption text-warning font-semibold mb-1">
+              <span>Peak day traffic</span>
+              <SparklesIcon className="w-4 h-4 text-warning" />
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl font-black text-amber-950">
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-stat font-extrabold text-ink">
                 {summary.peakDay.viewers.toLocaleString()}
               </span>
-              <span className="text-[11px] font-semibold text-amber-700">viewers</span>
+              <span className="text-caption font-semibold text-ink-muted">viewers</span>
             </div>
-            <p className="text-[10px] text-amber-700 font-medium mt-1">
+            <p className="text-caption text-ink-subtle font-medium mt-1">
               Recorded on {summary.peakDay.label}
             </p>
           </div>
@@ -438,7 +439,7 @@ export default function DailyViewersChart() {
       )}
 
       {/* Interactive Monotone Spline Curve Chart */}
-      <div className="relative w-full overflow-hidden select-none bg-slate-900/2 rounded-2xl border border-gray-100 pt-2 pb-1">
+      <div className="relative w-full overflow-hidden select-none bg-surface-sunken rounded-xl border border-border pt-2 pb-1">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${viewBoxWidth} ${viewBoxHeight}`}
@@ -449,29 +450,28 @@ export default function DailyViewersChart() {
           <defs>
             {/* Viewers Gradient Fill */}
             <linearGradient id="viewersAreaGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.28" />
-              <stop offset="85%" stopColor="#3B82F6" stopOpacity="0.02" />
-              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.24" />
+              <stop offset="85%" stopColor="var(--brand)" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="var(--brand)" stopOpacity="0.0" />
             </linearGradient>
 
             {/* PageViews Gradient Fill */}
             <linearGradient id="pageViewsAreaGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10B981" stopOpacity="0.22" />
-              <stop offset="85%" stopColor="#10B981" stopOpacity="0.02" />
-              <stop offset="100%" stopColor="#10B981" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="var(--success)" stopOpacity="0.20" />
+              <stop offset="85%" stopColor="var(--success)" stopOpacity="0.02" />
+              <stop offset="100%" stopColor="var(--success)" stopOpacity="0.0" />
             </linearGradient>
 
             {/* Line Stroke Gradients */}
             <linearGradient id="viewersStrokeGradient" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#2563EB" />
-              <stop offset="50%" stopColor="#3B82F6" />
-              <stop offset="100%" stopColor="#60A5FA" />
+              <stop offset="0%" stopColor="var(--brand)" />
+              <stop offset="50%" stopColor="var(--brand)" />
+              <stop offset="100%" stopColor="var(--brand-soft)" />
             </linearGradient>
 
             <linearGradient id="pageViewsStrokeGradient" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#059669" />
-              <stop offset="50%" stopColor="#10B981" />
-              <stop offset="100%" stopColor="#34D399" />
+              <stop offset="0%" stopColor="var(--success)" />
+              <stop offset="100%" stopColor="var(--success)" />
             </linearGradient>
 
             {/* Drop Shadow for Scrubber Dot */}
@@ -491,17 +491,17 @@ export default function DailyViewersChart() {
                   y1={y}
                   x2={viewBoxWidth - padding.right}
                   y2={y}
-                  stroke="#E2E8F0"
+                  stroke="var(--border)"
                   strokeWidth="1"
                   strokeDasharray={val === 0 ? "none" : "3 3"}
-                  strokeOpacity={val === 0 ? 0.9 : 0.6}
+                  strokeOpacity={val === 0 ? 0.95 : 0.7}
                 />
                 <text
                   x={padding.left - 10}
-                  y={y + 3.5}
+                  y={y + 4}
                   textAnchor="end"
-                  fontSize="10"
-                  fill="#94A3B8"
+                  fontSize="12"
+                  fill="var(--ink-subtle)"
                   fontWeight="600"
                   fontFamily="inherit"
                 >
@@ -554,7 +554,7 @@ export default function DailyViewersChart() {
                       cx={pt.x}
                       cy={pt.y}
                       r="6"
-                      fill="#F59E0B"
+                      fill="var(--warning)"
                       fillOpacity="0.25"
                       className="animate-ping"
                     />
@@ -562,8 +562,8 @@ export default function DailyViewersChart() {
                       cx={pt.x}
                       cy={pt.y}
                       r="4"
-                      fill="#F59E0B"
-                      stroke="#FFFFFF"
+                      fill="var(--warning)"
+                      stroke="var(--surface)"
                       strokeWidth="2"
                     />
                   </g>
@@ -580,7 +580,7 @@ export default function DailyViewersChart() {
                 y1={padding.top}
                 x2={activeViewerPoint.x}
                 y2={padding.top + chartHeight}
-                stroke="#64748B"
+                stroke="var(--ink-subtle)"
                 strokeWidth="1.5"
                 strokeDasharray="4 3"
                 strokeOpacity="0.8"
@@ -592,8 +592,8 @@ export default function DailyViewersChart() {
                   cx={activePageViewPoint.x}
                   cy={activePageViewPoint.y}
                   r="5"
-                  fill="#10B981"
-                  stroke="#FFFFFF"
+                  fill="var(--success)"
+                  stroke="var(--surface)"
                   strokeWidth="2.5"
                   filter="url(#scrubberShadow)"
                 />
@@ -605,8 +605,8 @@ export default function DailyViewersChart() {
                   cx={activeViewerPoint.x}
                   cy={activeViewerPoint.y}
                   r="5.5"
-                  fill="#2563EB"
-                  stroke="#FFFFFF"
+                  fill="var(--brand)"
+                  stroke="var(--surface)"
                   strokeWidth="2.5"
                   filter="url(#scrubberShadow)"
                 />
@@ -628,8 +628,8 @@ export default function DailyViewersChart() {
                   x={pt.x}
                   y={padding.top + chartHeight + 18}
                   textAnchor="middle"
-                  fontSize="10"
-                  fill={hoveredIndex === idx ? "#1E293B" : "#94A3B8"}
+                  fontSize="12"
+                  fill={hoveredIndex === idx ? "var(--ink)" : "var(--ink-subtle)"}
                   fontWeight={hoveredIndex === idx ? "700" : "500"}
                   fontFamily="inherit"
                 >
@@ -650,56 +650,56 @@ export default function DailyViewersChart() {
               top: `${Math.max(12, (activeViewerPoint.y / viewBoxHeight) * 100 - 32)}%`,
             }}
           >
-            <div className="bg-gray-950/95 backdrop-blur-md text-white rounded-2xl px-3.5 py-2.5 shadow-xl border border-gray-800 text-xs space-y-1.5 min-w-[170px]">
-              <div className="flex items-center justify-between gap-2 border-b border-gray-800 pb-1">
-                <span className="font-bold text-gray-200">
+            <div className="bg-surface-inverse text-ink-inverse rounded-xl px-3.5 py-2.5 shadow-xl border border-border-inverse text-caption space-y-1.5 min-w-[180px]">
+              <div className="flex items-center justify-between gap-2 border-b border-border-inverse pb-1">
+                <span className="font-bold text-ink-inverse">
                   {activeRecord.shortDay}, {activeRecord.label}
                 </span>
                 {dayChangePercent !== null && (
                   <span
-                    className={`inline-flex items-center gap-0.5 text-[10px] font-bold ${
-                      dayChangePercent >= 0 ? "text-emerald-400" : "text-rose-400"
+                    className={`inline-flex items-center gap-0.5 text-caption font-bold ${
+                      dayChangePercent >= 0 ? "text-success" : "text-danger"
                     }`}
                   >
                     {dayChangePercent >= 0 ? (
-                      <ArrowTrendingUpIcon className="w-3 h-3" />
+                      <ArrowTrendingUpIcon className="w-3.5 h-3.5" />
                     ) : (
-                      <ArrowTrendingDownIcon className="w-3 h-3" />
+                      <ArrowTrendingDownIcon className="w-3.5 h-3.5" />
                     )}
-                    {dayChangePercent >= 0 ? `+${dayChangePercent}%` : `${dayChangePercent}%`}
+                    {dayChangePercent >= 0 ? `↑ ${dayChangePercent}%` : `↓ ${Math.abs(dayChangePercent)}%`}
                   </span>
                 )}
               </div>
 
               <div className="space-y-1 pt-0.5">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="flex items-center gap-1.5 text-blue-400 font-medium">
-                    <span className="w-2 h-2 rounded-full bg-blue-500" />
-                    Unique Viewers
+                <div className="flex items-center justify-between text-caption">
+                  <span className="flex items-center gap-1.5 text-ink-inverse-muted font-medium">
+                    <span className="w-2 h-2 rounded-full bg-brand" />
+                    Unique viewers
                   </span>
-                  <span className="font-extrabold text-white">
+                  <span className="font-extrabold text-ink-inverse">
                     {activeRecord.uniqueViewers.toLocaleString()}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    Total Page Views
+                <div className="flex items-center justify-between text-caption">
+                  <span className="flex items-center gap-1.5 text-ink-inverse-muted font-medium">
+                    <span className="w-2 h-2 rounded-full bg-success" />
+                    Total page views
                   </span>
-                  <span className="font-bold text-gray-200">
+                  <span className="font-bold text-ink-inverse">
                     {activeRecord.pageViews.toLocaleString()}
                   </span>
                 </div>
               </div>
 
-              <div className="pt-1 border-t border-gray-800/80 flex items-center justify-between text-[10px] text-gray-400">
+              <div className="pt-1 border-t border-border-inverse flex items-center justify-between text-caption text-ink-inverse-muted">
                 <span className="flex items-center gap-1">
-                  <DevicePhoneMobileIcon className="w-3 h-3" />
+                  <DevicePhoneMobileIcon className="w-3.5 h-3.5" />
                   {Math.round((activeRecord.mobileViewers / (activeRecord.uniqueViewers || 1)) * 100)}%
                 </span>
                 <span className="flex items-center gap-1">
-                  <ComputerDesktopIcon className="w-3 h-3" />
+                  <ComputerDesktopIcon className="w-3.5 h-3.5" />
                   {Math.round((activeRecord.desktopViewers / (activeRecord.uniqueViewers || 1)) * 100)}%
                 </span>
               </div>
@@ -709,26 +709,26 @@ export default function DailyViewersChart() {
       </div>
 
       {/* Footer Info & Legend */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-gray-500 pt-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-caption text-ink-muted pt-1">
         {/* Legend */}
         <div className="flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-blue-600 flex-shrink-0" />
-            <span className="font-semibold text-gray-700">Unique Viewers (Daily Visitors)</span>
+            <span className="w-3 h-3 rounded-full bg-brand flex-shrink-0" />
+            <span className="font-semibold text-ink">Unique viewers (daily visitors)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-emerald-500 flex-shrink-0" />
-            <span className="font-semibold text-gray-700">Total Page Impressions</span>
+            <span className="w-3 h-3 rounded-full bg-success flex-shrink-0" />
+            <span className="font-semibold text-ink">Total page impressions</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-amber-200 flex-shrink-0" />
-            <span className="font-semibold text-gray-700">Peak Traffic Day</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-warning flex-shrink-0" />
+            <span className="font-semibold text-ink">Peak traffic day</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 text-[11px] text-gray-400">
-          <CalendarDaysIcon className="w-3.5 h-3.5 text-gray-400" />
-          <span>Local IST Timezone • Aggregated daily at 00:00</span>
+        <div className="flex items-center gap-1.5 text-caption text-ink-subtle">
+          <CalendarDaysIcon className="w-3.5 h-3.5 text-ink-subtle" />
+          <span>Local IST timezone · Aggregated daily at 00:00</span>
         </div>
       </div>
     </div>

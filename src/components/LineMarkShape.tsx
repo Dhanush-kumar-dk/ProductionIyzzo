@@ -98,7 +98,7 @@ function getNaturalSplinePath(points: readonly { x: number; y: number }[]): stri
  * Render individual SVG mark based on shape type
  */
 function renderMark(x: number, y: number, shape: Shape, key: string | number) {
-  const color = "#0288D1";
+  const color = "var(--brand)";
   switch (shape) {
     case "square":
       return (
@@ -109,7 +109,7 @@ function renderMark(x: number, y: number, shape: Shape, key: string | number) {
           width={8}
           height={8}
           fill={color}
-          stroke="#FFFFFF"
+          stroke="var(--surface)"
           strokeWidth={2}
           rx={0.5}
         />
@@ -120,7 +120,7 @@ function renderMark(x: number, y: number, shape: Shape, key: string | number) {
           key={key}
           points={`${x},${y - 5.5} ${x + 5.5},${y} ${x},${y + 5.5} ${x - 5.5},${y}`}
           fill={color}
-          stroke="#FFFFFF"
+          stroke="var(--surface)"
           strokeWidth={2}
         />
       );
@@ -137,7 +137,7 @@ function renderMark(x: number, y: number, shape: Shape, key: string | number) {
           key={key}
           d={`M ${x} ${y - 6} L ${x + 1.8} ${y - 1.8} L ${x + 6} ${y - 1.5} L ${x + 3} ${y + 1.5} L ${x + 4} ${y + 6} L ${x} ${y + 3.2} L ${x - 4} ${y + 6} L ${x - 3} ${y + 1.5} L ${x - 6} ${y - 1.5} L ${x - 1.8} ${y - 1.8} Z`}
           fill={color}
-          stroke="#FFFFFF"
+          stroke="var(--surface)"
           strokeWidth={1.2}
         />
       );
@@ -147,7 +147,7 @@ function renderMark(x: number, y: number, shape: Shape, key: string | number) {
           key={key}
           points={`${x},${y - 5.5} ${x + 5.5},${y + 4.5} ${x - 5.5},${y + 4.5}`}
           fill={color}
-          stroke="#FFFFFF"
+          stroke="var(--surface)"
           strokeWidth={2}
           strokeLinejoin="round"
         />
@@ -169,7 +169,7 @@ function renderMark(x: number, y: number, shape: Shape, key: string | number) {
           cy={y}
           r={4.5}
           fill={color}
-          stroke="#FFFFFF"
+          stroke="var(--surface)"
           strokeWidth={2}
         />
       );
@@ -293,18 +293,18 @@ export default function LineMarkShape({
   const activePoint = hoveredIdx !== null ? coords[hoveredIdx] : null;
 
   return (
-    <div className="p-4 sm:p-5 bg-white rounded-2xl border border-slate-200/90 shadow-xs font-poppins text-slate-900 w-full">
+    <div className="yn-card p-4 sm:p-5 font-sans text-ink w-full">
       {/* Legend Row */}
-      <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100 flex-wrap gap-2">
+      <div className="flex items-center justify-between pb-3 mb-3 border-b border-border flex-wrap gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="w-3.5 h-3.5 rounded-xs bg-[#0288D1] shrink-0 shadow-2xs" />
-          <span className="text-xs sm:text-sm font-bold text-slate-900">{seriesLabel}</span>
+          <span className="w-3.5 h-3.5 rounded-sm bg-brand shrink-0" />
+          <span className="text-body font-bold text-ink">{seriesLabel}</span>
         </div>
 
         {activePoint && (
-          <div className="text-xs sm:text-sm font-bold text-[#0288D1]">
+          <div className="text-body font-bold text-action">
             <span>{activePoint.item.month}: </span>
-            <span className="text-slate-950 font-black">
+            <span className="text-ink font-extrabold">
               {isCurrency ? formatINR(activePoint.val) : `${activePoint.val}`}
             </span>
           </div>
@@ -328,7 +328,7 @@ export default function LineMarkShape({
               y1={padding.top}
               x2={c.x}
               y2={padding.top + plotHeight}
-              stroke="#E2E8F0"
+              stroke="var(--border)"
               strokeWidth="1"
               strokeDasharray="3 3"
               opacity="0.85"
@@ -343,18 +343,18 @@ export default function LineMarkShape({
                 y1={t.yVal}
                 x2={padding.left + plotWidth}
                 y2={t.yVal}
-                stroke="#E2E8F0"
+                stroke="var(--border)"
                 strokeWidth="1"
                 strokeDasharray="3 3"
                 opacity="0.85"
               />
               <text
                 x={padding.left - 12}
-                y={t.yVal + 3.5}
+                y={t.yVal + 4}
                 textAnchor="end"
-                fontSize="11"
-                fill="#64748B"
-                fontFamily="Poppins, Roboto, sans-serif"
+                fontSize="12"
+                fill="var(--ink-subtle)"
+                fontFamily="inherit"
                 fontWeight="500"
               >
                 {t.label}
@@ -368,7 +368,7 @@ export default function LineMarkShape({
             y1={padding.top + plotHeight}
             x2={padding.left + plotWidth}
             y2={padding.top + plotHeight}
-            stroke="#94A3B8"
+            stroke="var(--ink-subtle)"
             strokeWidth="1.5"
           />
 
@@ -378,15 +378,15 @@ export default function LineMarkShape({
             y1={padding.top}
             x2={padding.left}
             y2={padding.top + plotHeight}
-            stroke="#94A3B8"
+            stroke="var(--ink-subtle)"
             strokeWidth="1.5"
           />
 
           {/* Area Fill Gradient under Spline */}
           <defs>
             <linearGradient id="areaGlowGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0288D1" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#0288D1" stopOpacity="0.00" />
+              <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="var(--brand)" stopOpacity="0.00" />
             </linearGradient>
           </defs>
 
@@ -403,7 +403,7 @@ export default function LineMarkShape({
           <path
             d={splinePath}
             fill="none"
-            stroke="#0288D1"
+            stroke="var(--brand)"
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -424,7 +424,7 @@ export default function LineMarkShape({
                 y1={padding.top}
                 x2={activePoint.x}
                 y2={padding.top + plotHeight}
-                stroke="#0288D1"
+                stroke="var(--brand)"
                 strokeWidth="1.5"
                 strokeDasharray="4 4"
               />
@@ -432,8 +432,8 @@ export default function LineMarkShape({
                 cx={activePoint.x}
                 cy={activePoint.y}
                 r={7}
-                fill="#0288D1"
-                stroke="#FFFFFF"
+                fill="var(--brand)"
+                stroke="var(--surface)"
                 strokeWidth={3}
                 className="drop-shadow-sm"
               />
@@ -447,9 +447,9 @@ export default function LineMarkShape({
               x={c.x}
               y={padding.top + plotHeight + 20}
               textAnchor="middle"
-              fontSize="11"
-              fill={activePoint?.idx === i ? "#0288D1" : "#64748B"}
-              fontFamily="Poppins, Roboto, sans-serif"
+              fontSize="12"
+              fill={activePoint?.idx === i ? "var(--action)" : "var(--ink-subtle)"}
+              fontFamily="inherit"
               fontWeight={activePoint?.idx === i ? "700" : "500"}
             >
               {c.item.month}

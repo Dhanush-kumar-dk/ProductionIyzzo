@@ -71,8 +71,8 @@ function RouteTracker() {
 function PageFallback() {
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 space-y-3">
-      <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-      <span className="text-xs font-medium text-gray-400">Loading page...</span>
+      <div className="w-8 h-8 border-2 border-brand border-t-transparent rounded-full animate-spin" />
+      <span className="text-caption font-medium text-ink-muted">Loading page...</span>
     </div>
   );
 }
@@ -139,10 +139,10 @@ function HomePage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F9FA] flex flex-col font-poppins text-gray-900">
+    <div className="min-h-screen w-full bg-surface-page flex flex-col font-sans text-ink">
       {/* Login Modal */}
       {openLogIn && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-zinc-900/60 z-50 flex items-center justify-center p-3 sm:p-4">
+        <div className="fixed inset-0 backdrop-blur-sm bg-overlay z-modal flex items-center justify-center p-3 sm:p-4">
           <LogIn onClose={() => setOpenLogIn(false)} />
         </div>
       )}
@@ -161,7 +161,7 @@ function HomePage() {
       />
 
       {/* Main Page Flow: Lead with Hero + Top 6 Guides */}
-      <main className="flex-1 space-y-2">
+      <main className="flex-1 space-y-8 md:space-y-10 pb-8 md:pb-10">
         {/* Editorial Hero with Homepage H1 */}
         <HeroBanner onExploreClick={scrollToGuides} />
 

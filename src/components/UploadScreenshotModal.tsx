@@ -7,7 +7,8 @@ import {
   PhotoIcon,
   ShieldCheckIcon,
   ArrowPathIcon,
-} from "@heroicons/react/24/solid";
+  ShoppingBagIcon,
+} from "@heroicons/react/24/outline";
 import { useScreenshotUpload } from "../utils/r2Storage";
 import type { R2UploadResult } from "../utils/r2Storage";
 import { metaEvents } from "../utils/tracking";
@@ -202,7 +203,7 @@ export default function UploadScreenshotModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-fade-in font-poppins"
+      className="fixed inset-0 z-modal flex items-center justify-center p-3 sm:p-4 bg-overlay backdrop-blur-sm animate-fade-in font-sans"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) handleClose(); // click on the backdrop
       }}
@@ -211,19 +212,19 @@ export default function UploadScreenshotModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${ids}-title`}
-        className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-100 flex flex-col max-h-[92vh]"
+        className="bg-surface rounded-xl shadow-xl max-w-lg w-full overflow-hidden border border-border flex flex-col max-h-[92vh]"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface-sunken">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-brand-tint text-action flex items-center justify-center">
               <CloudArrowUpIcon className="w-5 h-5" />
             </div>
             <div>
-              <h3 id={`${ids}-title`} className="text-sm font-bold text-slate-900">
+              <h3 id={`${ids}-title`} className="text-label font-bold text-ink">
                 {title}
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-caption text-ink-muted">
                 {productName
                   ? "Upload a screenshot of the 'Order Placed' screen to verify your cashback"
                   : "Your screenshot is stored securely and used only for verification"}
@@ -235,7 +236,7 @@ export default function UploadScreenshotModal({
             onClick={handleClose}
             disabled={isUploading}
             aria-label="Close"
-            className="p-1 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition disabled:opacity-40"
+            className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-ink-subtle hover:text-ink hover:bg-surface transition disabled:opacity-50"
           >
             <XMarkIcon className="w-5 h-5" />
           </button>
@@ -245,19 +246,19 @@ export default function UploadScreenshotModal({
         <div className="p-6 overflow-y-auto space-y-5">
           {result?.success ? (
             <div className="text-center py-6 space-y-4" role="status">
-              <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-500 mx-auto flex items-center justify-center shadow-inner">
+              <div className="w-16 h-16 rounded-full bg-success-bg text-success mx-auto flex items-center justify-center">
                 <CheckCircleIcon className="w-10 h-10" />
               </div>
               <div>
-                <h4 className="text-base font-bold text-slate-900">Screenshot Uploaded Successfully!</h4>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">{SUCCESS_TEXT[category]}</p>
+                <h4 className="text-h3 font-bold text-ink">Screenshot uploaded successfully</h4>
+                <p className="text-caption text-ink-muted mt-1 max-w-sm mx-auto">{SUCCESS_TEXT[category]}</p>
               </div>
               <div className="pt-2 flex justify-center">
                 <button
                   type="button"
                   onClick={handleClose}
                   autoFocus
-                  className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition"
+                  className="yn-btn yn-btn--action"
                 >
                   Done
                 </button>
@@ -266,19 +267,19 @@ export default function UploadScreenshotModal({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               {productName && (
-                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 flex items-start gap-3 shadow-xs">
+                <div className="bg-brand-tint border border-border rounded-xl p-4 text-caption text-ink flex items-start gap-3">
                   <div
                     aria-hidden="true"
-                    className="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 font-bold flex items-center justify-center flex-shrink-0 text-sm shadow-xs"
+                    className="w-8 h-8 rounded-lg bg-brand text-on-action flex items-center justify-center flex-shrink-0"
                   >
-                    🛍️
+                    <ShoppingBagIcon className="w-4 h-4" />
                   </div>
                   <div className="space-y-1">
-                    <p className="font-bold text-slate-900 text-[13px]">Amazon checkout opened in a new tab!</p>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">
-                      Complete your purchase on Amazon, then capture your <strong>"Order Placed / Thank You"</strong>{" "}
+                    <p className="font-bold text-ink text-body">Amazon checkout opened in a new tab</p>
+                    <p className="text-caption text-ink-muted leading-relaxed">
+                      Complete your purchase on Amazon, then capture your <strong>&ldquo;Order Placed / Thank You&rdquo;</strong>{" "}
                       screen and upload or paste (
-                      <kbd className="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-[10px] font-mono">Ctrl+V</kbd>
+                      <kbd className="px-1.5 py-0.5 bg-surface border border-border-control rounded text-caption font-mono">Ctrl+V</kbd>
                       ) it below to claim your cashback.
                     </p>
                   </div>
@@ -287,7 +288,7 @@ export default function UploadScreenshotModal({
 
               {/* Category */}
               <fieldset>
-                <legend className="block text-xs font-semibold text-slate-700 mb-1.5">Screenshot Purpose</legend>
+                <legend className="block text-label font-semibold text-ink mb-1.5">Screenshot purpose</legend>
                 <div className="grid grid-cols-3 gap-2">
                   {CATEGORIES.map((cat) => {
                     const active = category === cat.id;
@@ -297,9 +298,9 @@ export default function UploadScreenshotModal({
                         type="button"
                         aria-pressed={active}
                         onClick={() => setCategory(cat.id)}
-                        className={`py-2 px-3 rounded-xl text-xs border text-center transition ${active
-                            ? "bg-amber-500 text-slate-950 font-bold border-amber-500 shadow-xs"
-                            : "bg-white text-slate-600 font-medium border-slate-200 hover:bg-slate-50"
+                        className={`min-h-[44px] px-3 rounded-lg text-caption border text-center transition ${active
+                            ? "bg-action text-on-action font-bold border-action shadow-xs"
+                            : "bg-surface text-ink-muted font-medium border-border-control hover:bg-surface-sunken"
                           }`}
                       >
                         {cat.label}
@@ -312,8 +313,8 @@ export default function UploadScreenshotModal({
               {/* Order ID */}
               {category === "order_proof" && (
                 <div>
-                  <label htmlFor={`${ids}-order`} className="block text-xs font-semibold text-slate-700 mb-1">
-                    Order ID (Optional)
+                  <label htmlFor={`${ids}-order`} className="block text-label font-semibold text-ink mb-1">
+                    Order ID (optional)
                   </label>
                   <input
                     id={`${ids}-order`}
@@ -325,10 +326,10 @@ export default function UploadScreenshotModal({
                     placeholder="e.g. 402-1234567-8901234"
                     aria-invalid={orderIdLooksWrong}
                     aria-describedby={orderIdLooksWrong ? `${ids}-order-hint` : undefined}
-                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition"
+                    className="w-full px-3.5 min-h-[44px] text-body rounded-lg border border-border-control bg-surface text-ink outline-none transition"
                   />
                   {orderIdLooksWrong && (
-                    <p id={`${ids}-order-hint`} className="mt-1 text-[11px] text-amber-700">
+                    <p id={`${ids}-order-hint`} className="mt-1 text-caption text-warning">
                       Amazon order IDs usually look like 402-1234567-8901234. You can still upload.
                     </p>
                   )}
@@ -337,28 +338,27 @@ export default function UploadScreenshotModal({
 
               {/* File picker */}
               <div>
-                <span className="block text-xs font-semibold text-slate-700 mb-1.5">Select Screenshot</span>
+                <span className="block text-label font-semibold text-ink mb-1.5">Select screenshot</span>
 
                 {previewUrl ? (
-                  <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 group">
+                  <div className="relative rounded-xl overflow-hidden border border-border bg-surface-inverse group">
                     <img
                       src={previewUrl}
                       alt="Selected screenshot preview"
-                      className="w-full h-44 object-contain bg-slate-950/80"
+                      className="w-full h-44 object-contain bg-surface-inverse"
                     />
-                    {/* Visible on hover AND keyboard focus (hover-only hid it on touch screens) */}
-                    <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition flex items-center justify-center gap-2">
+                    <div className="absolute inset-0 bg-overlay opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition flex items-center justify-center gap-2">
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-3 py-1.5 bg-white text-slate-900 rounded-lg text-xs font-semibold shadow hover:bg-slate-100"
+                        className="px-3 min-h-[36px] bg-surface text-ink rounded-lg text-caption font-semibold shadow-xs hover:bg-surface-sunken"
                       >
-                        Change Image
+                        Change image
                       </button>
                       <button
                         type="button"
                         onClick={clearFile}
-                        className="px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-semibold shadow hover:bg-red-500"
+                        className="px-3 min-h-[36px] bg-danger text-on-action rounded-lg text-caption font-semibold shadow-xs"
                       >
                         Remove
                       </button>
@@ -374,18 +374,18 @@ export default function UploadScreenshotModal({
                     }}
                     onDragLeave={() => setIsDragging(false)}
                     onDrop={handleDrop}
-                    className={`w-full border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center space-y-2 ${isDragging
-                        ? "border-amber-400 bg-amber-50/60"
-                        : "border-slate-200 hover:border-amber-400 bg-slate-50/60 hover:bg-amber-50/30"
+                    className={`w-full border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center space-y-2 ${isDragging
+                        ? "border-action bg-brand-tint"
+                        : "border-border-control hover:border-action bg-surface-sunken"
                       }`}
                   >
-                    <span className="w-10 h-10 rounded-full bg-slate-200/70 text-slate-500 flex items-center justify-center">
+                    <span className="w-10 h-10 rounded-full bg-surface text-ink-muted border border-border flex items-center justify-center">
                       <PhotoIcon className="w-5 h-5" />
                     </span>
-                    <span className="block text-xs font-bold text-slate-800">
+                    <span className="block text-label font-bold text-ink">
                       {isDragging ? "Drop the screenshot here" : "Click to browse, drag & drop, or paste (Ctrl+V)"}
                     </span>
-                    <span className="block text-[11px] text-slate-400">PNG, JPG or WebP up to 10 MB</span>
+                    <span className="block text-caption text-ink-subtle">PNG, JPG or WebP up to 10 MB</span>
                   </button>
                 )}
 
@@ -401,8 +401,8 @@ export default function UploadScreenshotModal({
 
               {/* Notes */}
               <div>
-                <label htmlFor={`${ids}-notes`} className="block text-xs font-semibold text-slate-700 mb-1">
-                  Additional Notes (Optional)
+                <label htmlFor={`${ids}-notes`} className="block text-label font-semibold text-ink mb-1">
+                  Additional notes (optional)
                 </label>
                 <textarea
                   id={`${ids}-notes`}
@@ -411,35 +411,35 @@ export default function UploadScreenshotModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Any details regarding this screenshot..."
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition resize-none"
+                  className="w-full px-3.5 py-2.5 text-body rounded-lg border border-border-control bg-surface text-ink outline-none transition resize-none"
                 />
               </div>
 
               {shownError && (
-                <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs">
+                <div role="alert" className="p-3 bg-danger-bg border border-border rounded-lg text-danger text-caption">
                   {shownError}
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-[11px] text-slate-400 pt-1">
-                <ShieldCheckIcon className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+              <div className="flex items-center gap-2 text-caption text-ink-subtle pt-1">
+                <ShieldCheckIcon className="w-4 h-4 text-success flex-shrink-0" />
                 <span>Your screenshot is kept strictly private and accessed only for verification.</span>
               </div>
 
               {/* Actions */}
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
                 <button
                   type="button"
                   onClick={handleClose}
                   disabled={isUploading}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition disabled:opacity-40"
+                  className="px-4 min-h-[44px] text-label font-semibold text-ink-muted hover:bg-surface-sunken rounded-lg transition disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!selectedFile || isUploading}
-                  className="inline-flex items-center gap-2 px-5 py-2 text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 rounded-xl shadow-md shadow-amber-500/20 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  className="yn-btn yn-btn--action inline-flex items-center gap-2"
                 >
                   {isUploading ? (
                     <>
@@ -449,7 +449,7 @@ export default function UploadScreenshotModal({
                   ) : (
                     <>
                       <CloudArrowUpIcon className="w-4 h-4" />
-                      <span>Upload Screenshot</span>
+                      <span>Upload screenshot</span>
                     </>
                   )}
                 </button>

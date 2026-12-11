@@ -13,7 +13,7 @@ import {
   TrashIcon,
   EyeIcon,
   EyeSlashIcon,
-} from "@heroicons/react/24/solid";
+} from "@heroicons/react/24/outline";
 import { FaGoogle, FaLinkedin } from "react-icons/fa6";
 
 interface AccountSecurityTabProps {
@@ -77,7 +77,7 @@ export default function AccountSecurityTab({
 
   // Password Strength Meter Calculation
   const calculateStrength = (pass: string) => {
-    if (!pass) return { score: 0, label: "None", color: "bg-slate-200" };
+    if (!pass) return { score: 0, label: "None", color: "bg-surface-sunken" };
     let score = 0;
     if (pass.length >= 8) score += 1;
     if (/[A-Z]/.test(pass)) score += 1;
@@ -86,15 +86,15 @@ export default function AccountSecurityTab({
 
     switch (score) {
       case 1:
-        return { score: 25, label: "Weak", color: "bg-rose-500" };
+        return { score: 25, label: "Weak", color: "bg-danger" };
       case 2:
-        return { score: 50, label: "Fair", color: "bg-amber-500" };
+        return { score: 50, label: "Fair", color: "bg-warning" };
       case 3:
-        return { score: 75, label: "Good", color: "bg-blue-500" };
+        return { score: 75, label: "Good", color: "bg-info" };
       case 4:
-        return { score: 100, label: "Strong", color: "bg-emerald-500" };
+        return { score: 100, label: "Strong", color: "bg-success" };
       default:
-        return { score: 0, label: "None", color: "bg-slate-200" };
+        return { score: 0, label: "None", color: "bg-surface-sunken" };
     }
   };
 
@@ -191,31 +191,31 @@ export default function AccountSecurityTab({
   };
 
   return (
-    <div className="space-y-8 animate-fade-in font-poppins">
+    <div className="space-y-8 animate-fade-in font-sans">
       <div>
-        <h2 className="text-xl font-black text-slate-900 tracking-tight">Account & Security</h2>
-        <p className="text-xs text-slate-500 mt-1">
+        <h2 className="text-h2 font-bold text-ink tracking-tight">Account &amp; security</h2>
+        <p className="text-caption text-ink-muted mt-1">
           Manage your login credentials, two-factor authentication, active sessions, and data privacy rights.
         </p>
       </div>
 
       {/* 1. Email Address & Verification */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-4">
-        <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-          <EnvelopeIcon className="w-4 h-4 text-amber-500" />
-          Email Address
+      <div className="yn-card p-6 space-y-4">
+        <h3 className="text-h3 font-bold text-ink border-b border-border pb-3 flex items-center gap-2">
+          <EnvelopeIcon className="w-5 h-5 text-action" />
+          Email address
         </h3>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/60">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface-sunken border border-border">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-900">{profile.email}</span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
-                <CheckBadgeIcon className="w-3 h-3 text-emerald-600" />
+              <span className="text-label font-bold text-ink">{profile.email}</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-caption font-bold bg-success-bg text-success">
+                <CheckBadgeIcon className="w-3.5 h-3.5 text-success" />
                 Verified
               </span>
             </div>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-caption text-ink-muted">
               Your primary address used for login authentication, security notifications, and order verification.
             </p>
           </div>
@@ -223,23 +223,23 @@ export default function AccountSecurityTab({
           <button
             type="button"
             onClick={() => setChangeEmailModalOpen(true)}
-            className="px-3.5 py-2 text-xs font-bold text-slate-800 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition shadow-xs self-start sm:self-auto"
+            className="px-3.5 min-h-[44px] text-caption font-bold text-ink bg-surface hover:bg-surface-page border border-border-control rounded-lg transition shadow-xs self-start sm:self-auto"
           >
-            Change Email
+            Change email
           </button>
         </div>
       </div>
 
       {/* 2. Change Password */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-5">
-        <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-          <KeyIcon className="w-4 h-4 text-amber-500" />
-          Change Password
+      <div className="yn-card p-6 space-y-5">
+        <h3 className="text-h3 font-bold text-ink border-b border-border pb-3 flex items-center gap-2">
+          <KeyIcon className="w-5 h-5 text-action" />
+          Change password
         </h3>
 
         <form onSubmit={handlePasswordChange} className="space-y-4 max-w-lg">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Current Password</label>
+            <label className="block text-label font-semibold text-ink mb-1.5">Current password</label>
             <div className="relative">
               <input
                 type={showCurrentPass ? "text" : "password"}
@@ -247,12 +247,13 @@ export default function AccountSecurityTab({
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter current password"
-                className="w-full text-xs font-medium px-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                className="w-full text-body font-medium px-3.5 pr-10 min-h-[44px] rounded-lg border border-border-control bg-surface text-ink outline-none transition"
               />
               <button
                 type="button"
                 onClick={() => setShowCurrentPass(!showCurrentPass)}
-                className="absolute right-3 top-3 text-slate-400 hover:text-slate-600"
+                aria-label="Toggle current password visibility"
+                className="absolute right-3 top-3.5 text-ink-subtle hover:text-ink"
               >
                 {showCurrentPass ? <EyeSlashIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
               </button>
@@ -260,7 +261,7 @@ export default function AccountSecurityTab({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">New Password</label>
+            <label className="block text-label font-semibold text-ink mb-1.5">New password</label>
             <div className="relative">
               <input
                 type={showNewPass ? "text" : "password"}
@@ -268,12 +269,13 @@ export default function AccountSecurityTab({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="w-full text-xs font-medium px-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                className="w-full text-body font-medium px-3.5 pr-10 min-h-[44px] rounded-lg border border-border-control bg-surface text-ink outline-none transition"
               />
               <button
                 type="button"
                 onClick={() => setShowNewPass(!showNewPass)}
-                className="absolute right-3 top-3 text-slate-400 hover:text-slate-600"
+                aria-label="Toggle new password visibility"
+                className="absolute right-3 top-3.5 text-ink-subtle hover:text-ink"
               >
                 {showNewPass ? <EyeSlashIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
               </button>
@@ -282,11 +284,11 @@ export default function AccountSecurityTab({
             {/* Password Strength Indicator */}
             {newPassword && (
               <div className="mt-2 space-y-1">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-slate-500">Strength:</span>
-                  <span className="font-bold text-slate-800">{strength.label}</span>
+                <div className="flex items-center justify-between text-caption">
+                  <span className="text-ink-muted">Strength:</span>
+                  <span className="font-bold text-ink">{strength.label}</span>
                 </div>
-                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-surface-sunken rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all duration-300 ${strength.color}`}
                     style={{ width: `${strength.score}%` }}
@@ -297,40 +299,40 @@ export default function AccountSecurityTab({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Confirm New Password</label>
+            <label className="block text-label font-semibold text-ink mb-1.5">Confirm new password</label>
             <input
               type="password"
               required
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter new password"
-              className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+              className="w-full text-body font-medium px-3.5 min-h-[44px] rounded-lg border border-border-control bg-surface text-ink outline-none transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={isUpdatingPassword || !currentPassword || !newPassword}
-            className="px-5 py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-50 disabled:cursor-not-allowed transition shadow-md"
+            className="yn-btn yn-btn--action"
           >
-            {isUpdatingPassword ? "Updating Password..." : "Update Password"}
+            {isUpdatingPassword ? "Updating password..." : "Update password"}
           </button>
         </form>
       </div>
 
       {/* 3. Two-Factor Authentication (2FA) */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-4">
-        <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-          <ShieldCheckIcon className="w-4 h-4 text-emerald-500" />
-          Two-Factor Authentication (2FA)
+      <div className="yn-card p-6 space-y-4">
+        <h3 className="text-h3 font-bold text-ink border-b border-border pb-3 flex items-center gap-2">
+          <ShieldCheckIcon className="w-5 h-5 text-success" />
+          Two-factor authentication (2FA)
         </h3>
 
-        <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200/60">
+        <div className="flex items-center justify-between p-4 rounded-xl bg-surface-sunken border border-border">
           <div className="space-y-1 pr-4">
-            <span className="text-xs font-bold text-slate-900 block">
-              Authenticator App &amp; SMS Security
+            <span className="text-label font-bold text-ink block">
+              Authenticator app &amp; SMS security
             </span>
-            <p className="text-[11px] text-slate-500 leading-relaxed">
+            <p className="text-caption text-ink-muted leading-relaxed">
               Require an additional security verification code when signing in from an unrecognized device or browser.
             </p>
           </div>
@@ -342,28 +344,28 @@ export default function AccountSecurityTab({
               onChange={handleToggle2FA}
               className="sr-only peer"
             />
-            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500" />
+            <div className="w-11 h-6 bg-surface border border-border-control rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-ink-subtle after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-success" />
           </label>
         </div>
       </div>
 
       {/* 4. Connected Accounts */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-4">
-        <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">Connected Accounts</h3>
+      <div className="yn-card p-6 space-y-4">
+        <h3 className="text-h3 font-bold text-ink border-b border-border pb-3">Connected accounts</h3>
 
         <div className="space-y-3">
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-sunken border border-border">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center shadow-xs">
-                <FaGoogle className="w-4 h-4 text-red-500" />
+              <div className="w-9 h-9 rounded-lg bg-surface border border-border flex items-center justify-center shadow-xs">
+                <FaGoogle className="w-4 h-4 text-danger" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">Google Account</p>
-                <p className="text-[11px] text-slate-400">One-click single sign-on enabled</p>
+                <p className="text-label font-bold text-ink">Google account</p>
+                <p className="text-caption text-ink-subtle">One-click single sign-on enabled</p>
               </div>
             </div>
             {connectedGoogle ? (
-              <span className="text-xs font-bold text-emerald-600 flex items-center gap-1">
+              <span className="text-caption font-bold text-success flex items-center gap-1">
                 <CheckBadgeIcon className="w-4 h-4" /> Connected
               </span>
             ) : (
@@ -373,21 +375,21 @@ export default function AccountSecurityTab({
                   setConnectedGoogle(true);
                   showToast("success", "Google account connected.");
                 }}
-                className="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition"
+                className="text-caption font-bold text-ink bg-surface border border-border-control px-3 min-h-[36px] rounded-lg hover:bg-surface-page transition"
               >
                 Connect
               </button>
             )}
           </div>
 
-          <div className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+          <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-sunken border border-border">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center shadow-xs">
-                <FaLinkedin className="w-4 h-4 text-[#0077B5]" />
+              <div className="w-9 h-9 rounded-lg bg-surface border border-border flex items-center justify-center shadow-xs">
+                <FaLinkedin className="w-4 h-4 text-link" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-900">LinkedIn Account</p>
-                <p className="text-[11px] text-slate-400">Social badge and verification</p>
+                <p className="text-label font-bold text-ink">LinkedIn account</p>
+                <p className="text-caption text-ink-subtle">Social badge and verification</p>
               </div>
             </div>
             {connectedLinkedIn ? (
@@ -397,7 +399,7 @@ export default function AccountSecurityTab({
                   setConnectedLinkedIn(false);
                   showToast("info", "LinkedIn account disconnected.");
                 }}
-                className="text-xs font-semibold text-rose-600 hover:underline"
+                className="text-caption font-semibold text-danger hover:underline"
               >
                 Disconnect
               </button>
@@ -408,7 +410,7 @@ export default function AccountSecurityTab({
                   setConnectedLinkedIn(true);
                   showToast("success", "LinkedIn account connected.");
                 }}
-                className="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition"
+                className="text-caption font-bold text-ink bg-surface border border-border-control px-3 min-h-[36px] rounded-lg hover:bg-surface-page transition"
               >
                 Connect
               </button>
@@ -418,25 +420,25 @@ export default function AccountSecurityTab({
       </div>
 
       {/* 5. Active Sessions */}
-      <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="text-sm font-bold text-slate-900">Active Sessions</h3>
+      <div className="yn-card p-6 space-y-4">
+        <div className="flex items-center justify-between border-b border-border pb-3">
+          <h3 className="text-h3 font-bold text-ink">Active sessions</h3>
           {sessions.length > 1 && (
             <button
               type="button"
               onClick={handleLogoutOtherDevices}
-              className="text-xs font-bold text-amber-600 hover:text-amber-700 hover:underline"
+              className="text-caption font-bold text-action hover:underline"
             >
               Log out of all other devices
             </button>
           )}
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-border">
           {sessions.map((sess) => (
             <div key={sess.id} className="py-3 flex items-center justify-between first:pt-0 last:pb-0">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 flex-shrink-0">
+                <div className="w-9 h-9 rounded-lg bg-surface-sunken flex items-center justify-center text-ink-muted flex-shrink-0">
                   {sess.device.includes("iPhone") ? (
                     <DevicePhoneMobileIcon className="w-5 h-5" />
                   ) : (
@@ -444,17 +446,17 @@ export default function AccountSecurityTab({
                   )}
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-900">{sess.device}</span>
-                    <span className="text-[11px] text-slate-400 font-normal">• {sess.browser}</span>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-label font-bold text-ink">{sess.device}</span>
+                    <span className="text-caption text-ink-subtle font-normal">· {sess.browser}</span>
                     {sess.isCurrent && (
-                      <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black bg-emerald-100 text-emerald-800">
-                        This Device
+                      <span className="px-2 py-0.5 rounded-full text-caption font-bold bg-success-bg text-success">
+                        This device
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    {sess.location} • IP: {sess.ip} • <span className="text-slate-600">{sess.lastActive}</span>
+                  <p className="text-caption text-ink-subtle mt-0.5">
+                    {sess.location} · IP: {sess.ip} · <span className="text-ink-muted">{sess.lastActive}</span>
                   </p>
                 </div>
               </div>
@@ -466,8 +468,9 @@ export default function AccountSecurityTab({
                     setSessions((prev) => prev.filter((s) => s.id !== sess.id));
                     showToast("info", `Session on ${sess.device} revoked.`);
                   }}
-                  className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                  className="p-2 text-ink-subtle hover:text-danger hover:bg-danger-bg rounded-lg transition"
                   title="Revoke session"
+                  aria-label="Revoke session"
                 >
                   <ArrowRightOnRectangleIcon className="w-4 h-4" />
                 </button>
@@ -478,33 +481,33 @@ export default function AccountSecurityTab({
       </div>
 
       {/* 6. Danger Zone */}
-      <div className="p-6 rounded-2xl bg-rose-50/50 border border-rose-100 shadow-xs space-y-4">
-        <h3 className="text-sm font-bold text-rose-900 border-b border-rose-100 pb-3 flex items-center gap-2">
-          <ExclamationTriangleIcon className="w-4 h-4 text-rose-600" />
-          Danger Zone
+      <div className="p-6 rounded-xl bg-danger-bg border border-border shadow-xs space-y-4">
+        <h3 className="text-h3 font-bold text-danger border-b border-border pb-3 flex items-center gap-2">
+          <ExclamationTriangleIcon className="w-5 h-5 text-danger" />
+          Danger zone
         </h3>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-white border border-rose-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface border border-border">
           <div>
-            <h4 className="text-xs font-bold text-slate-900">Export My Data Archive</h4>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <h4 className="text-label font-bold text-ink">Export my data archive</h4>
+            <p className="text-caption text-ink-muted mt-0.5">
               Download a machine-readable JSON archive of all your saved products, profile data, reviews, and activity.
             </p>
           </div>
           <button
             type="button"
             onClick={handleExportData}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition shadow-xs self-start sm:self-auto flex-shrink-0"
+            className="flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-lg text-caption font-bold bg-surface-sunken hover:bg-border text-ink border border-border-control transition shadow-xs self-start sm:self-auto flex-shrink-0"
           >
             <ArrowDownTrayIcon className="w-4 h-4" />
-            Export Data
+            Export data
           </button>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-white border border-rose-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-surface border border-border">
           <div>
-            <h4 className="text-xs font-bold text-rose-700">Delete Account &amp; Personal Data</h4>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <h4 className="text-label font-bold text-danger">Delete account &amp; personal data</h4>
+            <p className="text-caption text-ink-muted mt-0.5">
               Permanently purge your account, saved deals, and metadata. This action is irreversible.
             </p>
           </div>
@@ -514,42 +517,42 @@ export default function AccountSecurityTab({
               setConfirmDeleteText("");
               setDeleteModalOpen(true);
             }}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm self-start sm:self-auto flex-shrink-0 active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-lg text-caption font-bold bg-danger text-on-action transition shadow-xs self-start sm:self-auto flex-shrink-0"
           >
             <TrashIcon className="w-4 h-4" />
-            Delete Account
+            Delete account
           </button>
         </div>
       </div>
 
       {/* Delete Account Modal */}
       {deleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-fade-in font-poppins">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-rose-100">
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-overlay backdrop-blur-sm animate-fade-in font-sans">
+          <div className="bg-surface rounded-xl shadow-xl max-w-md w-full p-6 space-y-4 border border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-full bg-danger-bg text-danger flex items-center justify-center flex-shrink-0">
                 <ExclamationTriangleIcon className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">Are you absolutely sure?</h3>
-                <p className="text-xs text-slate-500">This action cannot be undone.</p>
+                <h3 className="text-h3 font-bold text-ink">Are you absolutely sure?</h3>
+                <p className="text-caption text-ink-muted">This action cannot be undone.</p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <p className="text-caption text-ink-muted leading-relaxed bg-surface-sunken p-3 rounded-lg border border-border">
               All saved wishlists, affiliate cashback tracking records, and profile details will be permanently wiped from the database.
             </p>
 
             <div>
-              <label className="block text-xs font-bold text-slate-800 mb-1">
-                Type <span className="text-rose-600 font-mono">DELETE</span> to confirm:
+              <label className="block text-caption font-bold text-ink mb-1">
+                Type <span className="text-danger font-mono">DELETE</span> to confirm:
               </label>
               <input
                 type="text"
                 value={confirmDeleteText}
                 onChange={(e) => setConfirmDeleteText(e.target.value)}
                 placeholder="DELETE"
-                className="w-full text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none"
+                className="w-full text-body font-bold px-3.5 min-h-[44px] rounded-lg border border-border-control bg-surface text-ink outline-none"
               />
             </div>
 
@@ -557,7 +560,7 @@ export default function AccountSecurityTab({
               <button
                 type="button"
                 onClick={() => setDeleteModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+                className="px-4 min-h-[44px] text-label font-semibold text-ink-muted hover:bg-surface-sunken rounded-lg transition"
               >
                 Cancel
               </button>
@@ -565,9 +568,9 @@ export default function AccountSecurityTab({
                 type="button"
                 disabled={confirmDeleteText !== "DELETE" || isDeleting}
                 onClick={handleConfirmDelete}
-                className="px-5 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition shadow-md shadow-rose-600/20"
+                className="px-5 min-h-[44px] text-label font-bold bg-danger text-on-action disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition"
               >
-                {isDeleting ? "Erasing Data..." : "Permanently Delete"}
+                {isDeleting ? "Erasing data..." : "Permanently delete"}
               </button>
             </div>
           </div>
@@ -576,28 +579,28 @@ export default function AccountSecurityTab({
 
       {/* Change Email Modal */}
       {changeEmailModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-fade-in font-poppins">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4 border border-slate-100">
-            <h3 className="text-base font-bold text-slate-900">Change Account Email</h3>
-            <p className="text-xs text-slate-500">
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-overlay backdrop-blur-sm animate-fade-in font-sans">
+          <div className="bg-surface rounded-xl shadow-xl max-w-sm w-full p-6 space-y-4 border border-border">
+            <h3 className="text-h3 font-bold text-ink">Change account email</h3>
+            <p className="text-caption text-ink-muted">
               We will send a verification link to your new address to confirm ownership before updating.
             </p>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">New Email Address</label>
+              <label className="block text-label font-semibold text-ink mb-1">New email address</label>
               <input
                 type="email"
                 required
                 value={newEmailInput}
                 onChange={(e) => setNewEmailInput(e.target.value)}
                 placeholder="newname@domain.com"
-                className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none"
+                className="w-full text-body font-medium px-3.5 min-h-[44px] rounded-lg border border-border-control bg-surface text-ink outline-none"
               />
             </div>
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setChangeEmailModalOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition"
+                className="px-4 min-h-[44px] text-label font-semibold text-ink-muted hover:bg-surface-sunken rounded-lg transition"
               >
                 Cancel
               </button>
@@ -612,9 +615,9 @@ export default function AccountSecurityTab({
                   setChangeEmailModalOpen(false);
                   showToast("success", "Verification email sent to " + newEmailInput);
                 }}
-                className="px-4 py-2 text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 rounded-xl transition shadow-xs"
+                className="yn-btn yn-btn--action"
               >
-                Send Link
+                Send link
               </button>
             </div>
           </div>

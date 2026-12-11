@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { BellAlertIcon, CheckCircleIcon } from "@heroicons/react/24/solid";
+import { BellAlertIcon, CheckCircleIcon } from "@heroicons/react/24/outline";
 import { metaEvents, generateEventId } from "../utils/tracking";
 import { API_BASE_URL } from "../config/api";
 
 const WATCH_TOPICS = [
   "Earbuds & Headphones",
-  "Smartphones Under ₹20,000",
-  "Student Laptops",
+  "Smartphones under ₹20,000",
+  "Student laptops",
   "Smartwatches & Fitness",
-  "All Major Price Drops",
+  "All major price drops",
 ];
 
 export default function DealsNewsletter() {
@@ -24,7 +24,7 @@ export default function DealsNewsletter() {
     const cleanPhone = digits.length >= 10 ? digits.slice(-10) : "";
 
     if (!cleanPhone) {
-      setErrorMsg("Please enter a valid 10-digit WhatsApp mobile number.");
+      setErrorMsg("Enter a valid 10-digit WhatsApp mobile number.");
       return;
     }
 
@@ -75,46 +75,44 @@ export default function DealsNewsletter() {
   return (
     <section
       id="whatsapp-alerts"
-      aria-label="WhatsApp Price-Drop Alerts"
-      className="w-full px-3 sm:px-6 lg:px-12 py-10 font-poppins"
+      aria-label="WhatsApp price-drop alerts"
+      className="w-full px-3 sm:px-6 lg:px-12 font-sans"
     >
-      <div className="bg-gradient-to-r from-[#0F172A] via-[#17253B] to-[#0F172A] rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden border border-slate-800">
-        <div className="absolute -top-12 -right-12 w-64 h-64 bg-[#F25C05]/15 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
-        <div className="max-w-2xl mx-auto text-center relative z-10 space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold tracking-wide text-emerald-300">
-            <BellAlertIcon className="w-4 h-4 text-emerald-400" />
-            <span>WhatsApp Price-Drop Alerts</span>
+      <div className="yn-container bg-surface-inverse rounded-2xl p-6 sm:p-10 text-ink-inverse shadow-md border border-border-inverse">
+        <div className="max-w-2xl mx-auto text-center space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-inverse-raised border border-border-inverse yn-overline text-brand-soft">
+            <BellAlertIcon className="w-4 h-4 text-brand-soft flex-shrink-0" />
+            <span>WhatsApp price-drop alerts</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h2 className="text-h2 sm:text-h1 text-ink-inverse">
             Get a WhatsApp alert when prices drop on products you&apos;re watching
           </h2>
 
-          <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
-            Pick a category below and drop your WhatsApp number. We only send an alert when a tested pick drops meaningfully during sales or daily deals.
+          <p className="text-body text-ink-inverse-muted max-w-lg mx-auto">
+            Pick a category below and enter your WhatsApp number. We only send an alert when a tested pick drops meaningfully during sales or daily deals.
           </p>
 
           {subscribed ? (
-            <div className="bg-emerald-500/15 border border-emerald-400/30 p-4 rounded-2xl flex items-center justify-center gap-2 text-white animate-fade-in max-w-md mx-auto">
-              <CheckCircleIcon className="w-6 h-6 text-emerald-400 flex-shrink-0" />
-              <span className="text-sm font-semibold">
+            <div className="bg-success-bg text-success border border-success/30 p-4 rounded-xl flex items-center justify-center gap-2 animate-fade-in max-w-md mx-auto">
+              <CheckCircleIcon className="w-5 h-5 flex-shrink-0" />
+              <span className="text-label">
                 You&apos;re on the WhatsApp alert list for {topic}.
               </span>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-3 max-w-lg mx-auto pt-2">
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
+            <form onSubmit={handleSubmit} className="space-y-3 max-w-lg mx-auto pt-2" noValidate>
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 {WATCH_TOPICS.map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setTopic(t)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                    aria-pressed={topic === t}
+                    className={`min-h-[36px] px-3 py-1.5 rounded-full text-caption font-semibold transition cursor-pointer ${
                       topic === t
-                        ? "bg-[#F25C05] text-white"
-                        : "bg-white/10 text-slate-300 hover:bg-white/20"
+                        ? "bg-action text-on-action"
+                        : "bg-surface-inverse-raised text-ink-inverse-muted hover:text-ink-inverse border border-border-inverse"
                     }`}
                   >
                     {t}
@@ -123,33 +121,38 @@ export default function DealsNewsletter() {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-2">
-                <div className="flex items-center flex-1 rounded-xl bg-white text-slate-900 shadow-md overflow-hidden focus-within:ring-2 focus-within:ring-[#FF8A00]">
-                  <span className="px-3 py-3 text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 border-r border-slate-200">
+                <div className="flex items-center flex-1 rounded-lg bg-surface text-ink border border-border-control overflow-hidden focus-within:ring-2 focus-within:ring-focus min-h-[44px]">
+                  <span className="px-3 py-2.5 text-label text-ink-muted bg-surface-sunken border-r border-border">
                     +91
                   </span>
                   <input
                     type="tel"
                     inputMode="numeric"
+                    aria-label="10-digit WhatsApp mobile number"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="Enter 10-digit WhatsApp number"
                     required
-                    className="w-full px-3 py-3 text-sm text-slate-900 placeholder-slate-400 outline-none bg-transparent"
+                    className="w-full px-3 py-2.5 text-body text-ink placeholder-ink-subtle outline-none bg-transparent"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-6 py-3 bg-gradient-to-r from-[#F25C05] to-[#FF8A00] hover:from-[#d94f00] hover:to-[#e67c00] text-white font-bold text-sm rounded-xl shadow-md transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                  className="yn-btn yn-btn--action whitespace-nowrap"
                 >
-                  {submitting ? "Activating..." : "Get Alerts"}
+                  {submitting ? "Activating..." : "Get alerts"}
                 </button>
               </div>
-              {errorMsg && <p className="text-xs text-rose-300 font-medium">{errorMsg}</p>}
+              {errorMsg && (
+                <p role="alert" className="text-caption text-danger bg-danger-bg px-3 py-2 rounded-lg font-medium">
+                  {errorMsg}
+                </p>
+              )}
             </form>
           )}
 
-          <p className="text-[11px] text-slate-400">
+          <p className="text-caption text-ink-inverse-muted">
             Zero daily spam. Reply STOP anytime to pause WhatsApp alerts.
           </p>
         </div>

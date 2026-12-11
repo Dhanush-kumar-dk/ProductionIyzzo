@@ -1,3 +1,5 @@
+@import "./styles/tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,10 +12,130 @@
   }
 
   body {
-    @apply bg-[#F7F9FA] text-[#1A1A1A] font-poppins antialiased;
+    background-color: var(--surface-page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
     width: 100%;
     min-width: 320px;
+  }
+
+  /* Focus ring: 2px solid outline with 2px offset on every interactive element */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .yn-container {
+    width: 100%;
+    max-width: var(--content-max);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .yn-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: var(--radius-lg);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    cursor: pointer;
+  }
+
+  .yn-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .yn-btn--sm {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .yn-btn--action {
+    background-color: var(--action);
+    color: var(--on-action);
+  }
+
+  .yn-btn--action:hover:not(:disabled) {
+    background-color: var(--action-hover);
+  }
+
+  .yn-btn--retail {
+    background-color: var(--retail);
+    color: var(--on-retail);
+    border: 1px solid var(--retail-border);
+    font-weight: 700;
+  }
+
+  .yn-btn--retail:hover:not(:disabled) {
+    background-color: var(--retail-hover);
+  }
+
+  .yn-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xs);
+    transition: box-shadow 300ms ease, border-color 150ms ease, transform 300ms ease;
+  }
+
+  .yn-card-hover:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+
+  .yn-overline {
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .yn-numeral {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Responsive display / heading step-down below bp-sm (640px) */
+.yn-display {
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.yn-h1 {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+@media (min-width: 640px) {
+  .yn-display {
+    font-size: 42px;
+    line-height: 1.15;
+  }
+
+  .yn-h1 {
+    font-size: 32px;
+    line-height: 1.2;
   }
 }
 
@@ -39,20 +161,20 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: var(--surface-sunken);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: var(--border);
     border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: var(--border-control);
   }
 }
 
-/* Custom Animations */
+/* Entrances: fadeIn keyframe (6px rise, 300ms ease-out) */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -68,17 +190,22 @@
   animation: fadeIn 0.3s ease-out forwards;
 }
 
-@keyframes pulseSubtle {
-  0%, 100% {
-    opacity: 1;
+/* Reduced motion: drop lifts, carousels, and fades */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  50% {
-    opacity: 0.85;
-  }
-}
 
-.animate-pulse-subtle {
-  animation: pulseSubtle 2.5s infinite;
+  .animate-fade-in {
+    animation: none !important;
+  }
+
+  .yn-card,
+  .yn-card-hover:hover,
+  .yn-btn {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 /* Line clamp utilities fallback */
@@ -114,24 +241,24 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-/* Professional Amazon Footer Link Styling (Overrides Bootstrap link colors) */
+/* Footer links using 2.0 tokens (replaces legacy Amazon #dddddd/#9e9e9e !important overrides) */
 footer a {
-  color: #dddddd !important;
-  text-decoration: none !important;
-  transition: color 0.15s ease-in-out;
+  color: var(--ink-inverse-muted);
+  text-decoration: none;
+  transition: color 150ms ease;
 }
 
 footer a:hover {
-  color: #ffffff !important;
-  text-decoration: underline !important;
+  color: var(--ink-inverse);
+  text-decoration: underline;
 }
 
 footer .legal-strip a {
-  color: #9e9e9e !important;
-  text-decoration: none !important;
+  color: var(--ink-inverse-muted);
+  text-decoration: none;
 }
 
 footer .legal-strip a:hover {
-  color: #ffffff !important;
-  text-decoration: underline !important;
+  color: var(--ink-inverse);
+  text-decoration: underline;
 }

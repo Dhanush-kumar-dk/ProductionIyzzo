@@ -47,10 +47,13 @@ export const TIMEFRAME_DAYS: Record<Timeframe, number | null> = {
 const inr0 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const inr2 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2 });
 
-/** ₹1,299 - shows paise only when the price actually has them (₹1,299.50) */
+/** ₹1,299 - no decimals over ₹100; shows paise only when <= ₹100 and non-integer */
 export function formatINR(value: number): string {
   if (!Number.isFinite(value)) return "—";
-  return Number.isInteger(Math.round(value * 100) / 100) ? inr0.format(value) : inr2.format(value);
+  if (value > 100 || Number.isInteger(Math.round(value * 100) / 100)) {
+    return inr0.format(Math.round(value));
+  }
+  return inr2.format(value);
 }
 
 export function formatDate(t: number): string {
