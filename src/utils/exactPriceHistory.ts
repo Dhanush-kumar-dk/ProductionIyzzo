@@ -1,5 +1,4 @@
 // Exact price history - reads real recorded prices from Supabase (table: price_history).
-// Separate file from the old utils/priceHistory so any other imports of it keep working.
 // Nothing here is estimated: every number comes from recorded price changes.
 import { supabase } from "../supabase";
 

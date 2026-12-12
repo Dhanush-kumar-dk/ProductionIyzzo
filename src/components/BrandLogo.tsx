@@ -3,8 +3,7 @@ import { Link } from "react-router-dom";
 
 /**
  * Yearnit brand mark as inline SVG (violet bag + orbit ring + gold spark),
- * matching src/assets/yearnit_logo.png. Replaces the orange "Y" tile that
- * didn't match the real logo, and costs ~1 KB instead of the 520 KB PNG.
+ * matching the PNG logo (public/logo.png). ~1 KB inline instead of a 500 KB image.
  */
 export function BrandMark({ className = "w-8 h-8" }: { className?: string }) {
   const id = useId().replace(/:/g, "");

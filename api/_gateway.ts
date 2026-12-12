@@ -22,6 +22,13 @@ export type GatewayHandler = (
   res: VercelResponse
 ) => Promise<unknown> | unknown;
 
+/** Constant-time string compare, so response timing does not leak the key. */
+function safeEqual(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
 export function withGateway(handler: GatewayHandler, options: GatewayOptions = {}) {
   const {
     allowedMethods = ["GET", "POST", "OPTIONS"],
@@ -40,7 +47,8 @@ export function withGateway(handler: GatewayHandler, options: GatewayOptions = {
 
     // Standard CORS headers (avoid '*' + Allow-Credentials:true which browsers reject)
     const origin = typeof req.headers.origin === "string" ? req.headers.origin : "";
-    if (origin && /^https:\/\/([a-z0-9-]+\.)?(yearnit\.in|vercel\.app)$/i.test(origin)) {
+    // Only our own domains. A bare *.vercel.app match would trust every Vercel app on the internet.
+    if (origin && /^https:\/\/(www\.)?yearnit\.in$/i.test(origin)) {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Access-Control-Allow-Credentials", "true");
       res.setHeader("Vary", "Origin");
@@ -105,13 +113,12 @@ export function withGateway(handler: GatewayHandler, options: GatewayOptions = {
     if (requireAdmin) {
       const authHeader = req.headers["authorization"] || "";
       const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-      const customKey =
-        (req.headers["x-admin-key"] as string | undefined) ||
-        (typeof req.query?.adminKey === "string" ? req.query.adminKey : undefined);
-      const providedKey = bearerToken || customKey;
+      // Header only: a key in the query string ends up in logs and Referer headers.
+      const customKey = req.headers["x-admin-key"] as string | undefined;
+      const providedKey = customKey || bearerToken;
 
       const staticAdminKey = process.env.ADMIN_API_KEY;
-      const matchesStaticKey = Boolean(staticAdminKey && providedKey === staticAdminKey);
+      const matchesStaticKey = Boolean(staticAdminKey && providedKey && safeEqual(providedKey, staticAdminKey));
 
       if (!matchesStaticKey) {
         const adminEmail = await requireAdminRequest(req, res);

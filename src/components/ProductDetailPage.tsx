@@ -445,7 +445,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
                   src={activeImage}
                   alt={product.name}
                   loading="eager"
-                  fetchPriority="high"
+                  {...{ fetchpriority: "high" } /* React 18 only passes the lowercase attribute through */}
                   decoding="async"
                   className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
                 />

@@ -576,6 +576,21 @@ export function parseProductHtml(html, effectiveUrl = "", originalInputUrl = "")
   };
 }
 
+const SCRAPE_HOSTS = ["amazon.in", "amazon.com", "amzn.to", "amzn.in", "amzn.eu", "a.co"];
+
+/** https URL (or a bare ASIN) on an Amazon host. */
+function isAllowedScrapeUrl(value) {
+  if (/^[A-Z0-9]{10}$/i.test(value)) return true;
+  try {
+    const u = new URL(value);
+    if (u.protocol !== "https:" || u.username || u.password || (u.port && u.port !== "443")) return false;
+    const host = u.hostname.toLowerCase().replace(/\.$/, "");
+    return SCRAPE_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   // CORS Headers
   res.setHeader("Access-Control-Allow-Credentials", "true");
@@ -632,6 +647,13 @@ export default async function handler(req, res) {
   }
 
   const targetUrl = rawUrl.trim();
+
+  // Only Amazon product pages may be fetched. Without this, the endpoint is an open proxy and
+  // can be pointed at internal addresses (SSRF) on self-hosted deployments.
+  if (!isAllowedScrapeUrl(targetUrl)) {
+    sendResponse(400, { error: "Only Amazon product links (amazon.in, amzn.to, a.co) are supported." });
+    return;
+  }
 
   // Cache Check: Return cached ASIN data immediately to avoid redundant scraping
   const extractedAsin = extractAsin(targetUrl);

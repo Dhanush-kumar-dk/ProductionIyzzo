@@ -1,3 +1,4 @@
+import { authFetch } from "../../utils/authFetch";
 import React, { useState } from "react";
 import { UserProfile, ActiveSession } from "./types";
 import {
@@ -142,14 +143,14 @@ export default function AccountSecurityTab({
   // Log out of other devices
   const handleLogoutOtherDevices = async () => {
     try {
-      await fetch("/api/account?action=revoke_sessions", {
+      await authFetch("/api/account?action=revoke_sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: profile.email }),
       });
       setSessions((prev) => prev.filter((s) => s.isCurrent));
       showToast("success", "Successfully logged out of all other devices and sessions.");
-    } catch (err) {
+    } catch {
       showToast("error", "Failed to revoke active sessions.");
     }
   };
@@ -158,7 +159,7 @@ export default function AccountSecurityTab({
   const handleExportData = async () => {
     showToast("info", "Compiling your profile archive...");
     try {
-      const res = await fetch("/api/account?action=export", {
+      const res = await authFetch("/api/account?action=export", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: profile.email, id: profile.id }),
@@ -174,7 +175,7 @@ export default function AccountSecurityTab({
         URL.revokeObjectURL(url);
         showToast("success", "Data export downloaded successfully.");
       }
-    } catch (e) {
+    } catch {
       showToast("error", "Failed to export data.");
     }
   };

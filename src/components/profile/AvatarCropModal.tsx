@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { XMarkIcon, MagnifyingGlassPlusIcon, MagnifyingGlassMinusIcon, CheckIcon } from "@heroicons/react/24/solid";
 
 interface AvatarCropModalProps {
@@ -15,21 +15,25 @@ export default function AvatarCropModal({ imageSrc, onCropComplete, onClose }: A
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
+  // Bumped when a new image finishes loading, so the draw effect re-runs with current zoom/pan.
+  const [imageVersion, setImageVersion] = useState(0);
+
   useEffect(() => {
+    let cancelled = false;
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.src = imageSrc;
     img.onload = () => {
+      if (cancelled) return; // an older image finishing late must not replace a newer one
       imgRef.current = img;
-      draw();
+      setImageVersion((v) => v + 1);
+    };
+    img.src = imageSrc;
+    return () => {
+      cancelled = true;
     };
   }, [imageSrc]);
 
-  useEffect(() => {
-    draw();
-  }, [zoom, pan]);
-
-  const draw = () => {
+  const draw = useCallback(() => {
     const canvas = canvasRef.current;
     const img = imgRef.current;
     if (!canvas || !img) return;
@@ -76,7 +80,11 @@ export default function AvatarCropModal({ imageSrc, onCropComplete, onClose }: A
     ctx.stroke();
 
     ctx.restore();
-  };
+  }, [zoom, pan]);
+
+  useEffect(() => {
+    draw();
+  }, [draw, imageVersion]);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     setIsDragging(true);

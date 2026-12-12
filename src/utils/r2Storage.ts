@@ -4,7 +4,6 @@
  * it to the backend /api/upload-screenshot endpoint which stores the
  * image in Cloudflare R2 under "Screenshot/" and returns a signed URL.
  */
-import { useState } from "react";
 
 // ─────────────────────────────────────────────
 // Types
@@ -110,42 +109,4 @@ export async function uploadProductImageToR2(
     presigned_url: string;
     folder: string;
   };
-}
-
-// ─────────────────────────────────────────────
-// React hook used by UploadScreenshotModal
-// ─────────────────────────────────────────────
-export function useScreenshotUpload() {
-  const [isUploading, setIsUploading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<R2UploadResult | null>(null);
-
-  const upload = async (
-    file: File,
-    options?: ScreenshotUploadOptions
-  ): Promise<R2UploadResult> => {
-    setIsUploading(true);
-    setError(null);
-    setResult(null);
-
-    try {
-      const res = await uploadScreenshotToR2(file, options);
-      setResult(res);
-      return res;
-    } catch (err: any) {
-      const msg = err?.message ?? "Upload failed";
-      setError(msg);
-      throw err;
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
-  const reset = () => {
-    setIsUploading(false);
-    setError(null);
-    setResult(null);
-  };
-
-  return { upload, isUploading, error, result, reset };
 }

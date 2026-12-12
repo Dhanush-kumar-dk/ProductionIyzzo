@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import {
   getDailyViewerStats,
   getViewerSummary,
@@ -85,18 +85,22 @@ export default function DailyViewersChart() {
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   // Load and refresh stats
-  const refreshData = () => {
+  const spinTimerRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const refreshData = useCallback(() => {
     setIsRefreshing(true);
-    const data = getDailyViewerStats(timeRange);
-    const stats = getViewerSummary(timeRange);
-    setDailyData(data);
-    setSummary(stats);
-    setTimeout(() => setIsRefreshing(false), 300);
-  };
+    setDailyData(getDailyViewerStats(timeRange));
+    setSummary(getViewerSummary(timeRange));
+    clearTimeout(spinTimerRef.current);
+    spinTimerRef.current = setTimeout(() => setIsRefreshing(false), 300);
+  }, [timeRange]);
 
   useEffect(() => {
     refreshData();
-  }, [timeRange]);
+  }, [refreshData]);
+
+  // Don't set state from the spinner timer after unmount
+  useEffect(() => () => clearTimeout(spinTimerRef.current), []);
 
   // Reactive listener to live visitor updates
   useEffect(() => {

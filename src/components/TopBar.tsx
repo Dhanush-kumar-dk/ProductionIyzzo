@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { onAuthStateChanged, signOut } from "firebase/auth";
 import type { User } from "firebase/auth";
-import { auth } from "../firebase";
 import { API_BASE_URL } from "../config/api";
 import { getActiveTrackingId } from "../utils/affiliate";
 import { verifyIsAdmin } from "../utils/admin";
@@ -58,6 +56,15 @@ const readStoredEmail = () => {
 
 /* ───────────────────────── Auth state ───────────────────────── */
 
+// Firebase Auth (~100 KB gzip) is loaded on demand so it never blocks the first paint.
+// Until it answers, the cached email below keeps the header from flashing "Sign in".
+const loadAuth = () =>
+  Promise.all([import("../firebase"), import("firebase/auth")]).then(([fb, fa]) => ({
+    auth: fb.auth,
+    onAuthStateChanged: fa.onAuthStateChanged,
+    signOut: fa.signOut,
+  }));
+
 function useAuthState() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -66,7 +73,14 @@ function useAuthState() {
 
   useEffect(() => {
     let latestUid: string | null = null;
-    return onAuthStateChanged(auth, async (currentUser) => {
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
+    const subscribe = () =>
+      loadAuth()
+        .then(({ auth, onAuthStateChanged }) => {
+          if (cancelled) return;
+          unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
       latestUid = currentUser?.uid ?? null;
@@ -89,7 +103,29 @@ function useAuthState() {
       } catch (err) {
         console.error("Admin verification failed:", err);
       }
-    });
+          });
+        })
+        .catch((err) => {
+          // Offline or chunk failed: fall back to the signed-out header instead of hanging.
+          console.error("Could not load sign-in:", err);
+          if (!cancelled) setAuthReady(true);
+        });
+
+    // Signed-in visitors need auth right away (account menu); everyone else after the page settles.
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    let idleHandle: number | undefined;
+    if (readStoredEmail()) subscribe();
+    else if (hasIdle) idleHandle = window.requestIdleCallback(() => subscribe(), { timeout: 3000 });
+    else idleHandle = window.setTimeout(subscribe, 1500);
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+      if (idleHandle !== undefined) {
+        if (hasIdle) window.cancelIdleCallback(idleHandle);
+        else clearTimeout(idleHandle);
+      }
+    };
   }, []);
 
   const email = user?.email ?? storedEmail;
@@ -236,7 +272,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
   const handleLogout = useCallback(async () => {
     try {
       await Promise.allSettled([
-        signOut(auth),
+        loadAuth().then(({ auth, signOut }) => signOut(auth)),
         fetch(`${API_BASE_URL}/logout`, { method: "POST", credentials: "include" }),
       ]);
     } finally {

@@ -1,7 +1,5 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-import { getAnalytics, isSupported } from "firebase/analytics";
 
 export const app = initializeApp({
   apiKey:
@@ -30,12 +28,3 @@ export const app = initializeApp({
 export const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 export { provider };
-export const firestore = getFirestore(app);
-
-export const analyticsPromise =
-  typeof window !== "undefined"
-    ? isSupported()
-        .then((supported: boolean) => (supported ? getAnalytics(app) : null))
-        .catch(() => null)
-    : Promise.resolve(null);
-

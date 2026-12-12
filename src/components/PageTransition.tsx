@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { Variants } from "framer-motion";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigationType } from "react-router-dom";
 
 interface PageTransitionProps {
   children: ReactNode;
@@ -30,14 +30,16 @@ const fadeOnly: Variants = {
  */
 export function TopProgressBar() {
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
   const [isNavigating, setIsNavigating] = useState(false);
 
   useEffect(() => {
     setIsNavigating(true);
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    // Back/forward (POP) keeps the browser's restored scroll position, e.g. returning to the grid.
+    if (navigationType !== "POP") window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     const timer = setTimeout(() => setIsNavigating(false), 320);
     return () => clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, navigationType]);
 
   if (!isNavigating) return null;
 

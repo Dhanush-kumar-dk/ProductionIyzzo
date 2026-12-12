@@ -9,7 +9,6 @@
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -21,7 +20,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const apiDir = path.resolve(__dirname, "../api");
 
 async function loadTsGateway() {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "yearnit-smoke-"));
+  const tmpDir = fs.mkdtempSync(path.join(apiDir, ".smoke-tmp-"));
   const transpile = (filename) => {
     const src = fs.readFileSync(path.join(apiDir, filename), "utf8");
     const out = ts.transpileModule(src, {
@@ -36,15 +35,21 @@ async function loadTsGateway() {
     return outPath;
   };
 
-  // Copy _ratelimit.js so relative ./_ratelimit.js import works inside temp dir
-  fs.copyFileSync(path.join(apiDir, "_ratelimit.js"), path.join(tmpDir, "_ratelimit.js"));
-  transpile("_adminAuth.ts");
-  const gwPath = transpile("_gateway.ts");
-  const mod = await import(pathToFileURL(gwPath).href);
-  return {
-    withGateway: mod.withGateway,
-    cleanup: () => fs.rmSync(tmpDir, { recursive: true, force: true }),
-  };
+  try {
+    // Copy JS helpers so relative imports work inside tmpDir (and keep tmpDir inside apiDir for node_modules resolution)
+    fs.copyFileSync(path.join(apiDir, "_ratelimit.js"), path.join(tmpDir, "_ratelimit.js"));
+    fs.copyFileSync(path.join(apiDir, "_userAuth.js"), path.join(tmpDir, "_userAuth.js"));
+    transpile("_adminAuth.ts");
+    const gwPath = transpile("_gateway.ts");
+    const mod = await import(pathToFileURL(gwPath).href);
+    return {
+      withGateway: mod.withGateway,
+      cleanup: () => fs.rmSync(tmpDir, { recursive: true, force: true }),
+    };
+  } catch (err) {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    throw err;
+  }
 }
 
 async function testRateLimiting() {

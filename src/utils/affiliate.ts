@@ -53,15 +53,29 @@ export function buildAffiliateUrl(rawUrl: string, customTag?: string | null): st
   }
 
   try {
-    const parsed = new URL(input.startsWith("http") ? input : `https://${input}`);
-    parsed.searchParams.set("tag", tag);
-    return parsed.toString();
+    const parsed = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`);
+    // Only real Amazon links leave the site: anything else (javascript:, phishing hosts,
+    // a mistyped admin entry) must never become a clickable href.
+    if (isAmazonHost(parsed.hostname)) {
+      parsed.protocol = "https:";
+      parsed.searchParams.set("tag", tag);
+      return parsed.toString();
+    }
   } catch {
-    const asin = extractAsin(input);
-    if (asin) return `https://www.amazon.in/dp/${asin}?tag=${encodeURIComponent(tag)}`;
-    const separator = input.includes("?") ? "&" : "?";
-    return `${input}${separator}tag=${encodeURIComponent(tag)}`;
+    // fall through to the ASIN / safe fallback below
   }
+
+  const asin = extractAsin(input);
+  if (asin) return `https://www.amazon.in/dp/${asin}?tag=${encodeURIComponent(tag)}`;
+  return `https://www.amazon.in/?tag=${encodeURIComponent(tag)}`;
+}
+
+const AMAZON_HOSTS = ["amazon.in", "amzn.to", "amzn.in", "amzn.eu", "a.co"];
+
+/** amazon.in, www.amazon.in, m.amazon.in and Amazon's short-link domains. */
+export function isAmazonHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  return AMAZON_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
 }
 
 /** Amazon search link with the active tracking tag. */

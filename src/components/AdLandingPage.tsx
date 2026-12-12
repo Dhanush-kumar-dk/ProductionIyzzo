@@ -99,13 +99,20 @@ export default function AdLandingPage() {
       });
 
       if (!res.ok) {
-        console.warn("Backend lead store responded non-200");
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error || `Lead store responded ${res.status}`);
       }
+      setIsSubmitted(true);
     } catch (err) {
-      console.warn("Network notice on lead dispatch:", err);
+      console.warn("Lead submit failed:", err);
+      // Only claim success when the lead was actually saved.
+      setErrorMsg(
+        err instanceof Error && /valid email/i.test(err.message)
+          ? "Please add a valid email address so we can reach you."
+          : "We couldn't submit your details. Check your connection and try again."
+      );
     } finally {
       setIsSubmitting(false);
-      setIsSubmitted(true);
     }
   };
 

@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { verifyFirebaseToken } from "./_userAuth.js";
 
 export const SUPABASE_URL =
   process.env.VITE_SUPABASE_URL || "https://zxwfwtagcqwwevnuqber.supabase.co";
@@ -10,8 +11,6 @@ export const SUPABASE_SERVICE_KEY =
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   "sb_publishable_Cee7KZOIemSQnwoJh6tW4A_jVB7X0PE";
 
-const FIREBASE_WEB_API_KEY = process.env.VITE_FIREBASE_API_KEY || "";
-
 export function setCors(res: VercelResponse, methods = "GET, POST, OPTIONS"): void {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", methods);
@@ -19,48 +18,14 @@ export function setCors(res: VercelResponse, methods = "GET, POST, OPTIONS"): vo
 }
 
 /**
- * Verifies a Firebase ID token via Google Identity Toolkit and extracts the user's email.
+ * Verifies a Firebase ID token's signature, issuer, audience and expiry against Google's
+ * public keys and returns the caller's email. Admin access also requires a verified email.
+ * There is deliberately no "decode without verifying" fallback: an unsigned token is rejected.
  */
 export async function getEmailFromFirebaseToken(authHeader?: string): Promise<string | null> {
-  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
-  const idToken = authHeader.slice(7).trim();
-  if (!idToken || idToken === "admin") return null;
-
-  // Verify signature & expiry via Firebase Auth REST API if API key is configured
-  if (FIREBASE_WEB_API_KEY) {
-    try {
-      const verifyRes = await fetch(
-        `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_WEB_API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ idToken }),
-        }
-      );
-      if (!verifyRes.ok) return null;
-      const data = (await verifyRes.json()) as {
-        users?: Array<{ email?: string; emailVerified?: boolean }>;
-      };
-      const email = data.users?.[0]?.email;
-      return email ? email.trim().toLowerCase() : null;
-    } catch {
-      return null;
-    }
-  }
-
-  // Fallback JWT payload decode if VITE_FIREBASE_API_KEY is not set in Vercel env
-  try {
-    const parts = idToken.split(".");
-    if (parts.length !== 3) return null;
-    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf-8")) as {
-      email?: string;
-      exp?: number;
-    };
-    if (payload.exp && payload.exp * 1000 < Date.now()) return null;
-    return payload.email ? payload.email.trim().toLowerCase() : null;
-  } catch {
-    return null;
-  }
+  const user = await verifyFirebaseToken(authHeader);
+  if (!user?.email || !user.emailVerified) return null;
+  return user.email;
 }
 
 /**

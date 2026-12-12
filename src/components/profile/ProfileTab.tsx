@@ -1,3 +1,4 @@
+import { authFetch } from "../../utils/authFetch";
 import React, { useState, useEffect, useRef } from "react";
 import { UserProfile } from "./types";
 import AvatarCropModal from "./AvatarCropModal";
@@ -69,7 +70,9 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
     setUsernameStatus("checking");
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/profile?check_username=${encodeURIComponent(rawUsername)}&current_user_id=${formData.id}`);
+        const res = await authFetch(`/api/profile?check_username=${encodeURIComponent(rawUsername)}`).catch(() =>
+          fetch(`/api/profile?check_username=${encodeURIComponent(rawUsername)}`)
+        );
         if (!res.ok) {
           setUsernameStatus("available");
           return;
@@ -82,7 +85,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
           setUsernameStatus("taken");
           setUsernameMessage(data.error || "This username is already taken.");
         }
-      } catch (err) {
+      } catch {
         setUsernameStatus("available");
       }
     }, 400);
@@ -472,7 +475,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
             setFormData((prev) => ({ ...prev, avatar_url: croppedDataUrl }));
             showToast("info", "Uploading avatar to Cloudflare R2 storage...");
             try {
-              const res = await fetch("/api/upload-screenshot", {
+              const res = await authFetch("/api/upload-screenshot", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({

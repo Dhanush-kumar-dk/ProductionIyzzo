@@ -6,6 +6,7 @@
 
 import { getAttribution } from "./attribution";
 import { API_BASE_URL } from "../config/api";
+import { extractPriceNumber } from "./pricing";
 import { recordDailyVisit } from "./visitorAnalytics";
 import Clarity from "@microsoft/clarity";
 
@@ -415,9 +416,7 @@ export type MetaStandardEvent =
 export function parsePriceValue(price?: string | number): number {
   if (typeof price === "number") return Number.isFinite(price) ? price : 0;
   if (!price) return 0;
-  const cleaned = String(price).replace(/[^0-9.]/g, "");
-  const num = parseFloat(cleaned);
-  return Number.isFinite(num) ? num : 0;
+  return extractPriceNumber(String(price)) ?? 0;
 }
 
 /**

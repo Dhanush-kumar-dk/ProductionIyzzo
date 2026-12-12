@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { auth, firestore } from "../firebase";
+import { auth } from "../firebase";
+import { firestore } from "../firestore";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { doc, setDoc, deleteDoc } from "firebase/firestore";
 import { supabase, supabaseUrl, supabaseKey } from "../supabase";

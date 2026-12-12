@@ -20,8 +20,9 @@ export default function DealsNewsletter() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const digits = phone.replace(/[^0-9]/g, "");
-    const cleanPhone = digits.length >= 10 ? digits.slice(-10) : "";
+    // Accept "98765 43210", "+91 98765-43210" or "098765 43210"; Indian mobiles start with 6-9.
+    const digits = phone.replace(/[^0-9]/g, "").replace(/^(?:91|0)(?=\d{10}$)/, "");
+    const cleanPhone = /^[6-9]\d{9}$/.test(digits) ? digits : "";
 
     if (!cleanPhone) {
       setErrorMsg("Please enter a valid 10-digit WhatsApp mobile number.");
@@ -32,20 +33,8 @@ export default function DealsNewsletter() {
     setErrorMsg(null);
     const eventId = generateEventId();
 
-    metaEvents.subscribe(
-      "0.00",
-      "INR",
-      "0.00",
-      { content_name: `WhatsApp Price Alert: ${topic}` },
-      { phone: cleanPhone }
-    );
-    metaEvents.lead(
-      { content_name: `WhatsApp Price Alert: ${topic}`, method: "whatsapp_alert" },
-      { phone: cleanPhone }
-    );
-
     try {
-      await fetch(`${API_BASE_URL}/api/lead`, {
+      const res = await fetch(`${API_BASE_URL}/api/lead`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -54,7 +43,21 @@ export default function DealsNewsletter() {
           eventId,
           submittedAt: new Date().toISOString(),
         }),
-      }).catch(() => {});
+      });
+      if (!res.ok) throw new Error(`Lead signup failed: ${res.status}`);
+
+      // Count the conversion only once the signup actually went through.
+      metaEvents.subscribe(
+        "0.00",
+        "INR",
+        "0.00",
+        { content_name: `WhatsApp Price Alert: ${topic}` },
+        { phone: cleanPhone }
+      );
+      metaEvents.lead(
+        { content_name: `WhatsApp Price Alert: ${topic}`, method: "whatsapp_alert" },
+        { phone: cleanPhone }
+      );
 
       try {
         localStorage.setItem(
@@ -67,6 +70,9 @@ export default function DealsNewsletter() {
 
       setSubscribed(true);
       setPhone("");
+    } catch (err) {
+      console.warn(err);
+      setErrorMsg("We couldn't set up your alert. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }

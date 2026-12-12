@@ -688,11 +688,8 @@ function getProductDedupeKeys(p: Product): string[] {
   const nameSlug = slugifyProductName(p.name, 70);
   if (nameSlug) keys.push(`slug:${nameSlug}`);
 
-  // Catch slightly differently worded titles for the same flagship model (e.g. boAt Airdopes 141)
-  const coreWords = slugifyProductName(p.name, 70).split("-").filter(Boolean);
-  if (coreWords.length >= 3) {
-    keys.push(`model:${coreWords.slice(0, 3).join("-")}`);
-  }
+  // No "first three words" key: it merged different models ("Apple MacBook Air M2" vs "M3",
+  // "OnePlus Nord CE 4" vs "CE 3 Lite"), giving one the other's review or hiding it entirely.
   return keys;
 }
 
@@ -886,7 +883,17 @@ function rowToProduct(r: SupabaseProductRow, prev?: Product): Product {
     skipIf: r.skip_if ? String(r.skip_if).trim() : prev?.skipIf,
     reviewedBy: prev?.reviewedBy,
     lastUpdated: prev?.lastUpdated || DEFAULT_LAST_UPDATED,
-    priceTimestamp: prev?.priceTimestamp || formatRowTimestamp(r.updated_at || r.created_at),
+    // The row's own time wins: keeping the first cached value froze "Price as of" while the price changed.
+    priceTimestamp:
+      r.updated_at || r.created_at
+        ? formatRowTimestamp(r.updated_at || r.created_at)
+        : prev?.priceTimestamp || DEFAULT_PRICE_AS_OF,
+    // Fields the row doesn't carry: keep what we had instead of wiping them on every sync.
+    rating: prev?.rating,
+    ratingCount: prev?.ratingCount,
+    additionalImages: prev?.additionalImages,
+    dbId: prev?.dbId,
+    isLivePrice: prev?.isLivePrice,
   };
 }
 

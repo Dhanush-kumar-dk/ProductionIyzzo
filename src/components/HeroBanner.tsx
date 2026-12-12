@@ -106,7 +106,7 @@ function FeaturedPick({ product }: { product: Product }) {
           src={product.image}
           alt=""
           loading="eager"
-          fetchPriority="high"
+          {...{ fetchpriority: "high" } /* React 18 only passes the lowercase attribute through */}
           className="h-full w-full object-contain mix-blend-multiply transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
         />
       </div>

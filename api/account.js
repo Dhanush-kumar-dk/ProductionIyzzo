@@ -6,6 +6,7 @@
  */
 
 import { applyRateLimit } from "./_ratelimit.js";
+import { requireUser, setUserCors } from "./_userAuth.js";
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL ||
@@ -25,11 +26,6 @@ const SUPABASE_KEY =
 const PRIMARY_TABLE = "user_profiles";
 const FALLBACK_TABLE = "profiles";
 
-function setCors(res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, apikey");
-}
 
 async function fetchFromSupabase(path, options = {}) {
   const headers = {
@@ -51,7 +47,7 @@ async function fetchFromSupabase(path, options = {}) {
 }
 
 export default async function handler(req, res) {
-  setCors(res);
+  setUserCors(res, req, "POST, OPTIONS");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -73,8 +69,14 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0");
   res.setHeader("Pragma", "no-cache");
 
+  // Every action works on the signed-in caller only; ids/emails in the body are ignored.
+  const user = await requireUser(req, res);
+  if (!user) return;
+  const id = user.uid;
+  const email = user.email;
+
   const action = req.query?.action || req.body?.action;
-  const { id, email, image_data } = req.body || {};
+  const { image_data } = req.body || {};
 
   // -------------------------------------------------------------
   // ACTION: SAVE AVATAR (/api/avatar rewrite)
@@ -83,7 +85,7 @@ export default async function handler(req, res) {
     if (!image_data || typeof image_data !== "string") {
       return res.status(400).json({ error: "Missing or invalid image data payload." });
     }
-    if (!image_data.startsWith("data:image/") && !image_data.startsWith("https://")) {
+    if (!/^data:image\/(png|jpeg|webp|gif);base64,/.test(image_data) && !image_data.startsWith("https://")) {
       return res.status(400).json({ error: "Avatar must be a valid base64 image data URL or HTTPS image link." });
     }
     if (image_data.length > 4 * 1024 * 1024) {
@@ -91,14 +93,14 @@ export default async function handler(req, res) {
     }
 
     const avatarUrl = image_data;
-    if (id || email) {
+    {
       try {
         const payload = {
           avatar_url: avatarUrl,
           updated_at: new Date().toISOString(),
         };
-        if (id) payload.id = id;
-        if (email) payload.email = email;
+        payload.id = id;
+        payload.email = email;
 
         await fetchFromSupabase("?on_conflict=email", {
           method: "POST",
@@ -119,16 +121,12 @@ export default async function handler(req, res) {
     });
   }
 
-  if (!email && !id) {
-    return res.status(400).json({ error: "User identity (email or ID) is required." });
-  }
-
   // -------------------------------------------------------------
   // ACTION: EXPORT USER DATA
   // -------------------------------------------------------------
   if (action === "export") {
     try {
-      const filter = id ? `id=eq.${encodeURIComponent(id)}` : `email=eq.${encodeURIComponent(email)}`;
+      const filter = `email=eq.${encodeURIComponent(email)}`;
       const pRes = await fetchFromSupabase(`?${filter}&limit=1`);
       const profiles = pRes.ok ? await pRes.json() : [];
       const profile = Array.isArray(profiles) && profiles.length > 0 ? profiles[0] : null;
@@ -177,7 +175,7 @@ export default async function handler(req, res) {
   // -------------------------------------------------------------
   if (action === "delete") {
     try {
-      const filter = id ? `id=eq.${encodeURIComponent(id)}` : `email=eq.${encodeURIComponent(email)}`;
+      const filter = `email=eq.${encodeURIComponent(email)}`;
       const delRes = await fetchFromSupabase(`?${filter}`, {
         method: "DELETE",
       });

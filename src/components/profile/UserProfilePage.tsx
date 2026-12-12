@@ -1,5 +1,6 @@
+import { authFetch } from "../../utils/authFetch";
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import TopBar from "../TopBar";
 import Footer from "../Footer";
 import LogIn from "../Login";
@@ -18,6 +19,8 @@ import {
   InformationCircleIcon,
   XMarkIcon,
 } from "@heroicons/react/24/solid";
+
+const PROFILE_TABS: ProfileTabId[] = ["profile", "security", "preferences", "notifications", "billing"];
 
 const DEFAULT_PROFILE: UserProfile = {
   id: "guest-user",
@@ -64,8 +67,13 @@ export default function UserProfilePage() {
   const navigate = useNavigate();
 
   // Tab routing
+  // Both /profile/security and /profile?tab=security work; unknown values fall back to "profile".
+  const { tab: tabParam } = useParams();
   const searchParams = new URLSearchParams(location.search);
-  const initialTab = (searchParams.get("tab") as ProfileTabId) || "profile";
+  const requestedTab = tabParam || searchParams.get("tab");
+  const initialTab: ProfileTabId = PROFILE_TABS.includes(requestedTab as ProfileTabId)
+    ? (requestedTab as ProfileTabId)
+    : "profile";
   const [activeTab, setActiveTab] = useState<ProfileTabId>(initialTab);
 
   // Profile data & loading
@@ -102,18 +110,19 @@ export default function UserProfilePage() {
     let isMounted = true;
     const loadProfile = async () => {
       setLoading(true);
+      // Wait for Firebase to restore the session; a cached email alone must never load a profile.
+      await auth.authStateReady();
       const currentUser = auth.currentUser;
-      const storedEmail = localStorage.getItem("email") || "";
-      const email = currentUser?.email || storedEmail;
+      const email = currentUser?.email || "";
 
-      if (!email && !currentUser) {
+      if (!currentUser || !email) {
         // Fallback to demo profile for guests, but encourage sign in
         if (isMounted) setLoading(false);
         return;
       }
 
       try {
-        const res = await fetch(`/api/profile?email=${encodeURIComponent(email)}`);
+        const res = await authFetch("/api/profile");
         if (res.ok) {
           const json = await res.json();
           if (json?.profile && isMounted) {
@@ -165,11 +174,12 @@ export default function UserProfilePage() {
 
   // Save profile updates to backend & local state
   const handleSaveProfile = async (updated: Partial<UserProfile>): Promise<boolean> => {
+    const previous = profile;
     const merged = { ...profile, ...updated };
     setProfile(merged);
 
     try {
-      const res = await fetch("/api/profile", {
+      const res = await authFetch("/api/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(merged),
@@ -181,29 +191,28 @@ export default function UserProfilePage() {
         }
         return true;
       }
+      setProfile(previous); // the server refused: don't show unsaved changes as saved
       return false;
     } catch (err) {
-      console.warn("Backend save failed, stored locally:", err);
-      // Still return true for local-first UX
-      return true;
+      console.warn("Profile save failed:", err);
+      setProfile(previous);
+      return false;
     }
   };
 
   // Delete account handler
   const handleDeleteAccount = async () => {
     try {
-      await fetch("/api/account?action=delete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: profile.email, id: profile.id }),
-      });
-      auth.signOut();
-      localStorage.clear();
+      const res = await authFetch("/api/account?action=delete", { method: "POST" });
+      if (!res.ok) throw new Error(`Delete failed: ${res.status}`);
+      await auth.signOut();
+      // Only the keys this account owns; saved deals and other site data stay.
+      ["email", "isAdmin", "user_avatar"].forEach((k) => localStorage.removeItem(k));
       showToast("info", "Your account has been deleted. Redirecting to home...");
       setTimeout(() => {
         window.location.href = "/";
       }, 1500);
-    } catch (e) {
+    } catch {
       showToast("error", "Failed to delete account. Please try again.");
     }
   };

@@ -16,10 +16,19 @@ export function parseNumericPrice(val?: string | number | null): number | null {
   if (typeof val === "number") {
     return Number.isFinite(val) && val > 0 ? val : null;
   }
-  const cleaned = String(val).replace(/[^0-9.]/g, "");
-  if (!cleaned) return null;
-  const parsed = parseFloat(cleaned);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  const parsed = extractPriceNumber(String(val));
+  return parsed !== null && parsed > 0 ? parsed : null;
+}
+
+/**
+ * First number in a price string: "₹1,299", "Rs. 1,299.50", "INR 999", "1299".
+ * Stripping every non-digit instead would keep the dot of "Rs." and read "Rs. 1,299" as 0.1299.
+ */
+export function extractPriceNumber(text: string): number | null {
+  const match = text.match(/\d[\d,]*(?:\.\d+)?/);
+  if (!match) return null;
+  const n = parseFloat(match[0].replace(/,/g, ""));
+  return Number.isFinite(n) ? n : null;
 }
 
 export function formatINRValue(val: number): string {

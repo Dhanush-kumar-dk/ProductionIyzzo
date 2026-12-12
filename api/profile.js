@@ -5,6 +5,7 @@
  */
 
 import { applyRateLimit } from "./_ratelimit.js";
+import { requireUser, setUserCors, verifyFirebaseToken } from "./_userAuth.js";
 
 const SUPABASE_URL =
   process.env.SUPABASE_URL ||
@@ -24,11 +25,6 @@ const SUPABASE_KEY =
 const PRIMARY_TABLE = "user_profiles";
 const FALLBACK_TABLE = "profiles";
 
-function setCors(res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, PATCH, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, apikey");
-}
 
 async function fetchFromSupabase(path, options = {}) {
   const headers = {
@@ -51,7 +47,8 @@ async function fetchFromSupabase(path, options = {}) {
 }
 
 export default async function handler(req, res) {
-  setCors(res);
+  setUserCors(res, req, "GET, PATCH, OPTIONS");
+  res.setHeader("Cache-Control", "no-store");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -69,7 +66,7 @@ export default async function handler(req, res) {
   // GET: Fetch profile OR Check username availability
   // -------------------------------------------------------------
   if (req.method === "GET") {
-    const { id, email, username, check_username, current_user_id } = req.query;
+    const { check_username } = req.query;
 
     // Check unique username availability
     if (check_username) {
@@ -90,7 +87,9 @@ export default async function handler(req, res) {
         const data = await r.json();
         const existing = Array.isArray(data) && data.length > 0 ? data[0] : null;
 
-        if (existing && existing.id !== current_user_id) {
+        // Signed-in callers may keep their own username; anonymous checks just see "taken".
+        const caller = await verifyFirebaseToken(req.headers.authorization);
+        if (existing && existing.email !== caller?.email) {
           return res.status(200).json({ available: false, error: "Username is already taken." });
         }
         return res.status(200).json({ available: true });
@@ -99,18 +98,10 @@ export default async function handler(req, res) {
       }
     }
 
-    // Retrieve user profile by id, email, or username
-    const filter = id
-      ? `id=eq.${encodeURIComponent(id)}`
-      : email
-      ? `email=eq.${encodeURIComponent(email)}`
-      : username
-      ? `username=ilike.${encodeURIComponent(username)}`
-      : null;
-
-    if (!filter) {
-      return res.status(400).json({ error: "Missing lookup identifier (id, email, or username)." });
-    }
+    // A profile is only ever returned to its owner, identified by the verified token.
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const filter = `email=eq.${encodeURIComponent(user.email)}`;
 
     try {
       const r = await fetchFromSupabase(`?select=*&${filter}&limit=1`);
@@ -129,9 +120,9 @@ export default async function handler(req, res) {
   // PATCH: Update Profile Fields in user_profiles
   // -------------------------------------------------------------
   if (req.method === "PATCH") {
+    const user = await requireUser(req, res);
+    if (!user) return;
     const {
-      id,
-      email,
       username,
       full_name,
       headline,
@@ -146,10 +137,6 @@ export default async function handler(req, res) {
       billing,
       two_factor_enabled,
     } = req.body || {};
-
-    if (!id && !email) {
-      return res.status(400).json({ error: "User ID or Email is required for profile updates." });
-    }
 
     // Validation
     if (headline && String(headline).length > 160) {
@@ -180,10 +167,28 @@ export default async function handler(req, res) {
     if (social_links !== undefined) payload.social_links = social_links;
     if (preferences !== undefined) payload.preferences = preferences;
     if (notifications !== undefined) payload.notifications = notifications;
-    if (billing !== undefined) payload.billing = billing;
+    // Only the payout destination is user-editable; balances are set by the server, never the client.
+    if (billing && typeof billing === "object") {
+      const upi = billing.upi_id === undefined ? undefined : String(billing.upi_id).trim().slice(0, 100);
+      if (upi !== undefined && upi !== "" && !/^[\w.\-]{2,256}@[a-zA-Z][a-zA-Z0-9.\-]{1,64}$/.test(upi)) {
+        return res.status(400).json({ error: "Enter a valid UPI ID, like name@bank." });
+      }
+      if (upi !== undefined) {
+        // Merge into the stored billing JSON so wallet/pending amounts stay whatever the server last set.
+        let current = {};
+        try {
+          const r = await fetchFromSupabase(`?select=billing&email=eq.${encodeURIComponent(user.email)}&limit=1`);
+          const rows = r.ok ? await r.json() : [];
+          current = (Array.isArray(rows) && rows[0]?.billing) || {};
+        } catch {
+          return res.status(503).json({ error: "Could not load billing details. Try again." });
+        }
+        payload.billing = { wallet_balance: 0, pending_cashback: 0, payout_method: "UPI", ...current, upi_id: upi };
+      }
+    }
     if (two_factor_enabled !== undefined) payload.two_factor_enabled = Boolean(two_factor_enabled);
-    if (email && !payload.email) payload.email = String(email).trim().toLowerCase();
-    if (id && !payload.id) payload.id = String(id).trim();
+    payload.email = user.email;
+    payload.id = user.uid;
 
     try {
       // Upsert profile record into Supabase user_profiles table

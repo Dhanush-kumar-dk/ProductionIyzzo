@@ -413,18 +413,10 @@ export function parseAmazonHtml(
 
   if (isOutOfStock) {
     price = "Currently unavailable";
-  } else if (!price && asin) {
-    // Leave blank for admin manual entry if scraper could not detect live price
-    price = "";
   } else if (!price) {
-    price = "1,499";
-  }
-
-  if (!mrp && price && price !== "Currently unavailable") {
-    const numPrice = parseFloat(price.replace(/,/g, "")) || 0;
-    if (numPrice > 0) {
-      mrp = Math.round(numPrice * 1.3).toLocaleString("en-IN");
-    }
+    // Not found on the page: leave blank for the admin. Never invent a price or an MRP,
+    // because made-up numbers would show on the storefront as real Amazon data.
+    price = "";
   }
 
   // 6. Star Rating (only populate when explicitly scraped from page HTML)
@@ -817,10 +809,11 @@ export async function fetchProductDataFromUrl(inputUrl: string): Promise<Extract
     asin: effectiveAsin,
     name: slugTitle || (brand ? `${brand} Store Product` : `Amazon Product`),
     category,
-    price: "1,499",
-    mrp: "2,999",
-    rating: "4.5",
-    ratingCount: "1420",
+    // Nothing could be scraped: price, MRP and rating stay empty for the admin to fill in.
+    price: "",
+    mrp: "",
+    rating: "",
+    ratingCount: "",
     image: primaryImage,
     url: affiliateUrl,
     editorBadge: "Editor's Choice",
