@@ -9,8 +9,6 @@ import HeroBanner from "./components/HeroBanner";
 import CategoryStrip from "./components/CategoryStrip";
 import ProductGrid from "./components/ProductGrid";
 import ValueStrip from "./components/ValueStrip";
-import StatsBand from "./components/StatsBand";
-import HowItWorks from "./components/HowItWorks";
 import DealsNewsletter from "./components/DealsNewsletter";
 import HomeFaq from "./components/HomeFaq";
 import CookieConsent from "./components/CookieConsent";
@@ -171,8 +169,6 @@ function HomePage() {
           <CategoryStrip selectedCategory={categoryId} onSelectCategory={setCategory} />
           <ProductGrid products={products} categoryId={categoryId} onCategoryChange={setCategory} />
         </div>
-        <StatsBand reviewCount={products.length} />
-        <HowItWorks />
         <DealsNewsletter />
         <HomeFaq />
       </div>

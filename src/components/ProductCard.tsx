@@ -93,16 +93,16 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         onClick={handleCardClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="group relative bg-white rounded-xl sm:rounded-2xl border border-gray-200/90 shadow-2xs hover:shadow-xl hover:border-amber-300 transition-all duration-300 flex flex-col h-full overflow-hidden font-poppins cursor-pointer transform hover:-translate-y-0.5 active:scale-[0.99]"
+        className="group relative flex h-full cursor-pointer flex-col font-poppins"
       >
         {/* Top Badges & Info button */}
-        <div className="absolute top-2 inset-x-2 z-20 flex items-center justify-between pointer-events-none gap-1">
+        <div className="absolute top-3 inset-x-3 z-20 flex items-center justify-between pointer-events-none gap-1">
           {product.category ? (
-            <span className="bg-gray-950/85 backdrop-blur-sm text-white text-[9px] sm:text-[10px] font-semibold px-2 sm:px-2.5 py-0.5 rounded-full shadow-sm tracking-wide truncate max-w-[75px] xs:max-w-[110px] sm:max-w-none">
+            <span className="max-w-[90px] truncate rounded-full bg-white px-2.5 py-1 text-[10px] font-medium uppercase tracking-label text-yn-ink xs:max-w-[130px] sm:max-w-none">
               {product.category}
             </span>
           ) : product.editorBadge ? (
-            <span className="bg-amber-400 text-gray-950 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm truncate max-w-[75px] xs:max-w-[110px] sm:max-w-none">
+            <span className="max-w-[90px] truncate rounded-full bg-yn-ink px-2.5 py-1 text-[10px] font-medium uppercase tracking-label text-white xs:max-w-[130px] sm:max-w-none">
               {product.editorBadge}
             </span>
           ) : (
@@ -117,16 +117,16 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               e.stopPropagation();
               setShowDisclosureModal(true);
             }}
-            className="pointer-events-auto p-1 sm:p-1.5 rounded-full bg-white/95 hover:bg-white text-gray-400 hover:text-amber-500 shadow-md backdrop-blur-sm transition transform hover:scale-110 active:scale-95 flex-shrink-0"
+            className="pointer-events-auto flex-shrink-0 rounded-full bg-white p-1.5 text-yn-subtle opacity-80 transition hover:text-yn-ink hover:opacity-100"
             title="Affiliate Disclosure"
             aria-label="Affiliate disclosure info"
           >
-            <InformationCircleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-500 hover:text-amber-600" />
+            <InformationCircleIcon className="h-4 w-4" />
           </button>
         </div>
 
         {/* Product Image Carousel Area with Staggered Slide Transition */}
-        <div className="relative w-full aspect-square bg-gray-50/70 overflow-hidden flex items-center justify-center">
+        <div className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-2xl bg-yn-sunken">
           {images.length > 0 ? (
             <div
               className="flex h-full w-full transition-transform duration-700 ease-in-out"
@@ -135,12 +135,12 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               {images.map((imgUrl, idx) => (
                 <div
                   key={idx}
-                  className="w-full h-full flex-shrink-0 flex items-center justify-center p-2.5 sm:p-4"
+                  className="flex h-full w-full flex-shrink-0 items-center justify-center p-6 sm:p-8"
                 >
                   <img
                     src={imgUrl}
                     alt={`${product.name} - View ${idx + 1}`}
-                    className="h-full w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500"
+                    className="h-full w-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04]"
                     loading={priority && idx === 0 ? "eager" : "lazy"}
                     onError={(e) => {
                       // Fallback gracefully without flashing broken alt text
@@ -159,7 +159,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             <img
               src={product.image || fallbackPlaceholder}
               alt={product.name}
-              className="h-full w-full object-contain p-2.5 sm:p-4 mix-blend-multiply group-hover:scale-105 transition-transform duration-500"
+              className="h-full w-full object-contain p-6 mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] sm:p-8"
               loading="lazy"
               onError={(e) => {
                 e.currentTarget.src = fallbackPlaceholder;
@@ -169,7 +169,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
 
           {/* Carousel Slide Indicators (Dots) */}
           {images.length > 1 && (
-            <div className="absolute bottom-2 inset-x-0 flex justify-center items-center gap-1.5 z-10 pointer-events-auto">
+            <div className="absolute bottom-3 inset-x-0 flex justify-center items-center gap-1.5 z-10 pointer-events-auto">
               {images.map((_, idx) => (
                 <button
                   key={idx}
@@ -181,8 +181,8 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
                   }}
                   className={`h-1 sm:h-1.5 rounded-full transition-all duration-300 ${
                     safeActiveIndex === idx
-                      ? "bg-amber-500 w-3.5 sm:w-4 shadow-sm"
-                      : "bg-gray-300/80 hover:bg-gray-400 w-1 sm:w-1.5"
+                      ? "bg-yn-ink w-4"
+                      : "bg-yn-control/60 hover:bg-yn-control w-1.5"
                   }`}
                   aria-label={`Switch to image ${idx + 1}`}
                 />
@@ -192,15 +192,15 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         </div>
 
         {/* Card Content */}
-        <div className="p-2.5 sm:p-4 flex flex-col flex-1 justify-between bg-white">
+        <div className="flex flex-1 flex-col justify-between pt-3 sm:pt-4">
           <div>
             {/* Title */}
-            <h3 className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug mb-1 min-h-[2rem] sm:min-h-[2.5rem]">
+            <h3 className="mb-1 line-clamp-2 min-h-[2.5rem] text-[13px] font-medium leading-5 text-yn-ink sm:text-[15px] sm:leading-[22px] sm:min-h-[2.75rem]">
               <Link
                 to={productPath}
                 state={{ product }}
                 onClick={(e) => e.stopPropagation()}
-                className="text-inherit hover:text-blue-600 no-underline"
+                className="text-inherit no-underline underline-offset-4 group-hover:underline"
               >
                 {product.name}
               </Link>
@@ -209,16 +209,16 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             {/* Star Rating Display (only shown when verified rating exists) */}
             {currentRating !== null && (
               <div className="flex items-center gap-1 mb-1.5 flex-wrap">
-                <div className="flex items-center text-[#FFA41C]">
+                <div className="flex items-center text-yn-ink">
                   {[...Array(5)].map((_, i) => (
                     <svg
                       key={i}
                       className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${
                         i < Math.floor(currentRating)
-                          ? "fill-[#FFA41C] text-[#FFA41C]"
+                          ? "fill-yn-ink"
                           : i < currentRating
-                          ? "fill-[#FFA41C]/60 text-[#FFA41C]"
-                          : "text-gray-200 fill-gray-200"
+                          ? "fill-yn-ink/50"
+                          : "fill-yn-line"
                       }`}
                       viewBox="0 0 20 20"
                     >
@@ -226,11 +226,11 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
                     </svg>
                   ))}
                 </div>
-                <span className="font-bold text-gray-900 text-[11px] sm:text-xs">
+                <span className="text-[11px] font-medium text-yn-ink sm:text-xs">
                   {currentRating.toFixed(1)}
                 </span>
                 {reviewCount !== null && (
-                  <span className="text-[10px] sm:text-[11px] text-gray-400">
+                  <span className="text-[10px] text-yn-subtle sm:text-[11px]">
                     ({reviewCount > 999 ? `${(reviewCount / 1000).toFixed(1)}k` : reviewCount})
                   </span>
                 )}
@@ -239,7 +239,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
 
             {/* Product Short Detail (only shown when genuine summary/specs exist) */}
             {(product.shortDetail || product.summary) && (
-              <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2.5 hidden xs:block">
+              <p className="mb-3 hidden line-clamp-2 text-xs leading-5 text-yn-subtle xs:block">
                 {product.shortDetail || product.summary}
               </p>
             )}
@@ -250,21 +250,21 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             {pricing.formattedPrice && (
               <div className="mb-2">
                 <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-sm sm:text-lg font-black text-gray-950 tracking-tight">
+                  <span className="text-[15px] font-semibold tracking-tight text-yn-ink sm:text-base">
                     {pricing.formattedPrice}
                   </span>
                   {pricing.formattedMrp && (
-                    <span className="text-[10px] sm:text-xs text-gray-400 line-through">
+                    <span className="text-xs text-yn-subtle line-through">
                       {pricing.formattedMrp}
                     </span>
                   )}
                   {pricing.discountPercent && (
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                    <span className="text-xs font-medium text-yn-sale">
                       {pricing.discountPercent}% off
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] text-gray-400 mt-0.5 leading-tight">
+                <p className="mt-0.5 text-[10px] leading-tight text-yn-subtle">
                   Price as of {priceAsOf}
                 </p>
               </div>
@@ -288,10 +288,12 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
                   currency: "INR",
                 });
               }}
-              className="w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2.5 sm:px-4 min-h-[38px] sm:min-h-[42px] bg-[#FFD814] hover:bg-[#F7CA00] active:bg-[#F2BC00] text-gray-950 font-bold text-xs sm:text-sm rounded-xl shadow-xs hover:shadow-md transition transform active:scale-95 no-underline border border-[#FCD200]"
+              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-amazon-border bg-amazon px-3 text-xs font-medium text-yn-ink no-underline transition hover:bg-amazon-hover active:scale-[0.98] active:bg-amazon-active sm:min-h-[44px] sm:text-sm"
               title="Check current price on Amazon.in"
             >
-              <span>Check price on Amazon</span>
+              <span className="whitespace-nowrap">
+                Check price<span className="hidden sm:inline"> on Amazon</span>
+              </span>
               <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-950 stroke-2 flex-shrink-0" />
             </a>
           </div>
@@ -301,7 +303,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
       {/* Pop-up Affiliate Disclosure Modal triggered on (i) click */}
       {showDisclosureModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-sm sm:p-4"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -313,7 +315,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div className="flex items-center gap-2 text-amber-600 font-bold text-xs sm:text-sm">
+              <div className="flex items-center gap-2 text-xs font-semibold text-yn-ink sm:text-sm">
                 <InformationCircleIcon className="w-5 h-5 flex-shrink-0" />
                 <span>Affiliate Disclosure</span>
               </div>
@@ -345,7 +347,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
               <button
                 type="button"
                 onClick={() => setShowDisclosureModal(false)}
-                className="px-4 py-1.5 bg-gray-900 text-white text-xs font-semibold rounded-lg hover:bg-gray-800 transition"
+                className="rounded-full bg-yn-ink px-5 py-2 text-xs font-medium text-white transition hover:bg-yn-action-hover"
               >
                 Understood
               </button>

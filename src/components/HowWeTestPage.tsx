@@ -36,7 +36,7 @@ export default function HowWeTestPage() {
 
   const pillars = [
     {
-      icon: <ClipboardDocumentCheckIcon className="w-6 h-6 text-[#F25C05]" />,
+      icon: <ClipboardDocumentCheckIcon className="w-6 h-6 text-yn-ink" />,
       title: "1. Manufacturer Spec & Claim Auditing",
       desc: "We cross-check headline marketing claims (such as total playback hours, fast-charging speeds, driver sizes, display panel type, and IP water-resistance ratings) against spec sheets, certification filings, and real-world constraints.",
     },
@@ -76,7 +76,7 @@ export default function HowWeTestPage() {
         </nav>
 
         <header className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/90 shadow-xs space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-xs font-bold text-[#F25C05]">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yn-sunken border border-yn-line text-xs font-bold text-yn-ink">
             <BeakerIcon className="w-4 h-4" />
             <span>Yearnit Testing &amp; Editorial Methodology</span>
           </div>
@@ -157,12 +157,12 @@ export default function HowWeTestPage() {
                 className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#F25C05] to-[#FF8A00] text-white font-black text-xs flex items-center justify-center flex-shrink-0">
+                  <span className="w-9 h-9 rounded-full bg-gradient-to-br from-yn-ink to-yn-ink text-white font-black text-xs flex items-center justify-center flex-shrink-0">
                     {author.initials}
                   </span>
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">{author.name}</h3>
-                    <p className="text-[11px] text-[#F25C05] font-semibold">{author.role}</p>
+                    <p className="text-[11px] text-yn-ink font-semibold">{author.role}</p>
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">{author.shortBio}</p>

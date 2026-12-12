@@ -133,7 +133,7 @@ export const InstallAppPrompt: FC = () => {
           </p>
           <button
             onClick={handleDismiss}
-            className="mt-2 text-xs font-semibold text-orange-600 hover:text-orange-700 underline block"
+            className="mt-2 text-xs font-semibold text-yn-ink hover:text-yn-ink underline block"
           >
             Got it, thanks!
           </button>

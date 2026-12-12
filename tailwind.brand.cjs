@@ -16,74 +16,86 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Premium monochrome storefront palette (Shopify "Dawn/Prestige" feel):
+        // near-black actions on white and warm off-white, thin warm-grey lines.
+        // The old violet `brand` and navy `ink` scales now map to neutrals so
+        // every page follows without touching each class.
         brand: {
-          50: "#F5F1FF",
-          100: "#EDE5FF",
-          200: "#DCCBFF",
-          300: "#C3A4FF",
-          400: "#A576FA",
-          500: "#8D49E7",
-          600: "#7A32D6",
-          700: "#6624B5",
-          800: "#531F91",
-          900: "#431B73",
-          950: "#2A0E4D",
+          50: "#F7F7F6",
+          100: "#EFEEEC",
+          200: "#E2E0DC",
+          300: "#C9C6C0",
+          400: "#9C9890",
+          500: "#1C1B19",
+          600: "#111111",
+          700: "#0A0A0A",
+          800: "#0A0A0A",
+          900: "#0A0A0A",
+          950: "#000000",
         },
         ink: {
-          50: "#F4F6FB",
-          100: "#E6EAF4",
-          200: "#C9D0E4",
-          300: "#9AA5C4",
-          400: "#6B78A0",
-          500: "#4A5680",
-          600: "#364066",
-          700: "#262F52",
-          800: "#161D3D",
-          900: "#0B1033",
-          950: "#050A24",
+          50: "#F7F7F6",
+          100: "#EFEEEC",
+          200: "#E2E0DC",
+          300: "#C9C6C0",
+          400: "#8F8B84",
+          500: "#6B6862",
+          600: "#4F4C47",
+          700: "#3A3834",
+          800: "#262522",
+          900: "#151413",
+          950: "#0A0A0A",
         },
         // Amazon's own button colours, used only on "Check price on Amazon"
         amazon: { DEFAULT: "#FFD814", hover: "#F7CA00", active: "#F2BC00", border: "#FCD200" },
-        surface: "#F7F8FB",
-        // Yearnit design system 2.0 (light theme). Namespaced so the older
-        // violet `brand` scale used elsewhere keeps working while pages move over.
+        surface: "#FAFAF8",
         yn: {
-          brand: "#F25C05", // logo/accents only, never small text on white
-          "brand-soft": "#FF8A00",
-          tint: "#FFF1E8",
-          action: "#C2410C", // on-site buttons and orange text
-          "action-hover": "#9A3412",
-          "action-dark": "#FF8A3D", // orange text on dark surfaces
-          ink: "#0F172A",
-          muted: "#475569",
-          subtle: "#64748B",
-          page: "#F7F9FA",
-          sunken: "#F1F5F9",
-          inverse: "#0F172A",
-          raised: "#17253B",
-          "inv-muted": "#CBD5E1",
-          line: "#E2E8F0",
-          control: "#8492A6",
-          "line-inv": "#2A3A55",
-          link: "#1D4ED8",
-          success: "#047857",
-          "success-bg": "#ECFDF5",
-          star: "#F59E0B",
+          brand: "#111111",
+          "brand-soft": "#3A3834",
+          tint: "#F3F2EF", // soft warm tile behind icons/images
+          action: "#111111", // primary buttons: black pill
+          "action-hover": "#2E2D2A",
+          "action-dark": "#F3F2EF", // accent text on dark surfaces
+          ink: "#111111",
+          muted: "#57544F",
+          subtle: "#7A766F",
+          page: "#FAFAF8",
+          sunken: "#F3F2EF",
+          inverse: "#111111",
+          raised: "#1D1C1A",
+          "inv-muted": "#CFCBC4",
+          line: "#E6E3DE",
+          control: "#B5B1AA",
+          "line-inv": "#33312D",
+          link: "#111111",
+          success: "#0F7A4F",
+          "success-bg": "#ECF6F0",
+          star: "#111111",
+          sale: "#B42318", // discount/sale text only
         },
-      },
-      fontFamily: {
-        poppins: ['"Poppins"', "ui-sans-serif", "system-ui", "sans-serif"],
+      },      fontFamily: {
+        // Kept under the old `poppins` name so every existing font-poppins class follows.
+        poppins: ['"Inter"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
       },
       screens: {
         xs: "420px",
+      },
+      // Calmer, more tailored corners than the default pill-heavy scale.
+      borderRadius: {
+        xl: "0.625rem",
+        "2xl": "0.75rem",
+        "3xl": "1rem",
+      },
+      letterSpacing: {
+        label: "0.12em",
       },
       boxShadow: {
         "2xs": "0 1px 1px rgb(11 16 51 / 0.04)",
         xs: "0 1px 2px rgb(11 16 51 / 0.06)",
         card: "0 1px 2px rgb(11 16 51 / 0.04), 0 4px 16px -4px rgb(11 16 51 / 0.08)",
         "card-hover": "0 2px 4px rgb(11 16 51 / 0.05), 0 16px 32px -8px rgb(11 16 51 / 0.16)",
-        glow: "0 8px 24px -6px rgb(141 73 231 / 0.45)",
-        action: "0 6px 16px -4px rgba(194, 65, 12, 0.35)",
+        glow: "0 8px 24px -8px rgb(17 17 17 / 0.25)",
+        action: "0 6px 16px -6px rgba(17, 17, 17, 0.35)",
         "yn-lg": "0 12px 24px -6px rgba(15, 23, 42, 0.14), 0 4px 8px -4px rgba(15, 23, 42, 0.08)",
       },
       keyframes: {

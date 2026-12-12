@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yearnit-v2';
+const CACHE_NAME = 'yearnit-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.json',

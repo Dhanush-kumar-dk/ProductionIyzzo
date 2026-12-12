@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { User } from "firebase/auth";
 import { API_BASE_URL } from "../config/api";
 import { getActiveTrackingId } from "../utils/affiliate";
@@ -379,7 +379,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
               <div className="flex min-w-0 flex-shrink-0 items-center gap-0.5">
                 <button
                   onClick={() => setMobileMenuOpen(true)}
-                  className="-ml-2 grid h-11 w-11 place-items-center rounded-full text-yn-ink transition hover:bg-yn-sunken lg:hidden"
+                  className="-ml-2 grid h-11 w-11 place-items-center rounded-full text-yn-ink transition hover:bg-yn-sunken"
                   aria-label="Open menu"
                   aria-expanded={mobileMenuOpen}
                 >
@@ -387,28 +387,6 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
                 </button>
                 <BrandLogo tone="dark" />
               </div>
-
-              <nav aria-label="Site sections" className="ml-4 hidden items-center gap-1 lg:flex xl:ml-8">
-                {SUB_NAV_LINKS.filter((l) => l.inline).map((item) => {
-                  const base =
-                    "relative whitespace-nowrap rounded-full px-3.5 py-2.5 text-sm font-semibold transition";
-                  return item.external ? (
-                    <a key={item.href} href={item.href} className={`${base} text-yn-ink hover:bg-yn-sunken`}>
-                      {item.label}
-                    </a>
-                  ) : (
-                    <NavLink
-                      key={item.href}
-                      to={item.href}
-                      className={({ isActive }) =>
-                        `${base} ${isActive ? "bg-yn-tint text-yn-action" : "text-yn-muted hover:bg-yn-sunken hover:text-yn-ink"}`
-                      }
-                    >
-                      {item.label}
-                    </NavLink>
-                  );
-                })}
-              </nav>
 
               <div className="ml-auto flex flex-shrink-0 items-center gap-1 sm:gap-2">
                 <button
@@ -419,7 +397,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
                   aria-keyshortcuts="/"
                 >
                   <MagnifyingGlassIcon className="h-5 w-5 md:h-4 md:w-4 md:stroke-2" />
-                  <span className="hidden text-sm md:inline lg:hidden xl:inline">Search products</span>
+                  <span className="hidden text-sm md:inline">Search products</span>
                   <kbd className="hidden h-6 min-w-6 place-items-center rounded-md border border-yn-line bg-white px-1.5 font-poppins text-xs font-semibold text-yn-muted md:grid">
                     /
                   </kbd>
@@ -513,7 +491,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
       </header>
 
       {mobileMenuOpen && (
-        <Modal onClose={closeMobileMenu} placement="left" labelledBy="mobile-menu-title" className="w-[85%] max-w-xs lg:hidden">
+        <Modal onClose={closeMobileMenu} placement="left" labelledBy="mobile-menu-title" className="w-[85%] max-w-xs">
           <aside className="flex h-full flex-col bg-white font-poppins text-yn-ink shadow-2xl">
             <div className="bg-yn-inverse px-4 pb-4 pt-4 text-white">
               <div className="flex items-center justify-between gap-3">

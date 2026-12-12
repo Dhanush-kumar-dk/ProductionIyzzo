@@ -68,7 +68,7 @@ export default function CategoryStrip({ selectedCategory, onSelectCategory }: Ca
                   className={`grid h-14 w-14 place-items-center rounded-2xl border transition sm:h-16 sm:w-16 ${
                     active
                       ? "border-yn-action bg-yn-action text-white shadow-action"
-                      : "border-yn-line bg-white text-yn-action group-hover:border-orange-200 group-hover:bg-yn-tint"
+                      : "border-yn-line bg-white text-yn-action group-hover:border-yn-ink group-hover:bg-yn-tint"
                   }`}
                 >
                   <Icon className="h-6 w-6 stroke-[1.8] sm:h-7 sm:w-7" aria-hidden="true" />

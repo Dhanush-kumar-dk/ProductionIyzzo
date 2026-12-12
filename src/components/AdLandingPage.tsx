@@ -122,7 +122,7 @@ export default function AdLandingPage() {
       <header className="w-full py-4 px-4 sm:px-8 border-b border-white/10 bg-slate-950/70 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center font-black text-slate-950 text-base shadow-lg shadow-amber-500/20">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 to-yn-sunken0 flex items-center justify-center font-black text-slate-950 text-base shadow-lg shadow-amber-500/20">
               Y
             </div>
             <span className="text-xl font-black tracking-tight text-white">
@@ -438,7 +438,7 @@ export default function AdLandingPage() {
           <div className="pt-2">
             <button
               onClick={scrollToForm}
-              className="py-4 px-8 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm uppercase tracking-wider rounded-xl shadow-xl shadow-amber-500/25 transition transform hover:scale-105 active:scale-95 inline-flex items-center gap-2"
+              className="py-4 px-8 bg-gradient-to-r from-amber-400 to-yn-sunken0 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm uppercase tracking-wider rounded-xl shadow-xl shadow-amber-500/25 transition transform hover:scale-105 active:scale-95 inline-flex items-center gap-2"
             >
               <span>Get Free VIP Deal Alerts</span>
               <ArrowRightIcon className="w-4 h-4" />

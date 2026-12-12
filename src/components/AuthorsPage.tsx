@@ -51,7 +51,7 @@ export default function AuthorsPage() {
             to="/how-we-test"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#007185] hover:underline pt-1"
           >
-            <BeakerIcon className="w-4 h-4 text-[#F25C05]" />
+            <BeakerIcon className="w-4 h-4 text-yn-ink" />
             <span>Read our 4-pillar testing methodology →</span>
           </Link>
         </header>
@@ -63,14 +63,14 @@ export default function AuthorsPage() {
               id={author.id}
               className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row gap-5 items-start"
             >
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#F25C05] to-[#FF8A00] text-white font-black text-xl flex items-center justify-center flex-shrink-0 shadow-md">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-yn-ink to-yn-ink text-white font-black text-xl flex items-center justify-center flex-shrink-0 shadow-md">
                 {author.initials}
               </div>
 
               <div className="flex-1 space-y-2.5">
                 <div>
                   <h2 className="text-xl font-extrabold text-slate-950">{author.name}</h2>
-                  <p className="text-xs sm:text-sm font-bold text-[#F25C05]">{author.role}</p>
+                  <p className="text-xs sm:text-sm font-bold text-yn-ink">{author.role}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">

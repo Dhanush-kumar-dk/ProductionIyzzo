@@ -17,10 +17,10 @@ interface PriceHistoryChartProps {
 
 // Design System 2.0 colours (tailwind.brand.cjs, yn-*)
 const C = {
-    line: "#1D4ED8", // yn-link
-    grid: "#E2E8F0", // yn-line
-    axis: "#475569", // yn-muted
-    crosshair: "#8492A6", // yn-control
+    line: "#111111", // yn-ink
+    grid: "#E6E3DE", // yn-line
+    axis: "#57544F", // yn-muted
+    crosshair: "#B5B1AA", // yn-control
     low: "#047857", // yn-success
     high: "#B45309",
 };
@@ -221,7 +221,7 @@ export default function PriceHistoryChart({ points, start, end, height = 280, lo
                 onPointerLeave={clearHover}
                 onKeyDown={handleKey}
                 onBlur={clearHover}
-                className="outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded-xl touch-pan-y"
+                className="outline-none focus-visible:ring-2 focus-visible:ring-yn-ink rounded-xl touch-pan-y"
             >
                 <defs>
                     <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">

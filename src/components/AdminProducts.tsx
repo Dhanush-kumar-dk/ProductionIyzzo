@@ -1202,8 +1202,8 @@ export default function AdminProducts() {
                 </div>
 
                 {/* 4b. Yearnit Verdict Card Fields */}
-                <div className="bg-orange-50/50 border border-orange-200/80 rounded-2xl p-4 space-y-3">
-                  <h4 className="text-xs font-bold text-[#F25C05] uppercase tracking-wider">
+                <div className="bg-yn-sunken/50 border border-yn-line/80 rounded-2xl p-4 space-y-3">
+                  <h4 className="text-xs font-bold text-yn-ink uppercase tracking-wider">
                     Yearnit Verdict Card (Product Page)
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1217,7 +1217,7 @@ export default function AdminProducts() {
                         placeholder="e.g. 8.3"
                         value={form.yearnitScore}
                         onChange={(e) => updateFormField("yearnitScore", e.target.value)}
-                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-[#F25C05]"
+                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-yn-ink"
                       />
                     </div>
                     <div className="sm:col-span-2">
@@ -1227,7 +1227,7 @@ export default function AdminProducts() {
                         placeholder="e.g. Best battery life under ₹1,000"
                         value={form.verdictLine}
                         onChange={(e) => updateFormField("verdictLine", e.target.value)}
-                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-[#F25C05]"
+                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-yn-ink"
                       />
                     </div>
                   </div>
@@ -1239,7 +1239,7 @@ export default function AdminProducts() {
                         placeholder="e.g. Daily commuters who charge once a week"
                         value={form.bestFor}
                         onChange={(e) => updateFormField("bestFor", e.target.value)}
-                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-[#F25C05]"
+                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-yn-ink"
                       />
                     </div>
                     <div>
@@ -1249,7 +1249,7 @@ export default function AdminProducts() {
                         placeholder="e.g. You need Active Noise Cancellation"
                         value={form.skipIf}
                         onChange={(e) => updateFormField("skipIf", e.target.value)}
-                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-[#F25C05]"
+                        className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white outline-none focus:border-yn-ink"
                       />
                     </div>
                   </div>

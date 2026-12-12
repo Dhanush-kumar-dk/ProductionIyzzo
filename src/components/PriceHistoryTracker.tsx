@@ -221,7 +221,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
               onClick={() => setShowAlertModal(true)}
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-xs transition"
             >
-              <BellAlertIcon className="w-4 h-4 text-[#FF8A00]" />
+              <BellAlertIcon className="w-4 h-4 text-yn-ink" />
               <span>Set price-drop alert</span>
             </button>
           )}
@@ -303,7 +303,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
               <span className="text-[11px] text-emerald-800 font-medium">{formatDate(stats.lowestAt)}</span>
             </Metric>
 
-            <Metric label="Average (time-weighted)" value={formatINR(stats.average)} tone="blue" icon={<ChartBarIcon className="w-4 h-4 text-blue-700" />}>
+            <Metric label="Average (time-weighted)" value={formatINR(stats.average)} tone="blue" icon={<ChartBarIcon className="w-4 h-4 text-yn-ink" />}>
               {Math.abs(stats.current - stats.average) < 0.5 ? (
                 <span className="text-[11px] text-slate-500 font-semibold">At average</span>
               ) : stats.current < stats.average ? (
@@ -324,7 +324,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-yn-ink" />
                   <span className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">Price Trend</span>
                 </div>
                 <p className="text-xs text-yn-muted mt-1">
@@ -343,7 +343,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
                     role="radio"
                     aria-checked={timeframe === tf.id}
                     onClick={() => setTimeframe(tf.id)}
-                    className={`px-2.5 sm:px-3 py-1 rounded-lg transition-all ${timeframe === tf.id ? "bg-[#1D4ED8] text-white shadow-2xs font-black" : "text-slate-500 hover:text-slate-950 hover:bg-white/50"
+                    className={`px-2.5 sm:px-3 py-1 rounded-lg transition-all ${timeframe === tf.id ? "bg-yn-ink text-white shadow-2xs font-black" : "text-slate-500 hover:text-slate-950 hover:bg-white/50"
                       }`}
                   >
                     {tf.label}
@@ -379,7 +379,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
             />
 
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-yn-muted">
-              <LegendSwatch className="border-[#1D4ED8]" label="Price (holds until the next change)" />
+              <LegendSwatch className="border-yn-ink" label="Price (holds until the next change)" />
               {stats.lowest !== stats.highest && (
                 <>
                   <LegendSwatch className="border-dashed border-yn-success" label="Lowest" />
@@ -397,7 +397,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
                   }`}
               >
                 <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                  <LightBulbIcon className="w-4 h-4 text-[#F25C05]" />
+                  <LightBulbIcon className="w-4 h-4 text-yn-ink" />
                   <span>Buying Window</span>
                 </h3>
                 <p className="text-xs text-slate-700 leading-relaxed">{advice.text}</p>
@@ -547,7 +547,7 @@ function AlertModal({
       >
         <div className="flex items-start justify-between pb-3.5 border-b border-slate-100 mb-4">
           <h2 id="price-alert-title" className="flex items-center gap-2.5 text-slate-950 font-bold text-base">
-            <span className="w-9 h-9 rounded-xl bg-orange-100 text-[#F25C05] flex items-center justify-center">
+            <span className="w-9 h-9 rounded-xl bg-yn-tint text-yn-ink flex items-center justify-center">
               <BellAlertIcon className="w-5 h-5" />
             </span>
             Set price-drop alert
@@ -573,7 +573,7 @@ function AlertModal({
               inputMode="numeric"
               value={target}
               onChange={(e) => setTarget(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-950 outline-none focus:border-[#F25C05] focus:ring-1 focus:ring-[#F25C05]"
+              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-bold text-slate-950 outline-none focus:border-yn-ink focus:ring-1 focus:ring-yn-ink"
             />
           </div>
 
@@ -602,12 +602,12 @@ function AlertModal({
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               placeholder="98765 43210 or name@example.com"
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-medium text-slate-950 outline-none focus:border-[#F25C05] focus:ring-1 focus:ring-[#F25C05]"
+              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-medium text-slate-950 outline-none focus:border-yn-ink focus:ring-1 focus:ring-yn-ink"
             />
           </div>
 
           <label className="flex items-start gap-2 text-[11px] text-slate-600 leading-snug">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-[#F25C05]" />
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-yn-ink" />
             <span>
               I agree that Yearnit may contact me on this number/email about this price drop. My details are used only for
               this alert and can be removed by cancelling it.
@@ -627,7 +627,7 @@ function AlertModal({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#F25C05] hover:bg-[#d94f00] text-white text-xs font-bold rounded-xl shadow-md transition disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-yn-ink hover:bg-yn-action-hover text-white text-xs font-bold rounded-xl shadow-md transition disabled:opacity-60"
             >
               {saving && <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />}
               {saving ? "Saving…" : "Save price alert"}
@@ -645,7 +645,7 @@ function AlertModal({
 const METRIC_TONES = {
   slate: { border: "border-slate-200/90", label: "text-slate-500", value: "text-slate-950" },
   emerald: { border: "border-emerald-200/90", label: "text-emerald-800", value: "text-emerald-700" },
-  blue: { border: "border-blue-200/90", label: "text-blue-800", value: "text-blue-950" },
+  blue: { border: "border-yn-line", label: "text-yn-muted", value: "text-yn-ink" },
   amber: { border: "border-amber-200/90", label: "text-amber-900", value: "text-amber-950" },
 } as const;
 

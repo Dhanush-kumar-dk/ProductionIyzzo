@@ -82,7 +82,7 @@ export default function DealsNewsletter() {
     <section
       id="whatsapp-alerts"
       aria-labelledby="alerts-title"
-      className="relative overflow-hidden rounded-3xl border border-orange-200 bg-gradient-to-br from-orange-50 via-yn-tint to-amber-50 font-poppins text-yn-ink"
+      className="relative overflow-hidden rounded-3xl bg-yn-sunken font-poppins text-yn-ink"
     >
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-yn-brand-soft/20 blur-[60px]" />
 
@@ -108,7 +108,7 @@ export default function DealsNewsletter() {
               <span className="text-sm font-semibold">You&apos;re on the WhatsApp alert list for {topic}.</span>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-2xl border border-orange-100 bg-white p-4 shadow-xs sm:p-5" noValidate>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-2xl border border-yn-line bg-white p-4 sm:p-5" noValidate>
               <fieldset>
                 <legend className="mb-2 text-sm font-semibold">Alert me about</legend>
                 <div className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-none touch-scroll sm:mx-0 sm:flex-wrap sm:px-0">
