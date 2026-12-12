@@ -108,9 +108,10 @@ interface SearchBarProps {
   onSubmit: () => void;
   isSearching: boolean;
   showCategory: boolean;
+  autoFocus?: boolean;
 }
 
-function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSearching, showCategory }: SearchBarProps) {
+function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSearching, showCategory, autoFocus }: SearchBarProps) {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     onSubmit();
@@ -144,6 +145,7 @@ function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSe
         <input
           type="search"
           enterKeyHint="search"
+          autoFocus={autoFocus}
           placeholder="Search earbuds, phones, laptops…"
           aria-label="Search products"
           value={value}
@@ -194,6 +196,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
   const [isSearching, setIsSearching] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const menuRef = useRef<HTMLDivElement>(null);
   const searchAbortRef = useRef<AbortController | null>(null);
@@ -214,6 +217,21 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
   }, [userMenuOpen]);
 
   useEffect(() => () => searchAbortRef.current?.abort(), []);
+
+  /* "/" opens search from anywhere, unless the user is already typing in a field */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))) return;
+      e.preventDefault();
+      setSearchOpen(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   const handleLogout = useCallback(async () => {
     try {
@@ -249,10 +267,12 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
         signal: controller.signal,
       });
       if (!response.ok) throw new Error(`Search failed: ${response.status}`);
+      setSearchOpen(false);
       navigate(path, { state: { results: await response.json() } });
     } catch (error) {
       if ((error as Error).name === "AbortError") return;
       console.warn("Backend search fallback:", error);
+      setSearchOpen(false);
       navigate(path);
     } finally {
       if (searchAbortRef.current === controller) setIsSearching(false);
@@ -293,23 +313,6 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
 
   return (
     <>
-      {/* Thin trust strip: scrolls away, only the header below stays pinned */}
-      <div className="w-full bg-yn-inverse font-poppins text-xs text-yn-inv-muted">
-        <div className="mx-auto flex h-9 w-full max-w-7xl items-center gap-4 overflow-x-auto whitespace-nowrap px-3 scrollbar-none sm:px-6 lg:px-8">
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-            <strong className="font-semibold text-white">Independent</strong> reviews for Indian buyers
-          </span>
-          <span className="hidden items-center gap-1 sm:flex">
-            <strong className="font-semibold text-yn-action-dark">0</strong> sponsored rankings
-          </span>
-          <span className="hidden md:inline">Prices checked on Amazon.in, with the date shown</span>
-          <Link to="/contact" className="ml-auto py-2 font-semibold text-white hover:underline">
-            Help &amp; contact
-          </Link>
-        </div>
-      </div>
-
       {/* Sticky header must be a direct child of the scrolling page, so no wrapper element. */}
       <header className="sticky top-0 z-40 w-full border-b border-yn-line bg-white/95 font-poppins text-yn-ink backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <a
@@ -319,138 +322,162 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
           Skip to content
         </a>
 
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-2.5 px-3 py-2.5 sm:gap-x-5 sm:px-6 sm:py-3 lg:px-8">
-          <div className="flex flex-shrink-0 items-center gap-1">
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="-ml-1.5 grid h-11 w-11 place-items-center rounded-full text-yn-ink transition hover:bg-yn-sunken xl:hidden"
-              aria-label="Open menu"
-              aria-expanded={mobileMenuOpen}
-            >
-              <Bars3Icon className="h-6 w-6" />
-            </button>
-            <BrandLogo tone="dark" />
-          </div>
-
-          {/* Full-width second row on phones, inline from sm up */}
-          <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">
-            <div className="mx-auto w-full max-w-2xl">
-              <SearchBar {...searchProps} showCategory />
-            </div>
-          </div>
-
-          <nav aria-label="Site sections" className="hidden items-center gap-1 xl:flex">
-            {SUB_NAV_LINKS.filter((l) => l.inline).map((item) => {
-              const base = "whitespace-nowrap rounded-lg px-2.5 py-3 text-sm font-semibold transition";
-              return item.external ? (
-                <a key={item.href} href={item.href} className={`${base} text-yn-action hover:text-yn-action-hover`}>
-                  {item.label}
-                </a>
-              ) : (
-                <NavLink
-                  key={item.href}
-                  to={item.href}
-                  className={({ isActive }) => `${base} ${isActive ? "text-yn-action" : "text-yn-muted hover:text-yn-ink"}`}
-                >
-                  {item.label}
-                </NavLink>
-              );
-            })}
-          </nav>
-
-          <div className="ml-auto flex flex-shrink-0 items-center gap-2 sm:ml-0">
-            {isAdmin && (
+        <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
+          {searchOpen ? (
+            /* Search takes over the whole row; Escape or the close button returns to the nav */
+            <div className="mx-auto flex w-full max-w-3xl items-center gap-2" onKeyDown={(e) => e.key === "Escape" && closeSearch()}>
+              <div className="min-w-0 flex-1">
+                <SearchBar {...searchProps} showCategory autoFocus />
+              </div>
               <button
-                onClick={() => go("/admin/dashboard")}
-                className="hidden h-11 items-center gap-1.5 rounded-full border border-yn-line px-4 text-sm font-semibold text-yn-ink transition hover:bg-yn-sunken lg:inline-flex"
+                type="button"
+                onClick={closeSearch}
+                className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full text-yn-muted transition hover:bg-yn-sunken hover:text-yn-ink"
+                aria-label="Close search"
               >
-                <ShieldCheckIcon className="h-4 w-4 text-yn-action" />
-                Admin
+                <XMarkIcon className="h-5 w-5" />
               </button>
-            )}
-
-            <button
-              onClick={openWishlist}
-              className="relative grid h-11 w-11 place-items-center rounded-full border border-yn-line text-yn-ink transition hover:bg-yn-sunken"
-              aria-label={`Saved deals, ${wishlistCount} ${wishlistCount === 1 ? "item" : "items"}`}
-              title="Saved deals"
-            >
-              <HeartIcon className="h-5 w-5" />
-              {wishlistCount > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-yn-action px-1 text-xs font-bold text-white ring-2 ring-white">
-                  {wishlistCount}
-                </span>
-              )}
-            </button>
-
-            {isLoggedIn ? (
-              <div className="relative" ref={menuRef}>
+            </div>
+          ) : (
+            <>
+              <div className="flex min-w-0 flex-shrink-0 items-center gap-0.5">
                 <button
-                  onClick={() => setUserMenuOpen((prev) => !prev)}
-                  className="flex h-11 items-center gap-2 rounded-full border border-yn-line p-1 text-left transition hover:bg-yn-sunken sm:pl-1 sm:pr-3"
-                  aria-label="Account menu"
-                  aria-haspopup="menu"
-                  aria-expanded={userMenuOpen}
+                  onClick={() => setMobileMenuOpen(true)}
+                  className="-ml-2 grid h-11 w-11 place-items-center rounded-full text-yn-ink transition hover:bg-yn-sunken lg:hidden"
+                  aria-label="Open menu"
+                  aria-expanded={mobileMenuOpen}
                 >
-                  {user?.photoURL ? (
-                    <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-8 w-8 flex-shrink-0 rounded-full object-cover" />
+                  <Bars3Icon className="h-6 w-6" />
+                </button>
+                <BrandLogo tone="dark" />
+              </div>
+
+              <nav aria-label="Site sections" className="ml-4 hidden items-center gap-1 lg:flex xl:ml-8">
+                {SUB_NAV_LINKS.filter((l) => l.inline).map((item) => {
+                  const base =
+                    "relative whitespace-nowrap rounded-full px-3.5 py-2.5 text-sm font-semibold transition";
+                  return item.external ? (
+                    <a key={item.href} href={item.href} className={`${base} text-yn-ink hover:bg-yn-sunken`}>
+                      {item.label}
+                    </a>
                   ) : (
-                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-yn-action text-xs font-bold text-white">
-                      {avatarInitial}
-                    </span>
-                  )}
-                  <span className="hidden min-w-0 leading-tight md:block">
-                    <span className="block max-w-[110px] truncate text-xs text-yn-muted">Hi, {userDisplayName}</span>
-                    <span className="flex items-center gap-1 text-xs font-bold text-yn-ink">
-                      Account <ChevronDownIcon className="h-3 w-3 text-yn-muted" />
-                    </span>
-                  </span>
+                    <NavLink
+                      key={item.href}
+                      to={item.href}
+                      className={({ isActive }) =>
+                        `${base} ${isActive ? "bg-yn-tint text-yn-action" : "text-yn-muted hover:bg-yn-sunken hover:text-yn-ink"}`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  );
+                })}
+              </nav>
+
+              <div className="ml-auto flex flex-shrink-0 items-center gap-1 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  className="group flex h-11 items-center gap-2 rounded-full text-yn-ink transition hover:bg-yn-sunken max-md:w-11 max-md:justify-center md:border md:border-yn-line md:bg-yn-sunken md:pl-3.5 md:pr-2 md:text-yn-subtle md:hover:border-yn-control"
+                  aria-label="Open search"
+                  aria-keyshortcuts="/"
+                >
+                  <MagnifyingGlassIcon className="h-5 w-5 md:h-4 md:w-4 md:stroke-2" />
+                  <span className="hidden text-sm md:inline lg:hidden xl:inline">Search products</span>
+                  <kbd className="hidden h-6 min-w-6 place-items-center rounded-md border border-yn-line bg-white px-1.5 font-poppins text-xs font-semibold text-yn-muted md:grid">
+                    /
+                  </kbd>
                 </button>
 
-                {userMenuOpen && (
-                  <div
-                    role="menu"
-                    className="absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-yn-line bg-white py-1.5 text-yn-ink shadow-2xl"
+                {isAdmin && (
+                  <button
+                    onClick={() => go("/admin/dashboard")}
+                    className="hidden h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-yn-ink transition hover:bg-yn-sunken xl:inline-flex"
                   >
-                    <div className="border-b border-yn-line px-4 pb-3 pt-2">
-                      <p className="text-xs text-yn-subtle">Signed in as</p>
-                      <p className="truncate text-sm font-bold text-yn-ink">{email}</p>
-                    </div>
-                    <MenuItem icon={<UserCircleIcon className="h-4 w-4 text-yn-action" />} label="Profile & settings" onClick={() => go("/profile")} />
-                    <MenuItem
-                      icon={<HeartIcon className="h-4 w-4 text-rose-600" />}
-                      label={`Saved deals (${wishlistCount})`}
-                      onClick={() => {
-                        setUserMenuOpen(false);
-                        openWishlist();
-                      }}
-                    />
-                    {isAdmin && (
-                      <>
+                    <ShieldCheckIcon className="h-4 w-4 text-yn-action" />
+                    Admin
+                  </button>
+                )}
+
+                <button
+                  onClick={openWishlist}
+                  className="relative grid h-11 w-11 place-items-center rounded-full text-yn-ink transition hover:bg-yn-sunken"
+                  aria-label={`Saved deals, ${wishlistCount} ${wishlistCount === 1 ? "item" : "items"}`}
+                  title="Saved deals"
+                >
+                  <HeartIcon className="h-5 w-5" />
+                  {wishlistCount > 0 && (
+                    <span className="absolute right-0.5 top-0.5 grid h-5 min-w-[20px] place-items-center rounded-full bg-yn-action px-1 text-xs font-bold text-white ring-2 ring-white">
+                      {wishlistCount}
+                    </span>
+                  )}
+                </button>
+
+                {isLoggedIn ? (
+                  <div className="relative" ref={menuRef}>
+                    <button
+                      onClick={() => setUserMenuOpen((prev) => !prev)}
+                      className="flex h-11 items-center gap-1.5 rounded-full p-1.5 text-left transition hover:bg-yn-sunken sm:pr-2.5"
+                      aria-label="Account menu"
+                      aria-haspopup="menu"
+                      aria-expanded={userMenuOpen}
+                    >
+                      {user?.photoURL ? (
+                        <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-8 w-8 flex-shrink-0 rounded-full object-cover" />
+                      ) : (
+                        <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-yn-action text-xs font-bold text-white">
+                          {avatarInitial}
+                        </span>
+                      )}
+                      <ChevronDownIcon className="hidden h-3.5 w-3.5 text-yn-muted sm:block" />
+                    </button>
+
+                    {userMenuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-yn-line bg-white py-1.5 text-yn-ink shadow-2xl"
+                      >
+                        <div className="border-b border-yn-line px-4 pb-3 pt-2">
+                          <p className="text-xs text-yn-subtle">Hi, {userDisplayName}. Signed in as</p>
+                          <p className="truncate text-sm font-bold text-yn-ink">{email}</p>
+                        </div>
+                        <MenuItem icon={<UserCircleIcon className="h-4 w-4 text-yn-action" />} label="Profile & settings" onClick={() => go("/profile")} />
+                        <MenuItem
+                          icon={<HeartIcon className="h-4 w-4 text-rose-600" />}
+                          label={`Saved deals (${wishlistCount})`}
+                          onClick={() => {
+                            setUserMenuOpen(false);
+                            openWishlist();
+                          }}
+                        />
+                        {isAdmin && (
+                          <>
+                            <div className="my-1 border-t border-yn-line" />
+                            <MenuItem icon={<PlusCircleIcon className="h-4 w-4 text-yn-action" />} label="Add & manage products" onClick={() => go("/admin/products")} />
+                            <MenuItem icon={<ShieldCheckIcon className="h-4 w-4 text-yn-action" />} label="Admin dashboard" onClick={() => go("/admin/dashboard")} />
+                          </>
+                        )}
                         <div className="my-1 border-t border-yn-line" />
-                        <MenuItem icon={<PlusCircleIcon className="h-4 w-4 text-yn-action" />} label="Add & manage products" onClick={() => go("/admin/products")} />
-                        <MenuItem icon={<ShieldCheckIcon className="h-4 w-4 text-yn-action" />} label="Admin dashboard" onClick={() => go("/admin/dashboard")} />
-                      </>
+                        <MenuItem icon={<ArrowRightOnRectangleIcon className="h-4 w-4" />} label="Sign out" className="text-red-700 hover:bg-red-50" onClick={handleLogout} />
+                      </div>
                     )}
-                    <div className="my-1 border-t border-yn-line" />
-                    <MenuItem icon={<ArrowRightOnRectangleIcon className="h-4 w-4" />} label="Sign out" className="text-red-700 hover:bg-red-50" onClick={handleLogout} />
                   </div>
+                ) : (
+                  <button
+                    onClick={openLogin}
+                    className="ml-1 inline-flex h-10 items-center whitespace-nowrap rounded-full bg-yn-action px-4 text-sm font-semibold text-white transition hover:bg-yn-action-hover active:scale-95 sm:h-11 sm:px-5"
+                  >
+                    Sign in
+                  </button>
                 )}
               </div>
-            ) : (
-              <button
-                onClick={openLogin}
-                className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-yn-action px-5 text-sm font-semibold text-white shadow-action transition hover:bg-yn-action-hover active:scale-95"
-              >
-                Sign in
-              </button>
-            )}
-          </div>
+            </>
+          )}
         </div>
       </header>
 
       {mobileMenuOpen && (
-        <Modal onClose={closeMobileMenu} placement="left" labelledBy="mobile-menu-title" className="w-[85%] max-w-xs xl:hidden">
+        <Modal onClose={closeMobileMenu} placement="left" labelledBy="mobile-menu-title" className="w-[85%] max-w-xs lg:hidden">
           <aside className="flex h-full flex-col bg-white font-poppins text-yn-ink shadow-2xl">
             <div className="bg-yn-inverse px-4 pb-4 pt-4 text-white">
               <div className="flex items-center justify-between gap-3">
