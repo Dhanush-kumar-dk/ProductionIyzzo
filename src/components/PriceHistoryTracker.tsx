@@ -8,6 +8,7 @@ import { calculateProductPricing } from "../utils/pricing";
 import { metaEvents, parsePriceValue } from "../utils/tracking";
 import {
   fetchPriceHistory,
+  catalogObservation,
   computeWindow,
   buyingAdvice,
   createPriceAlert,
@@ -106,9 +107,12 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
     const controller = new AbortController();
     setHistory(null);
     setLoadError(null);
-    fetchPriceHistory(product.id, controller.signal)
-      .then((pts) => {
+    setTimeframe("3M");
+    // price_history is keyed by the Supabase row id; curated products carry it as dbId.
+    fetchPriceHistory([product.dbId, product.id], controller.signal)
+      .then((recorded) => {
         if (controller.signal.aborted) return;
+        const pts = recorded.length ? recorded : catalogObservation(pricing.currentPrice, pricing.mrp, priceAsOf);
         setHistory(pts);
         // Short history: show all of it instead of an almost-empty window.
         if (pts.length && Date.now() - pts[0].t < (TIMEFRAME_DAYS["3M"] as number) * 86_400_000) setTimeframe("ALL");
@@ -119,7 +123,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
         setLoadError("Couldn't load the price history.");
       });
     return () => controller.abort();
-  }, [product.id, reloadKey]);
+  }, [product.id, product.dbId, pricing.currentPrice, pricing.mrp, priceAsOf, reloadKey]);
 
   useEffect(() => setActiveAlert(readSavedAlert(product.id)), [product.id]);
 
@@ -136,7 +140,9 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
   }, []);
 
   const stats = useMemo(() => (history ? computeWindow(history, timeframe) : null), [history, timeframe]);
-  const advice = stats ? buyingAdvice(stats) : null;
+  // A lone catalog price check says nothing about whether the price moved since, so no advice from it.
+  const catalogOnly = !!history && history.length === 1 && history[0].source === "catalog";
+  const advice = stats && !catalogOnly ? buyingAdvice(stats) : null;
 
   // Newest first, with change vs. the previous recorded price
   const changeLog = useMemo(() => {
@@ -267,16 +273,18 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
           <div className="h-72 rounded-3xl bg-slate-100" />
         </div>
       ) : !stats ? (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-600">
-          <p className="font-semibold text-slate-900 mb-1">Price tracking has just started for this product.</p>
+        <div className="rounded-2xl border border-yn-line bg-yn-sunken p-6 text-center text-xs text-yn-muted leading-relaxed">
+          <ChartBarIcon className="w-6 h-6 text-yn-subtle mx-auto mb-2" aria-hidden="true" />
+          <p className="font-semibold text-yn-ink mb-1">No price history recorded for this product yet.</p>
           <p>
-            Current price: <strong>{pricing.formattedPrice}</strong> (as of {priceAsOf}). The chart appears as soon as the first
-            price is recorded - set an alert to hear about drops.
+            Current price: <strong className="text-yn-ink">{pricing.formattedPrice}</strong> (as of {priceAsOf}). The chart appears
+            as soon as we record a price. Set an alert to hear about drops.
           </p>
         </div>
       ) : (
         <>
-          {/* Metric cards - all from recorded prices in the selected period */}
+          {/* Metric cards - all from recorded prices in the selected period (pointless with a single price) */}
+          {history.length > 1 && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
             <Metric label="Current Price" value={pricing.formattedPrice ?? formatINR(stats.current)} tone="slate">
               {pricing.discountPercent && pricing.formattedMrp ? (
@@ -309,16 +317,17 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
               <span className="text-[11px] text-amber-900 font-medium">{formatDate(stats.highestAt)}</span>
             </Metric>
           </div>
+          )}
 
           {/* Chart */}
           <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-sm mb-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
               <div>
                 <div className="flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0288D1]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#1D4ED8]" />
                   <span className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wider">Price Trend</span>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-1">
+                <p className="text-xs text-yn-muted mt-1">
                   {formatDate(stats.start)} – {formatDate(stats.end)} · {stats.changeCount} price{" "}
                   {stats.changeCount === 1 ? "change" : "changes"}
                   {stats.changeInWindow !== 0 &&
@@ -334,7 +343,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
                     role="radio"
                     aria-checked={timeframe === tf.id}
                     onClick={() => setTimeframe(tf.id)}
-                    className={`px-2.5 sm:px-3 py-1 rounded-lg transition-all ${timeframe === tf.id ? "bg-[#0288D1] text-white shadow-2xs font-black" : "text-slate-500 hover:text-slate-950 hover:bg-white/50"
+                    className={`px-2.5 sm:px-3 py-1 rounded-lg transition-all ${timeframe === tf.id ? "bg-[#1D4ED8] text-white shadow-2xs font-black" : "text-slate-500 hover:text-slate-950 hover:bg-white/50"
                       }`}
                   >
                     {tf.label}
@@ -342,6 +351,22 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
                 ))}
               </div>
             </div>
+
+            {history.length === 1 && (
+              <p role="note" className="mb-4 rounded-xl border border-yn-line bg-yn-sunken px-3.5 py-2.5 text-xs text-yn-muted leading-relaxed">
+                {history[0].source === "catalog" ? (
+                  <>
+                    <strong className="text-yn-ink">Tracking just started.</strong> We have one price check so far:{" "}
+                    {formatINR(history[0].price)} on {formatDateTime(history[0].t)}. The line fills in as soon as the price changes.
+                  </>
+                ) : (
+                  <>
+                    <strong className="text-yn-ink">No price change recorded yet.</strong> The price has been {formatINR(history[0].price)}{" "}
+                    since tracking began on {formatDate(history[0].t)}. Every change will show up here.
+                  </>
+                )}
+              </p>
+            )}
 
             <PriceHistoryChart
               points={stats.points}
@@ -353,15 +378,19 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
               height={280}
             />
 
-            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[10px] text-slate-500">
-              <LegendSwatch className="border-[#0288D1]" label="Recorded price (holds until the next change)" />
-              <LegendSwatch className="border-dashed border-emerald-600" label="Lowest" />
-              <LegendSwatch className="border-dashed border-amber-600" label="Highest" />
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-yn-muted">
+              <LegendSwatch className="border-[#1D4ED8]" label="Price (holds until the next change)" />
+              {stats.lowest !== stats.highest && (
+                <>
+                  <LegendSwatch className="border-dashed border-yn-success" label="Lowest" />
+                  <LegendSwatch className="border-dashed border-[#B45309]" label="Highest" />
+                </>
+              )}
             </div>
           </div>
 
           {/* Advice + exact change log */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className={`grid grid-cols-1 gap-4 ${advice ? "md:grid-cols-2" : ""}`}>
             {advice && (
               <div
                 className={`rounded-2xl p-4 sm:p-5 border space-y-2 ${advice.tone === "good" ? "bg-emerald-50/70 border-emerald-200" : advice.tone === "wait" ? "bg-amber-50/70 border-amber-200" : "bg-slate-50/70 border-slate-200/80"
@@ -400,7 +429,9 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
                           <td className="py-1.5 text-right font-bold text-slate-900">{formatINR(row.price)}</td>
                           <td className={`py-1.5 text-right font-semibold ${diff === null ? "text-slate-400" : diff < 0 ? "text-emerald-700" : "text-amber-700"}`}>
                             {diff === null
-                              ? "First recorded"
+                              ? row.source === "catalog"
+                                ? "Price check"
+                                : "First recorded"
                               : `${diff < 0 ? "−" : "+"}${formatINR(Math.abs(diff))} (${((Math.abs(diff) / (row.prev as number)) * 100).toFixed(1)}%)`}
                           </td>
                         </tr>

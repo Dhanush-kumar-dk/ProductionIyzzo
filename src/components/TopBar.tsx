@@ -120,7 +120,7 @@ function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSe
     <form
       role="search"
       onSubmit={handleSubmit}
-      className="relative flex h-11 w-full items-center overflow-hidden rounded-2xl bg-white shadow-xs transition focus-within:ring-2 focus-within:ring-yn-action-dark"
+      className="relative flex h-11 w-full items-center overflow-hidden rounded-full border border-yn-line bg-yn-sunken pr-1 transition focus-within:border-yn-action focus-within:bg-white focus-within:ring-2 focus-within:ring-yn-action/20"
     >
       {showCategory && (
         <div className="relative hidden h-full flex-shrink-0 border-r border-yn-line lg:block">
@@ -128,7 +128,7 @@ function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSe
             value={category}
             onChange={(e) => onCategoryChange(e.target.value)}
             aria-label="Search in category"
-            className="h-full cursor-pointer appearance-none bg-yn-sunken pl-3.5 pr-8 text-[13px] font-semibold text-yn-ink outline-none transition hover:bg-yn-line"
+            className="h-full cursor-pointer appearance-none bg-transparent pl-4 pr-8 text-[13px] font-semibold text-yn-ink outline-none transition hover:bg-yn-line"
           >
             {SEARCHABLE_CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
@@ -148,7 +148,7 @@ function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSe
           aria-label="Search products"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-full w-full bg-transparent px-3.5 text-sm text-yn-ink outline-none placeholder:text-yn-subtle [&::-webkit-search-cancel-button]:hidden"
+          className="h-full w-full bg-transparent px-4 text-sm text-yn-ink outline-none placeholder:text-yn-subtle [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
           <button
@@ -165,13 +165,13 @@ function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSe
       <button
         type="submit"
         disabled={isSearching}
-        className="grid h-full w-12 flex-shrink-0 place-items-center bg-yn-action text-white transition hover:bg-yn-action-hover"
+        className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-yn-action text-white transition hover:bg-yn-action-hover"
         aria-label="Search"
       >
         {isSearching ? (
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
         ) : (
-          <MagnifyingGlassIcon className="h-5 w-5 stroke-2" />
+          <MagnifyingGlassIcon className="h-4 w-4 stroke-[2.4]" />
         )}
       </button>
     </form>
@@ -293,8 +293,25 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
 
   return (
     <>
+      {/* Thin trust strip: scrolls away, only the header below stays pinned */}
+      <div className="w-full bg-yn-inverse font-poppins text-xs text-yn-inv-muted">
+        <div className="mx-auto flex h-9 w-full max-w-7xl items-center gap-4 overflow-x-auto whitespace-nowrap px-3 scrollbar-none sm:px-6 lg:px-8">
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+            <strong className="font-semibold text-white">Independent</strong> reviews for Indian buyers
+          </span>
+          <span className="hidden items-center gap-1 sm:flex">
+            <strong className="font-semibold text-yn-action-dark">0</strong> sponsored rankings
+          </span>
+          <span className="hidden md:inline">Prices checked on Amazon.in, with the date shown</span>
+          <Link to="/contact" className="ml-auto py-2 font-semibold text-white hover:underline">
+            Help &amp; contact
+          </Link>
+        </div>
+      </div>
+
       {/* Sticky header must be a direct child of the scrolling page, so no wrapper element. */}
-      <header className="sticky top-0 z-40 w-full border-b border-yn-line-inv bg-yn-inverse font-poppins text-white">
+      <header className="sticky top-0 z-40 w-full border-b border-yn-line bg-white/95 font-poppins text-yn-ink backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-yn-ink"
@@ -306,13 +323,13 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
           <div className="flex flex-shrink-0 items-center gap-1">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="-ml-1.5 grid h-11 w-11 place-items-center rounded-full text-white transition hover:bg-white/10 xl:hidden"
+              className="-ml-1.5 grid h-11 w-11 place-items-center rounded-full text-yn-ink transition hover:bg-yn-sunken xl:hidden"
               aria-label="Open menu"
               aria-expanded={mobileMenuOpen}
             >
               <Bars3Icon className="h-6 w-6" />
             </button>
-            <BrandLogo />
+            <BrandLogo tone="dark" />
           </div>
 
           {/* Full-width second row on phones, inline from sm up */}
@@ -326,14 +343,14 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
             {SUB_NAV_LINKS.filter((l) => l.inline).map((item) => {
               const base = "whitespace-nowrap rounded-lg px-2.5 py-3 text-sm font-semibold transition";
               return item.external ? (
-                <a key={item.href} href={item.href} className={`${base} text-yn-action-dark hover:text-white`}>
+                <a key={item.href} href={item.href} className={`${base} text-yn-action hover:text-yn-action-hover`}>
                   {item.label}
                 </a>
               ) : (
                 <NavLink
                   key={item.href}
                   to={item.href}
-                  className={({ isActive }) => `${base} ${isActive ? "text-white" : "text-yn-inv-muted hover:text-white"}`}
+                  className={({ isActive }) => `${base} ${isActive ? "text-yn-action" : "text-yn-muted hover:text-yn-ink"}`}
                 >
                   {item.label}
                 </NavLink>
@@ -345,22 +362,22 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
             {isAdmin && (
               <button
                 onClick={() => go("/admin/dashboard")}
-                className="hidden h-11 items-center gap-1.5 rounded-xl border border-yn-line-inv px-3 text-sm font-semibold text-white transition hover:bg-white/10 lg:inline-flex"
+                className="hidden h-11 items-center gap-1.5 rounded-full border border-yn-line px-4 text-sm font-semibold text-yn-ink transition hover:bg-yn-sunken lg:inline-flex"
               >
-                <ShieldCheckIcon className="h-4 w-4 text-yn-action-dark" />
+                <ShieldCheckIcon className="h-4 w-4 text-yn-action" />
                 Admin
               </button>
             )}
 
             <button
               onClick={openWishlist}
-              className="relative grid h-11 w-11 place-items-center rounded-full border border-yn-line-inv text-white transition hover:bg-white/10"
+              className="relative grid h-11 w-11 place-items-center rounded-full border border-yn-line text-yn-ink transition hover:bg-yn-sunken"
               aria-label={`Saved deals, ${wishlistCount} ${wishlistCount === 1 ? "item" : "items"}`}
               title="Saved deals"
             >
               <HeartIcon className="h-5 w-5" />
               {wishlistCount > 0 && (
-                <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-yn-action-dark px-1 text-xs font-bold text-yn-ink ring-2 ring-yn-inverse">
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-yn-action px-1 text-xs font-bold text-white ring-2 ring-white">
                   {wishlistCount}
                 </span>
               )}
@@ -370,22 +387,22 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setUserMenuOpen((prev) => !prev)}
-                  className="flex h-11 items-center gap-2 rounded-xl border border-yn-line-inv p-1 text-left transition hover:bg-white/10 sm:pl-1 sm:pr-2.5"
+                  className="flex h-11 items-center gap-2 rounded-full border border-yn-line p-1 text-left transition hover:bg-yn-sunken sm:pl-1 sm:pr-3"
                   aria-label="Account menu"
                   aria-haspopup="menu"
                   aria-expanded={userMenuOpen}
                 >
                   {user?.photoURL ? (
-                    <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-8 w-8 flex-shrink-0 rounded-lg object-cover" />
+                    <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-8 w-8 flex-shrink-0 rounded-full object-cover" />
                   ) : (
-                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg bg-yn-action text-xs font-bold text-white">
+                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-full bg-yn-action text-xs font-bold text-white">
                       {avatarInitial}
                     </span>
                   )}
                   <span className="hidden min-w-0 leading-tight md:block">
-                    <span className="block max-w-[110px] truncate text-xs text-yn-inv-muted">Hi, {userDisplayName}</span>
-                    <span className="flex items-center gap-1 text-xs font-bold text-white">
-                      Account <ChevronDownIcon className="h-3 w-3 text-yn-inv-muted" />
+                    <span className="block max-w-[110px] truncate text-xs text-yn-muted">Hi, {userDisplayName}</span>
+                    <span className="flex items-center gap-1 text-xs font-bold text-yn-ink">
+                      Account <ChevronDownIcon className="h-3 w-3 text-yn-muted" />
                     </span>
                   </span>
                 </button>
@@ -423,7 +440,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
             ) : (
               <button
                 onClick={openLogin}
-                className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-4 text-sm font-semibold text-yn-ink transition hover:bg-yn-sunken active:scale-95"
+                className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-yn-action px-5 text-sm font-semibold text-white shadow-action transition hover:bg-yn-action-hover active:scale-95"
               >
                 Sign in
               </button>

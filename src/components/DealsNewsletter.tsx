@@ -76,20 +76,20 @@ export default function DealsNewsletter() {
     <section
       id="whatsapp-alerts"
       aria-labelledby="alerts-title"
-      className="relative overflow-hidden rounded-3xl bg-yn-inverse font-poppins text-white"
+      className="relative overflow-hidden rounded-3xl border border-orange-200 bg-gradient-to-br from-orange-50 via-yn-tint to-amber-50 font-poppins text-yn-ink"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-yn-brand/15 blur-[60px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-yn-brand-soft/20 blur-[60px]" />
 
       <div className="relative flex flex-col gap-6 p-5 xs:p-6 sm:p-10 lg:flex-row lg:items-center lg:gap-12">
         <div className="flex flex-col gap-2 lg:flex-1">
-          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-yn-action-dark">
+          <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-yn-action px-3 py-1 text-xs font-bold uppercase tracking-[0.06em] text-white">
             <BellAlertIcon className="h-4 w-4" aria-hidden="true" />
             Price-drop alerts
           </p>
           <h2 id="alerts-title" className="text-xl font-bold leading-7 tracking-[-0.01em] sm:text-2xl sm:leading-8">
             Get a WhatsApp alert when prices drop on products you&apos;re watching
           </h2>
-          <p className="text-sm leading-[22px] text-yn-inv-muted">
+          <p className="text-sm leading-[22px] text-yn-muted">
             Pick a category and drop your WhatsApp number. We only message you when a tested pick drops meaningfully during
             sales or daily deals.
           </p>
@@ -97,15 +97,15 @@ export default function DealsNewsletter() {
 
         <div className="lg:flex-1">
           {subscribed ? (
-            <div role="status" className="flex items-center gap-3 rounded-2xl border border-yn-line-inv bg-yn-raised p-4">
-              <CheckCircleIcon className="h-6 w-6 flex-shrink-0 text-emerald-400" aria-hidden="true" />
+            <div role="status" className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-yn-success-bg p-4 text-yn-ink">
+              <CheckCircleIcon className="h-6 w-6 flex-shrink-0 text-yn-success" aria-hidden="true" />
               <span className="text-sm font-semibold">You&apos;re on the WhatsApp alert list for {topic}.</span>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-2xl border border-orange-100 bg-white p-4 shadow-xs sm:p-5" noValidate>
               <fieldset>
                 <legend className="mb-2 text-sm font-semibold">Alert me about</legend>
-                <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-none touch-scroll xs:-mx-6 xs:px-6 sm:mx-0 sm:flex-wrap sm:px-0">
+                <div className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-none touch-scroll sm:mx-0 sm:flex-wrap sm:px-0">
                   {WATCH_TOPICS.map((t) => (
                     <button
                       key={t}
@@ -114,8 +114,8 @@ export default function DealsNewsletter() {
                       onClick={() => setTopic(t)}
                       className={`min-h-10 flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition ${
                         topic === t
-                          ? "border-yn-action-dark bg-yn-action-dark text-yn-ink"
-                          : "border-yn-line-inv bg-yn-raised text-yn-inv-muted hover:text-white"
+                          ? "border-yn-action bg-yn-action text-white"
+                          : "border-yn-line bg-white text-yn-ink hover:border-yn-control"
                       }`}
                     >
                       {t}
@@ -128,7 +128,7 @@ export default function DealsNewsletter() {
                 WhatsApp number
               </label>
               <div className="flex flex-col gap-2 xs:flex-row">
-                <div className="flex h-12 min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-yn-control bg-white focus-within:ring-2 focus-within:ring-yn-action-dark">
+                <div className="flex h-12 min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-yn-control bg-white focus-within:border-yn-action focus-within:ring-2 focus-within:ring-yn-action/20">
                   <span className="pl-3.5 pr-2 text-sm font-semibold text-yn-muted">+91</span>
                   <input
                     id="alert-phone"
@@ -147,17 +147,17 @@ export default function DealsNewsletter() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-12 whitespace-nowrap rounded-xl bg-yn-action px-6 text-[15px] font-semibold text-white transition hover:bg-yn-action-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-12 whitespace-nowrap rounded-full bg-yn-action px-6 shadow-action text-[15px] font-semibold text-white transition hover:bg-yn-action-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting ? "Setting up…" : "Set price alert"}
                 </button>
               </div>
               {errorMsg ? (
-                <p id="alert-phone-error" role="alert" className="text-sm font-medium text-rose-300">
+                <p id="alert-phone-error" role="alert" className="text-sm font-medium text-red-700">
                   {errorMsg}
                 </p>
               ) : (
-                <p id="alert-phone-hint" className="text-xs leading-[18px] text-yn-inv-muted">
+                <p id="alert-phone-hint" className="text-xs leading-[18px] text-yn-subtle">
                   Zero daily spam. Reply STOP any time to pause alerts.
                 </p>
               )}

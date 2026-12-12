@@ -8,8 +8,11 @@ import SiteLayout from "./components/layout/SiteLayout";
 import HeroBanner from "./components/HeroBanner";
 import CategoryStrip from "./components/CategoryStrip";
 import ProductGrid from "./components/ProductGrid";
-import TrustFeatures from "./components/TrustFeatures";
+import ValueStrip from "./components/ValueStrip";
+import StatsBand from "./components/StatsBand";
+import HowItWorks from "./components/HowItWorks";
 import DealsNewsletter from "./components/DealsNewsletter";
+import HomeFaq from "./components/HomeFaq";
 import CookieConsent from "./components/CookieConsent";
 import InstallAppPrompt from "./components/InstallAppPrompt";
 import { UIProvider } from "./context/UIContext";
@@ -159,14 +162,19 @@ function HomePage() {
 
   return (
     <SiteLayout onCategorySelect={setCategory}>
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-3 pb-10 pt-4 sm:gap-10 sm:px-6 sm:pt-6 lg:px-8">
-        <HeroBanner onExploreClick={scrollToCatalog} featured={featured} reviewCount={products.length} />
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-3 pb-12 pt-4 sm:gap-10 sm:px-6 sm:pt-6 lg:px-8">
         <div className="flex flex-col gap-4">
+          <HeroBanner onExploreClick={scrollToCatalog} featured={featured} reviewCount={products.length} />
+          <ValueStrip />
+        </div>
+        <div className="flex flex-col gap-5">
           <CategoryStrip selectedCategory={categoryId} onSelectCategory={setCategory} />
           <ProductGrid products={products} categoryId={categoryId} onCategoryChange={setCategory} />
         </div>
-        <TrustFeatures />
+        <StatsBand reviewCount={products.length} />
+        <HowItWorks />
         <DealsNewsletter />
+        <HomeFaq />
       </div>
     </SiteLayout>
   );

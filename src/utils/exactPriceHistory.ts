@@ -10,6 +10,8 @@ export interface PricePoint {
   t: number;
   price: number;
   mrp: number | null;
+  /** "catalog" = the price shown on the page with its "as of" time, used only when nothing is recorded yet */
+  source?: "recorded" | "catalog";
 }
 
 export interface WindowStats {
@@ -72,15 +74,40 @@ export function formatDateTime(t: number): string {
 const cache = new Map<string, { at: number; data: PricePoint[] }>();
 const CACHE_MS = 5 * 60_000;
 
-/** All recorded price changes for a product, oldest first. Cached for 5 minutes. */
-export async function fetchPriceHistory(productId: string, signal?: AbortSignal): Promise<PricePoint[]> {
-  const hit = cache.get(productId);
+/** Postgres timestamptz ("2026-12-07T11:48:55.026162+00:00" or with a space) -> ms. Trims microseconds for Safari. */
+export function parseTimestamp(raw: string | null | undefined): number {
+  if (!raw) return NaN;
+  const iso = String(raw)
+    .trim()
+    .replace(" ", "T")
+    .replace(/(\.\d{3})\d+/, "$1")
+    .replace(/([+-]\d{2})$/, "$1:00");
+  return Date.parse(iso);
+}
+
+/** Postgres numeric may come back as a string; also tolerate "₹1,299". */
+function toNumber(v: unknown): number {
+  if (typeof v === "number") return v;
+  if (typeof v === "string") return Number(v.replace(/[^0-9.]/g, "")) || NaN;
+  return NaN;
+}
+
+/**
+ * All recorded price changes for a product, oldest first. Cached for 5 minutes.
+ * Pass every id the product is known by: price_history is keyed by the Supabase products.id,
+ * which differs from the ASIN used for curated products.
+ */
+export async function fetchPriceHistory(productIds: string | (string | undefined)[], signal?: AbortSignal): Promise<PricePoint[]> {
+  const ids = [...new Set((Array.isArray(productIds) ? productIds : [productIds]).map((id) => id?.trim()).filter(Boolean))] as string[];
+  if (!ids.length) return [];
+  const key = ids.join("|");
+  const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.data;
 
   let query = supabase
     .from("price_history")
     .select("price, mrp, captured_at")
-    .eq("product_id", productId)
+    .in("product_id", ids)
     .order("captured_at", { ascending: true })
     .limit(5000);
   if (signal) query = query.abortSignal(signal);
@@ -89,14 +116,45 @@ export async function fetchPriceHistory(productId: string, signal?: AbortSignal)
   if (error) throw error;
 
   const points = normalise(
-    (data ?? []).map((r: { price: number | string; mrp: number | string | null; captured_at: string }) => ({
-      t: Date.parse(r.captured_at),
-      price: Number(r.price),
-      mrp: r.mrp === null ? null : Number(r.mrp),
+    ((data ?? []) as { price: unknown; mrp: unknown; captured_at: string }[]).map((r) => ({
+      t: parseTimestamp(r.captured_at),
+      price: toNumber(r.price),
+      mrp: r.mrp === null || r.mrp === undefined ? null : toNumber(r.mrp),
+      source: "recorded" as const,
     }))
   );
-  cache.set(productId, { at: Date.now(), data: points });
+  cache.set(key, { at: Date.now(), data: points });
   return points;
+}
+
+const MONTHS: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+
+/**
+ * Parses the catalog's "as of" text, e.g. "03 Dec 2026, 12:30 PM IST" or "27 Oct 2026, 12:11 am IST".
+ * Times are India time (UTC+5:30). Returns NaN when it can't be read.
+ */
+export function parseCatalogTimestamp(raw: string | null | undefined): number {
+  if (!raw) return NaN;
+  const m = /(\d{1,2})[\s-]+([A-Za-z]{3})[A-Za-z]*[\s-]+(\d{4})(?:,?\s+(\d{1,2}):(\d{2})\s*([ap])?\.?\s*m?\.?)?/i.exec(raw);
+  if (!m) return NaN;
+  const month = MONTHS[m[2].toLowerCase()];
+  if (month === undefined) return NaN;
+  let hour = m[4] ? Number(m[4]) : 12;
+  const minute = m[5] ? Number(m[5]) : 0;
+  const ampm = m[6]?.toLowerCase();
+  if (ampm === "p" && hour < 12) hour += 12;
+  if (ampm === "a" && hour === 12) hour = 0;
+  return Date.UTC(Number(m[3]), month, Number(m[1]), hour, minute) - 330 * 60_000;
+}
+
+/**
+ * The price the page itself shows, as one dated observation. Used only when nothing has been
+ * recorded in price_history yet, so the tracker can show what we do know without inventing history.
+ */
+export function catalogObservation(price: number | null, mrp: number | null, asOf: string | undefined, now = Date.now()): PricePoint[] {
+  const t = parseCatalogTimestamp(asOf);
+  if (price === null || !(price > 0) || !Number.isFinite(t) || t > now) return [];
+  return [{ t, price, mrp, source: "catalog" }];
 }
 
 /** Sort, drop invalid rows and consecutive duplicates (same price recorded twice). */
@@ -175,7 +233,8 @@ export function computeWindow(all: PricePoint[], timeframe: Timeframe, now = Dat
     lowestAt,
     highest,
     highestAt,
-    average: span > 0 ? weighted / span : current,
+    // Whole rupees: a time-weighted mean of ₹1,098.67 reads as false precision
+    average: Math.round(span > 0 ? weighted / span : current),
     changeInWindow: current - points[0].price,
     changeCount: inside.length,
     trackingSince,

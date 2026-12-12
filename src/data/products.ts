@@ -22,6 +22,8 @@ export type BuyerFeedbackSummary = {
 
 export type Product = {
   id: string;
+  /** Supabase products.id, kept when a DB row is merged into a curated entry (price_history is keyed by it) */
+  dbId?: string;
   name: string;
   category?: string;
   price?: string;
@@ -717,6 +719,7 @@ export function getAllCatalogProducts(): Product[] {
           ...curatedMatch,
           ...item,
           id: curatedMatch.id,
+          dbId: item.dbId || item.id,
           category:
             item.category && item.category !== "Consumer Electronics"
               ? item.category
