@@ -1,7 +1,5 @@
-import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownIcon, BeakerIcon } from "@heroicons/react/24/outline";
-import { CheckBadgeIcon, ClockIcon, ShieldCheckIcon } from "@heroicons/react/24/solid";
+import { ArrowDownIcon } from "@heroicons/react/24/outline";
 import type { Product } from "../data/products";
 import { getProductPath, DEFAULT_LAST_UPDATED } from "../data/products";
 import { calculateProductPricing } from "../utils/pricing";
@@ -13,57 +11,58 @@ interface HeroBannerProps {
   reviewCount: number;
 }
 
+/**
+ * Compact hero (design system 2.0): gets visitors to the product grid fast.
+ * The editor's pick card only shows from `lg` up; on phones and tablets the grid follows straight on.
+ */
 export default function HeroBanner({ onExploreClick, featured, reviewCount }: HeroBannerProps) {
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden rounded-3xl bg-ink-950 text-white shadow-card">
-      {/* Ambient brand glow (decorative) */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-24 -top-32 h-80 w-80 rounded-full bg-brand-600/30 blur-3xl" />
-        <div className="absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-fuchsia-500/20 blur-3xl" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(255_255_255/0.06)_1px,transparent_0)] [background-size:22px_22px]" />
-      </div>
+    <section
+      aria-labelledby="hero-title"
+      className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-yn-inverse via-yn-raised to-yn-inverse text-white"
+    >
+      {/* One brand glow, the only decoration the system allows */}
+      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-36 h-[420px] w-[420px] rounded-full bg-yn-brand/15 blur-[60px]" />
 
-      <div className="relative grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:p-14">
-        <div className="space-y-6">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] sm:text-xs font-semibold text-ink-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgb(52_211_153/0.25)]" />
-            Independent reviews for Indian buyers
-          </p>
+      <div className="relative grid items-center gap-10 p-5 xs:p-6 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:p-12">
+        <div className="flex flex-col gap-4 sm:gap-5">
+          <p className="text-xs font-bold uppercase tracking-[0.06em] text-yn-action-dark">Independent Indian buyer guides</p>
 
-          <h1 id="hero-title" className="text-[28px] leading-[1.15] sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-            The best earbuds, phones &amp; laptops for every budget,{" "}
-            <span className="bg-gradient-to-r from-brand-300 via-fuchsia-300 to-amber-300 bg-clip-text text-transparent">
-              tested and ranked.
-            </span>
+          <h1
+            id="hero-title"
+            className="text-[28px] font-extrabold leading-9 tracking-[-0.015em] sm:text-[32px] sm:leading-10 lg:text-[42px] lg:leading-[50px] lg:tracking-[-0.02em]"
+          >
+            Best earbuds, phones and laptops for every budget, tested and ranked
           </h1>
 
-          <p className="max-w-xl text-sm sm:text-base leading-relaxed text-ink-200">
-            Side-by-side comparisons, honest pros and cons, and Amazon.in prices with an “as of” timestamp, written by named
-            editors. No sponsored rankings, ever.
+          <p className="max-w-xl text-sm leading-[22px] text-yn-inv-muted sm:text-base sm:leading-[26px]">
+            <span className="hidden sm:inline">Side-by-side comparisons, honest pros and cons, and </span>
+            <span className="sm:hidden">Honest pros and cons, and </span>
+            Amazon.in prices with an “as of” date<span className="hidden sm:inline">, written by named editors</span>. No
+            sponsored rankings, ever.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col gap-3 xs:flex-row xs:flex-wrap">
             <button
               type="button"
               onClick={onExploreClick}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-ink-950 shadow-[0_8px_24px_-6px_rgb(251_191_36/0.5)] transition hover:bg-amber-300 active:scale-[0.98]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-yn-action px-4 text-[15px] xs:px-6 font-semibold text-white shadow-action transition hover:bg-yn-action-hover active:scale-[0.98]"
             >
               Browse reviewed products
               <ArrowDownIcon className="h-4 w-4 stroke-2" />
             </button>
             <Link
               to="/how-we-test"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-yn-line-inv bg-yn-raised px-6 text-[15px] font-semibold text-white transition hover:bg-white/10"
             >
-              <BeakerIcon className="h-4 w-4 text-brand-300" />
-              How we test
+              How we test →
             </Link>
           </div>
 
-          <dl className="grid max-w-lg grid-cols-3 gap-3 sm:gap-4 border-t border-white/10 pt-5 text-ink-300">
-            <Stat icon={<CheckBadgeIcon className="h-4 w-4 text-emerald-400" />} value={`${reviewCount}+`} label="products reviewed" />
-            <Stat icon={<ShieldCheckIcon className="h-4 w-4 text-brand-300" />} value="0" label="sponsored rankings" />
-            <Stat icon={<ClockIcon className="h-4 w-4 text-amber-300" />} value={DEFAULT_LAST_UPDATED.replace(/^\d+\s/, "")} label="prices last checked" />
+          <dl className="mt-1 grid max-w-md grid-cols-3 gap-3 border-t border-yn-line-inv pt-4 sm:gap-6 sm:pt-5">
+            <Stat value={`${reviewCount}+`} label="products reviewed" />
+            <Stat value="0" label="sponsored rankings" />
+            <Stat value={DEFAULT_LAST_UPDATED.replace(/\s\d{4}$/, "")} label="prices last checked" />
           </dl>
         </div>
 
@@ -73,15 +72,11 @@ export default function HeroBanner({ onExploreClick, featured, reviewCount }: He
   );
 }
 
-function Stat({ icon, value, label }: { icon: ReactNode; value: string; label: string }) {
+function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div>
-      <dt className="sr-only">{label}</dt>
-      <dd className="flex items-center gap-1.5 whitespace-nowrap text-base sm:text-xl font-extrabold text-white">
-        {icon}
-        {value}
-      </dd>
-      <dd className="mt-0.5 text-[11px] sm:text-xs leading-tight" aria-hidden="true">{label}</dd>
+    <div className="flex flex-col-reverse">
+      <dt className="mt-0.5 text-xs leading-[18px] text-yn-inv-muted">{label}</dt>
+      <dd className="whitespace-nowrap text-xl font-bold leading-7 sm:text-2xl">{value}</dd>
     </div>
   );
 }
@@ -92,37 +87,34 @@ function FeaturedPick({ product }: { product: Product }) {
     <Link
       to={getProductPath(product)}
       state={{ product }}
-      className="group relative mx-auto hidden w-full max-w-sm sm:block"
+      className="group hidden w-full max-w-[400px] justify-self-end rounded-2xl bg-white p-5 text-yn-ink shadow-[0_24px_48px_-12px_rgba(0,0,0,0.4)] transition duration-300 hover:-translate-y-0.5 motion-reduce:transition-none lg:block"
       aria-label={`Editor's top pick: ${product.name}`}
     >
-      <div aria-hidden="true" className="absolute -inset-3 rounded-[28px] bg-gradient-to-br from-brand-500/40 via-fuchsia-500/20 to-amber-400/30 blur-xl transition group-hover:opacity-90" />
-      <div className="relative rounded-3xl border border-white/10 bg-white p-5 text-ink-900 shadow-2xl transition duration-300 group-hover:-translate-y-1">
-        <div className="mb-3 flex items-center justify-between">
-          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-700">
-            Editor’s top pick
+      <div className="mb-3 flex items-center justify-between">
+        <span className="rounded-full bg-yn-tint px-2.5 py-1 text-xs font-bold uppercase tracking-[0.06em] text-yn-action">
+          Editor’s top pick
+        </span>
+        {product.yearnitScore && (
+          <span className="rounded-lg bg-yn-ink px-2 py-1 text-[15px] font-extrabold text-white">
+            {product.yearnitScore.toFixed(1)}
+            <span className="text-xs font-medium text-yn-inv-muted">/10</span>
           </span>
-          {product.yearnitScore && (
-            <span className="rounded-lg bg-ink-950 px-2 py-1 text-sm font-black text-amber-300">
-              {product.yearnitScore.toFixed(1)}
-              <span className="text-[10px] font-semibold text-ink-300">/10</span>
-            </span>
-          )}
-        </div>
-        <div className="aspect-[4/3] rounded-2xl bg-gradient-to-b from-ink-50 to-white p-4">
-          <img
-            src={product.image}
-            alt=""
-            loading="eager"
-            fetchPriority="high"
-            className="h-full w-full object-contain mix-blend-multiply transition duration-500 group-hover:scale-105"
-          />
-        </div>
-        <p className="mt-4 line-clamp-2 text-sm font-bold leading-snug">{product.name}</p>
-        {product.verdictLine && <p className="mt-1 line-clamp-2 text-xs text-ink-500">{product.verdictLine}</p>}
-        <div className="mt-3 flex items-center justify-between">
-          {pricing.formattedPrice && <span className="text-lg font-black">{pricing.formattedPrice}</span>}
-          <span className="text-xs font-bold text-brand-700 group-hover:underline">Read the review →</span>
-        </div>
+        )}
+      </div>
+      <div className="aspect-[4/3] rounded-xl bg-yn-sunken p-4">
+        <img
+          src={product.image}
+          alt=""
+          loading="eager"
+          fetchPriority="high"
+          className="h-full w-full object-contain mix-blend-multiply transition duration-500 group-hover:scale-105 motion-reduce:transition-none"
+        />
+      </div>
+      <p className="mt-4 line-clamp-2 text-[15px] font-semibold leading-[22px]">{product.name}</p>
+      {product.verdictLine && <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-yn-muted">{product.verdictLine}</p>}
+      <div className="mt-3.5 flex items-baseline justify-between gap-3">
+        {pricing.formattedPrice && <span className="text-lg font-extrabold">{pricing.formattedPrice}</span>}
+        <span className="text-sm font-semibold text-yn-action group-hover:underline">Read the review →</span>
       </div>
     </Link>
   );

@@ -68,19 +68,19 @@ export default function ProductGrid({ products, categoryId, onCategoryChange }: 
   return (
     <section id="featured-catalog" aria-labelledby="catalog-title" className="scroll-mt-32 w-full">
       {/* Header + toolbar */}
-      <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 id="catalog-title" className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink-950">
+          <h2 id="catalog-title" className="text-xl font-bold leading-7 tracking-[-0.01em] text-yn-ink sm:text-2xl sm:leading-8">
             {isFiltered ? activeCategory!.label : "Latest reviews"}
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-ink-500" aria-live="polite">
+          <p className="mt-1 text-sm leading-[22px] text-yn-muted" aria-live="polite">
             {visible.length} {visible.length === 1 ? "product" : "products"} reviewed
             {query.trim() && <> matching “{query.trim()}”</>}
             {isFiltered && (
               <button
                 type="button"
                 onClick={() => onCategoryChange("all")}
-                className="ml-2 inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                className="ml-1 inline-flex min-h-8 items-center gap-0.5 rounded-md px-1.5 text-sm font-semibold text-yn-action hover:bg-yn-tint"
               >
                 Clear filter <XMarkIcon className="h-3.5 w-3.5" />
               </button>
@@ -91,13 +91,13 @@ export default function ProductGrid({ products, categoryId, onCategoryChange }: 
         <div className="flex w-full items-center gap-2 md:w-auto">
           <label className="relative flex-1 md:flex-initial">
             <span className="sr-only">Filter reviews</span>
-            <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-yn-muted" />
             <input
               type="search"
               placeholder="Filter reviews…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="h-10 w-full rounded-xl border border-ink-200 bg-white pl-9 pr-3 text-sm text-ink-900 shadow-2xs outline-none transition placeholder:text-ink-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-500/15 md:w-56"
+              className="h-11 w-full rounded-xl border border-yn-control bg-white pl-9 pr-3 text-sm text-yn-ink outline-none transition placeholder:text-yn-subtle focus:border-yn-link focus:ring-2 focus:ring-yn-link/30 md:w-56"
             />
           </label>
           <label className="flex-shrink-0">
@@ -105,7 +105,7 @@ export default function ProductGrid({ products, categoryId, onCategoryChange }: 
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="h-10 cursor-pointer rounded-xl border border-ink-200 bg-white px-3 text-sm text-ink-800 shadow-2xs outline-none transition focus:border-brand-400 focus:ring-4 focus:ring-brand-500/15"
+              className="h-11 max-w-[11rem] cursor-pointer rounded-xl border border-yn-control bg-white px-3 text-sm text-yn-ink outline-none transition focus:border-yn-link focus:ring-2 focus:ring-yn-link/30 sm:max-w-none"
             >
               {(Object.keys(SORTS) as SortKey[]).map((key) => (
                 <option key={key} value={key}>
@@ -118,20 +118,20 @@ export default function ProductGrid({ products, categoryId, onCategoryChange }: 
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-ink-200 bg-white px-6 py-14 text-center">
-          <FaceFrownIcon className="mx-auto mb-3 h-10 w-10 text-ink-300" />
-          <h3 className="text-base font-bold text-ink-900">No reviews match that yet</h3>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-ink-500">Try a different word or clear the filters to see everything we’ve tested.</p>
+        <div className="rounded-2xl border border-dashed border-yn-control bg-white px-6 py-14 text-center">
+          <FaceFrownIcon className="mx-auto mb-3 h-10 w-10 text-yn-muted" />
+          <h3 className="text-lg font-bold text-yn-ink">No reviews match that yet</h3>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-yn-muted">Try a different word or clear the filters to see everything we’ve tested.</p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-5 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white shadow-glow transition hover:bg-brand-700"
+            className="mt-5 min-h-11 rounded-xl bg-yn-action px-5 text-sm font-semibold text-white transition hover:bg-yn-action-hover"
           >
             Show all reviews
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 lg:gap-5">
+        <div className="grid grid-cols-2 gap-2 xs:gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
           {visible.map((product, i) => (
             <ProductCard key={product.id} product={product} priority={i < 4} />
           ))}

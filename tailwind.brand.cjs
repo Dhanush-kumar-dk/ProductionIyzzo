@@ -45,6 +45,31 @@ module.exports = {
         // Amazon's own button colours, used only on "Check price on Amazon"
         amazon: { DEFAULT: "#FFD814", hover: "#F7CA00", active: "#F2BC00", border: "#FCD200" },
         surface: "#F7F8FB",
+        // Yearnit design system 2.0 (light theme). Namespaced so the older
+        // violet `brand` scale used elsewhere keeps working while pages move over.
+        yn: {
+          brand: "#F25C05", // logo/accents only, never small text on white
+          "brand-soft": "#FF8A00",
+          tint: "#FFF1E8",
+          action: "#C2410C", // on-site buttons and orange text
+          "action-hover": "#9A3412",
+          "action-dark": "#FF8A3D", // orange text on dark surfaces
+          ink: "#0F172A",
+          muted: "#475569",
+          subtle: "#64748B",
+          page: "#F7F9FA",
+          sunken: "#F1F5F9",
+          inverse: "#0F172A",
+          raised: "#17253B",
+          "inv-muted": "#CBD5E1",
+          line: "#E2E8F0",
+          control: "#8492A6",
+          "line-inv": "#2A3A55",
+          link: "#1D4ED8",
+          success: "#047857",
+          "success-bg": "#ECFDF5",
+          star: "#F59E0B",
+        },
       },
       fontFamily: {
         poppins: ['"Poppins"', "ui-sans-serif", "system-ui", "sans-serif"],
@@ -58,6 +83,8 @@ module.exports = {
         card: "0 1px 2px rgb(11 16 51 / 0.04), 0 4px 16px -4px rgb(11 16 51 / 0.08)",
         "card-hover": "0 2px 4px rgb(11 16 51 / 0.05), 0 16px 32px -8px rgb(11 16 51 / 0.16)",
         glow: "0 8px 24px -6px rgb(141 73 231 / 0.45)",
+        action: "0 6px 16px -4px rgba(194, 65, 12, 0.35)",
+        "yn-lg": "0 12px 24px -6px rgba(15, 23, 42, 0.14), 0 4px 8px -4px rgba(15, 23, 42, 0.08)",
       },
       keyframes: {
         "scale-in": { from: { opacity: "0", transform: "scale(0.96)" }, to: { opacity: "1", transform: "scale(1)" } },

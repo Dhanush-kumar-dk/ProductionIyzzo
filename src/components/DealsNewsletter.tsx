@@ -75,83 +75,94 @@ export default function DealsNewsletter() {
   return (
     <section
       id="whatsapp-alerts"
-      aria-label="WhatsApp Price-Drop Alerts"
-      className="w-full px-3 sm:px-6 lg:px-12 py-10 font-poppins"
+      aria-labelledby="alerts-title"
+      className="relative overflow-hidden rounded-3xl bg-yn-inverse font-poppins text-white"
     >
-      <div className="bg-gradient-to-r from-[#0F172A] via-[#17253B] to-[#0F172A] rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden border border-slate-800">
-        <div className="absolute -top-12 -right-12 w-64 h-64 bg-[#F25C05]/15 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-yn-brand/15 blur-[60px]" />
 
-        <div className="max-w-2xl mx-auto text-center relative z-10 space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-xs font-semibold tracking-wide text-emerald-300">
-            <BellAlertIcon className="w-4 h-4 text-emerald-400" />
-            <span>WhatsApp Price-Drop Alerts</span>
-          </div>
-
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+      <div className="relative flex flex-col gap-6 p-5 xs:p-6 sm:p-10 lg:flex-row lg:items-center lg:gap-12">
+        <div className="flex flex-col gap-2 lg:flex-1">
+          <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-yn-action-dark">
+            <BellAlertIcon className="h-4 w-4" aria-hidden="true" />
+            Price-drop alerts
+          </p>
+          <h2 id="alerts-title" className="text-xl font-bold leading-7 tracking-[-0.01em] sm:text-2xl sm:leading-8">
             Get a WhatsApp alert when prices drop on products you&apos;re watching
           </h2>
-
-          <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
-            Pick a category below and drop your WhatsApp number. We only send an alert when a tested pick drops meaningfully during sales or daily deals.
+          <p className="text-sm leading-[22px] text-yn-inv-muted">
+            Pick a category and drop your WhatsApp number. We only message you when a tested pick drops meaningfully during
+            sales or daily deals.
           </p>
+        </div>
 
+        <div className="lg:flex-1">
           {subscribed ? (
-            <div className="bg-emerald-500/15 border border-emerald-400/30 p-4 rounded-2xl flex items-center justify-center gap-2 text-white animate-fade-in max-w-md mx-auto">
-              <CheckCircleIcon className="w-6 h-6 text-emerald-400 flex-shrink-0" />
-              <span className="text-sm font-semibold">
-                You&apos;re on the WhatsApp alert list for {topic}.
-              </span>
+            <div role="status" className="flex items-center gap-3 rounded-2xl border border-yn-line-inv bg-yn-raised p-4">
+              <CheckCircleIcon className="h-6 w-6 flex-shrink-0 text-emerald-400" aria-hidden="true" />
+              <span className="text-sm font-semibold">You&apos;re on the WhatsApp alert list for {topic}.</span>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-3 max-w-lg mx-auto pt-2">
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                {WATCH_TOPICS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setTopic(t)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
-                      topic === t
-                        ? "bg-[#F25C05] text-white"
-                        : "bg-white/10 text-slate-300 hover:bg-white/20"
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+              <fieldset>
+                <legend className="mb-2 text-sm font-semibold">Alert me about</legend>
+                <div className="-mx-5 flex gap-2 overflow-x-auto px-5 scrollbar-none touch-scroll xs:-mx-6 xs:px-6 sm:mx-0 sm:flex-wrap sm:px-0">
+                  {WATCH_TOPICS.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      aria-pressed={topic === t}
+                      onClick={() => setTopic(t)}
+                      className={`min-h-10 flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold transition ${
+                        topic === t
+                          ? "border-yn-action-dark bg-yn-action-dark text-yn-ink"
+                          : "border-yn-line-inv bg-yn-raised text-yn-inv-muted hover:text-white"
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
 
-              <div className="flex flex-col sm:flex-row gap-2">
-                <div className="flex items-center flex-1 rounded-xl bg-white text-slate-900 shadow-md overflow-hidden focus-within:ring-2 focus-within:ring-[#FF8A00]">
-                  <span className="px-3 py-3 text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 border-r border-slate-200">
-                    +91
-                  </span>
+              <label htmlFor="alert-phone" className="mt-1 text-sm font-semibold">
+                WhatsApp number
+              </label>
+              <div className="flex flex-col gap-2 xs:flex-row">
+                <div className="flex h-12 min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-yn-control bg-white focus-within:ring-2 focus-within:ring-yn-action-dark">
+                  <span className="pl-3.5 pr-2 text-sm font-semibold text-yn-muted">+91</span>
                   <input
+                    id="alert-phone"
                     type="tel"
                     inputMode="numeric"
+                    autoComplete="tel-national"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Enter 10-digit WhatsApp number"
+                    placeholder="10-digit number"
                     required
-                    className="w-full px-3 py-3 text-sm text-slate-900 placeholder-slate-400 outline-none bg-transparent"
+                    aria-invalid={errorMsg ? true : undefined}
+                    aria-describedby={errorMsg ? "alert-phone-error" : "alert-phone-hint"}
+                    className="h-full w-full min-w-0 bg-transparent pr-3 text-[15px] text-yn-ink outline-none placeholder:text-yn-subtle"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-6 py-3 bg-gradient-to-r from-[#F25C05] to-[#FF8A00] hover:from-[#d94f00] hover:to-[#e67c00] text-white font-bold text-sm rounded-xl shadow-md transition cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                  className="h-12 whitespace-nowrap rounded-xl bg-yn-action px-6 text-[15px] font-semibold text-white transition hover:bg-yn-action-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {submitting ? "Activating..." : "Get Alerts"}
+                  {submitting ? "Setting up…" : "Set price alert"}
                 </button>
               </div>
-              {errorMsg && <p className="text-xs text-rose-300 font-medium">{errorMsg}</p>}
+              {errorMsg ? (
+                <p id="alert-phone-error" role="alert" className="text-sm font-medium text-rose-300">
+                  {errorMsg}
+                </p>
+              ) : (
+                <p id="alert-phone-hint" className="text-xs leading-[18px] text-yn-inv-muted">
+                  Zero daily spam. Reply STOP any time to pause alerts.
+                </p>
+              )}
             </form>
           )}
-
-          <p className="text-[11px] text-slate-400">
-            Zero daily spam. Reply STOP anytime to pause WhatsApp alerts.
-          </p>
         </div>
       </div>
     </section>

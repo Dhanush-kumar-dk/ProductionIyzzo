@@ -1,42 +1,21 @@
-import type { ComponentType, SVGProps } from "react";
-import {
-  Squares2X2Icon,
-  SpeakerWaveIcon,
-  DevicePhoneMobileIcon,
-  ComputerDesktopIcon,
-  HomeModernIcon,
-  BookOpenIcon,
-  HeartIcon,
-  TagIcon,
-} from "@heroicons/react/24/outline";
 import { CATEGORIES } from "../data/categories";
-import type { CategoryId } from "../data/categories";
-
-const ICONS: Record<CategoryId, ComponentType<SVGProps<SVGSVGElement>>> = {
-  all: Squares2X2Icon,
-  audio: SpeakerWaveIcon,
-  mobiles: DevicePhoneMobileIcon,
-  computers: ComputerDesktopIcon,
-  home: HomeModernIcon,
-  books: BookOpenIcon,
-  health: HeartIcon,
-  budget: TagIcon,
-};
 
 interface CategoryStripProps {
   selectedCategory: string;
   onSelectCategory: (id: string) => void;
 }
 
-/** Horizontally scrolling category chips. Values are category ids from data/categories. */
+/**
+ * Category chips. One row that scrolls sideways on phones and tablets, wrapping from `lg` up.
+ * Values are category ids from data/categories.
+ */
 export default function CategoryStrip({ selectedCategory, onSelectCategory }: CategoryStripProps) {
   const current = selectedCategory || "all";
 
   return (
-    <nav aria-label="Browse by category" className="-mx-4 sm:mx-0">
-      <ul className="flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none touch-scroll sm:flex-wrap sm:px-0">
+    <nav aria-label="Browse by category" className="-mx-3 sm:-mx-6 lg:mx-0">
+      <ul className="flex gap-2 overflow-x-auto px-3 py-0.5 scrollbar-none touch-scroll sm:px-6 lg:flex-wrap lg:px-0">
         {CATEGORIES.map((cat) => {
-          const Icon = ICONS[cat.id];
           const active = current === cat.id;
           return (
             <li key={cat.id} className="flex-shrink-0">
@@ -44,13 +23,12 @@ export default function CategoryStrip({ selectedCategory, onSelectCategory }: Ca
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectCategory(active && cat.id !== "all" ? "all" : cat.id)}
-                className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-xs sm:text-sm font-semibold transition active:scale-95 ${
+                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition active:scale-95 ${
                   active
-                    ? "border-ink-900 bg-ink-900 text-white shadow-xs"
-                    : "border-ink-200 bg-white text-ink-700 hover:border-brand-300 hover:text-brand-700"
+                    ? "border-yn-action bg-yn-tint text-yn-action"
+                    : "border-yn-line bg-white text-yn-ink hover:border-yn-control"
                 }`}
               >
-                <Icon className={`h-4 w-4 ${active ? "text-amber-300" : "text-ink-400"}`} />
                 {cat.label}
               </button>
             </li>

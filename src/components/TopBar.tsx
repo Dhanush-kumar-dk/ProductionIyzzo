@@ -18,7 +18,6 @@ import {
   UserCircleIcon,
   Bars3Icon,
   XMarkIcon,
-  BookOpenIcon,
   ChevronDownIcon,
   ArrowRightOnRectangleIcon,
   HeartIcon,
@@ -34,12 +33,13 @@ interface TopBarProps {
 }
 
 // /guides is served outside the SPA, so it needs a full page load (<a>).
+// `inline` links also sit in the header bar on wide screens; the drawer lists all of them.
 const SUB_NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Buyer Guides", href: "/guides", highlight: true, external: true },
-  { label: "How We Test", href: "/how-we-test" },
-  { label: "Authors", href: "/authors" },
-  { label: "About", href: "/about" },
+  { label: "Buyer guides", href: "/guides", highlight: true, external: true, inline: true },
+  { label: "How we test", href: "/how-we-test", inline: true },
+  { label: "Authors", href: "/authors", inline: true },
+  { label: "About", href: "/about", inline: true },
   { label: "Disclosure", href: "/affiliate-disclosure" },
   { label: "Contact", href: "/contact" },
 ];
@@ -120,15 +120,15 @@ function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSe
     <form
       role="search"
       onSubmit={handleSubmit}
-      className="relative flex w-full items-center overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-white/10 transition focus-within:ring-4 focus-within:ring-brand-400/40"
+      className="relative flex h-11 w-full items-center overflow-hidden rounded-2xl bg-white shadow-xs transition focus-within:ring-2 focus-within:ring-yn-action-dark"
     >
       {showCategory && (
-        <div className="relative hidden flex-shrink-0 border-r border-ink-100 md:block">
+        <div className="relative hidden h-full flex-shrink-0 border-r border-yn-line lg:block">
           <select
             value={category}
             onChange={(e) => onCategoryChange(e.target.value)}
             aria-label="Search in category"
-            className="h-11 cursor-pointer appearance-none bg-ink-50 pl-3.5 pr-8 text-xs font-semibold text-ink-700 outline-none transition hover:bg-ink-100"
+            className="h-full cursor-pointer appearance-none bg-yn-sunken pl-3.5 pr-8 text-[13px] font-semibold text-yn-ink outline-none transition hover:bg-yn-line"
           >
             {SEARCHABLE_CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
@@ -136,26 +136,25 @@ function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSe
               </option>
             ))}
           </select>
-          <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
+          <ChevronDownIcon className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-yn-muted" />
         </div>
       )}
 
-      <div className="relative flex min-w-0 flex-1 items-center">
-        <MagnifyingGlassIcon className="pointer-events-none ml-3.5 h-4 w-4 flex-shrink-0 text-ink-400" />
+      <div className="relative flex h-full min-w-0 flex-1 items-center">
         <input
           type="search"
           enterKeyHint="search"
-          placeholder="Search products, brands, reviews…"
+          placeholder="Search earbuds, phones, laptops…"
           aria-label="Search products"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-11 w-full bg-transparent px-2.5 text-sm font-medium text-ink-900 outline-none placeholder:text-ink-400 [&::-webkit-search-cancel-button]:hidden"
+          className="h-full w-full bg-transparent px-3.5 text-sm text-yn-ink outline-none placeholder:text-yn-subtle [&::-webkit-search-cancel-button]:hidden"
         />
         {value && (
           <button
             type="button"
             onClick={() => onChange("")}
-            className="mr-1 flex-shrink-0 rounded-full p-1.5 text-ink-400 transition hover:bg-ink-100 hover:text-ink-600"
+            className="mr-1 grid h-9 w-9 flex-shrink-0 place-items-center rounded-full text-yn-muted transition hover:bg-yn-sunken hover:text-yn-ink"
             aria-label="Clear search"
           >
             <XMarkIcon className="h-4 w-4" />
@@ -165,17 +164,14 @@ function SearchBar({ value, onChange, category, onCategoryChange, onSubmit, isSe
 
       <button
         type="submit"
-        disabled={isSearching || !value.trim()}
-        className="m-1 flex h-9 flex-shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white transition hover:bg-brand-500 active:scale-95 disabled:bg-ink-200 disabled:text-ink-500"
+        disabled={isSearching}
+        className="grid h-full w-12 flex-shrink-0 place-items-center bg-yn-action text-white transition hover:bg-yn-action-hover"
         aria-label="Search"
       >
         {isSearching ? (
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
         ) : (
-          <>
-            <MagnifyingGlassIcon className="h-4 w-4 stroke-[2.4] sm:hidden" />
-            <span className="hidden sm:inline">Search</span>
-          </>
+          <MagnifyingGlassIcon className="h-5 w-5 stroke-2" />
         )}
       </button>
     </form>
@@ -298,19 +294,19 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
   return (
     <>
       {/* Sticky header must be a direct child of the scrolling page, so no wrapper element. */}
-      <header className="sticky top-0 z-40 w-full border-b border-white/[0.06] bg-ink-950/95 font-poppins text-white backdrop-blur-md supports-[backdrop-filter]:bg-ink-950/85">
+      <header className="sticky top-0 z-40 w-full border-b border-yn-line-inv bg-yn-inverse font-poppins text-white">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-900"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-yn-ink"
         >
           Skip to content
         </a>
 
-        <div className="mx-auto flex w-full max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:gap-8 lg:px-8">
-          <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-3">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-2.5 px-3 py-2.5 sm:gap-x-5 sm:px-6 sm:py-3 lg:px-8">
+          <div className="flex flex-shrink-0 items-center gap-1">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="-ml-2 rounded-xl p-2 text-ink-300 transition hover:bg-white/10 hover:text-white lg:hidden"
+              className="-ml-1.5 grid h-11 w-11 place-items-center rounded-full text-white transition hover:bg-white/10 xl:hidden"
               aria-label="Open menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -319,32 +315,52 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
             <BrandLogo />
           </div>
 
-          <div className="hidden min-w-0 flex-1 justify-center sm:flex">
-            <div className="w-full max-w-2xl">
+          {/* Full-width second row on phones, inline from sm up */}
+          <div className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">
+            <div className="mx-auto w-full max-w-2xl">
               <SearchBar {...searchProps} showCategory />
             </div>
           </div>
 
-          <div className="ml-auto flex flex-shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-2.5">
+          <nav aria-label="Site sections" className="hidden items-center gap-1 xl:flex">
+            {SUB_NAV_LINKS.filter((l) => l.inline).map((item) => {
+              const base = "whitespace-nowrap rounded-lg px-2.5 py-3 text-sm font-semibold transition";
+              return item.external ? (
+                <a key={item.href} href={item.href} className={`${base} text-yn-action-dark hover:text-white`}>
+                  {item.label}
+                </a>
+              ) : (
+                <NavLink
+                  key={item.href}
+                  to={item.href}
+                  className={({ isActive }) => `${base} ${isActive ? "text-white" : "text-yn-inv-muted hover:text-white"}`}
+                >
+                  {item.label}
+                </NavLink>
+              );
+            })}
+          </nav>
+
+          <div className="ml-auto flex flex-shrink-0 items-center gap-2 sm:ml-0">
             {isAdmin && (
               <button
                 onClick={() => go("/admin/dashboard")}
-                className="hidden items-center gap-1.5 rounded-xl border border-brand-400/30 bg-brand-500/15 px-3 py-2 text-xs font-bold text-brand-100 transition hover:bg-brand-500/25 lg:inline-flex"
+                className="hidden h-11 items-center gap-1.5 rounded-xl border border-yn-line-inv px-3 text-sm font-semibold text-white transition hover:bg-white/10 lg:inline-flex"
               >
-                <ShieldCheckIcon className="h-4 w-4 text-amber-300" />
+                <ShieldCheckIcon className="h-4 w-4 text-yn-action-dark" />
                 Admin
               </button>
             )}
 
             <button
               onClick={openWishlist}
-              className="relative rounded-xl p-2.5 text-ink-200 transition hover:bg-white/10 hover:text-white"
+              className="relative grid h-11 w-11 place-items-center rounded-full border border-yn-line-inv text-white transition hover:bg-white/10"
               aria-label={`Saved deals, ${wishlistCount} ${wishlistCount === 1 ? "item" : "items"}`}
               title="Saved deals"
             >
-              <HeartIcon className="h-6 w-6" />
+              <HeartIcon className="h-5 w-5" />
               {wishlistCount > 0 && (
-                <span className="absolute right-1 top-1 grid h-4 min-w-[16px] place-items-center rounded-full bg-amber-400 px-1 text-[10px] font-black text-ink-950 ring-2 ring-ink-950">
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-[20px] place-items-center rounded-full bg-yn-action-dark px-1 text-xs font-bold text-yn-ink ring-2 ring-yn-inverse">
                   {wishlistCount}
                 </span>
               )}
@@ -354,7 +370,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
               <div className="relative" ref={menuRef}>
                 <button
                   onClick={() => setUserMenuOpen((prev) => !prev)}
-                  className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-1 text-left transition hover:bg-white/10 sm:py-1 sm:pl-1 sm:pr-2.5"
+                  className="flex h-11 items-center gap-2 rounded-xl border border-yn-line-inv p-1 text-left transition hover:bg-white/10 sm:pl-1 sm:pr-2.5"
                   aria-label="Account menu"
                   aria-haspopup="menu"
                   aria-expanded={userMenuOpen}
@@ -362,14 +378,14 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
                   {user?.photoURL ? (
                     <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="h-8 w-8 flex-shrink-0 rounded-lg object-cover" />
                   ) : (
-                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-black text-white">
+                    <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-lg bg-yn-action text-xs font-bold text-white">
                       {avatarInitial}
                     </span>
                   )}
                   <span className="hidden min-w-0 leading-tight md:block">
-                    <span className="block max-w-[110px] truncate text-[10px] text-ink-300">Hi, {userDisplayName}</span>
+                    <span className="block max-w-[110px] truncate text-xs text-yn-inv-muted">Hi, {userDisplayName}</span>
                     <span className="flex items-center gap-1 text-xs font-bold text-white">
-                      Account <ChevronDownIcon className="h-3 w-3 text-ink-300" />
+                      Account <ChevronDownIcon className="h-3 w-3 text-yn-inv-muted" />
                     </span>
                   </span>
                 </button>
@@ -377,15 +393,15 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
                 {userMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-ink-100 bg-white py-1.5 text-ink-800 shadow-2xl"
+                    className="absolute right-0 z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] origin-top-right animate-scale-in overflow-hidden rounded-2xl border border-yn-line bg-white py-1.5 text-yn-ink shadow-2xl"
                   >
-                    <div className="border-b border-ink-100 px-4 pb-3 pt-2">
-                      <p className="text-[11px] text-ink-400">Signed in as</p>
-                      <p className="truncate text-sm font-bold text-ink-900">{email}</p>
+                    <div className="border-b border-yn-line px-4 pb-3 pt-2">
+                      <p className="text-xs text-yn-subtle">Signed in as</p>
+                      <p className="truncate text-sm font-bold text-yn-ink">{email}</p>
                     </div>
-                    <MenuItem icon={<UserCircleIcon className="h-4 w-4 text-brand-600" />} label="Profile & settings" onClick={() => go("/profile")} />
+                    <MenuItem icon={<UserCircleIcon className="h-4 w-4 text-yn-action" />} label="Profile & settings" onClick={() => go("/profile")} />
                     <MenuItem
-                      icon={<HeartIcon className="h-4 w-4 text-rose-500" />}
+                      icon={<HeartIcon className="h-4 w-4 text-rose-600" />}
                       label={`Saved deals (${wishlistCount})`}
                       onClick={() => {
                         setUserMenuOpen(false);
@@ -394,66 +410,35 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
                     />
                     {isAdmin && (
                       <>
-                        <div className="my-1 border-t border-ink-100" />
-                        <MenuItem icon={<PlusCircleIcon className="h-4 w-4 text-brand-600" />} label="Add & manage products" onClick={() => go("/admin/products")} />
-                        <MenuItem icon={<ShieldCheckIcon className="h-4 w-4 text-brand-600" />} label="Admin dashboard" onClick={() => go("/admin/dashboard")} />
+                        <div className="my-1 border-t border-yn-line" />
+                        <MenuItem icon={<PlusCircleIcon className="h-4 w-4 text-yn-action" />} label="Add & manage products" onClick={() => go("/admin/products")} />
+                        <MenuItem icon={<ShieldCheckIcon className="h-4 w-4 text-yn-action" />} label="Admin dashboard" onClick={() => go("/admin/dashboard")} />
                       </>
                     )}
-                    <div className="my-1 border-t border-ink-100" />
-                    <MenuItem icon={<ArrowRightOnRectangleIcon className="h-4 w-4" />} label="Sign out" className="text-red-600 hover:bg-red-50" onClick={handleLogout} />
+                    <div className="my-1 border-t border-yn-line" />
+                    <MenuItem icon={<ArrowRightOnRectangleIcon className="h-4 w-4" />} label="Sign out" className="text-red-700 hover:bg-red-50" onClick={handleLogout} />
                   </div>
                 )}
               </div>
             ) : (
               <button
                 onClick={openLogin}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-ink-950 shadow-xs transition hover:bg-ink-100 active:scale-95"
+                className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-4 text-sm font-semibold text-yn-ink transition hover:bg-yn-sunken active:scale-95"
               >
-                <UserCircleIcon className="h-4 w-4 stroke-2" />
                 Sign in
               </button>
             )}
           </div>
         </div>
-
-        <div className="px-4 pb-3 sm:hidden">
-          <SearchBar {...searchProps} showCategory={false} />
-        </div>
-
-        <nav aria-label="Site sections" className="border-t border-white/[0.06] bg-ink-900/60 text-xs font-medium text-ink-200">
-          <div className="mx-auto flex w-full max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 scrollbar-none touch-scroll sm:px-6 lg:px-8">
-            {SUB_NAV_LINKS.map((item) => {
-              const base = "flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 transition";
-              if (item.external) {
-                return (
-                  <a key={item.href} href={item.href} className={`${base} font-bold text-amber-300 hover:bg-amber-400/10`}>
-                    <BookOpenIcon className="h-3.5 w-3.5" />
-                    {item.label}
-                  </a>
-                );
-              }
-              return (
-                <NavLink
-                  key={item.href}
-                  to={item.href}
-                  end={item.href === "/"}
-                  className={({ isActive }) => `${base} ${isActive ? "bg-white/10 text-white" : "hover:bg-white/5 hover:text-white"}`}
-                >
-                  {item.label}
-                </NavLink>
-              );
-            })}
-          </div>
-        </nav>
       </header>
 
       {mobileMenuOpen && (
-        <Modal onClose={closeMobileMenu} placement="left" labelledBy="mobile-menu-title" className="w-[85%] max-w-xs lg:hidden">
-          <aside className="flex h-full flex-col bg-white font-poppins text-ink-900 shadow-2xl">
-            <div className="bg-ink-950 px-4 pb-4 pt-4 text-white">
+        <Modal onClose={closeMobileMenu} placement="left" labelledBy="mobile-menu-title" className="w-[85%] max-w-xs xl:hidden">
+          <aside className="flex h-full flex-col bg-white font-poppins text-yn-ink shadow-2xl">
+            <div className="bg-yn-inverse px-4 pb-4 pt-4 text-white">
               <div className="flex items-center justify-between gap-3">
                 <BrandLogo size="sm" onClick={closeMobileMenu} />
-                <button onClick={closeMobileMenu} className="rounded-lg p-1.5 text-ink-300 transition hover:bg-white/10 hover:text-white" aria-label="Close menu">
+                <button onClick={closeMobileMenu} className="grid h-11 w-11 place-items-center rounded-full text-yn-inv-muted transition hover:bg-white/10 hover:text-white" aria-label="Close menu">
                   <XMarkIcon className="h-5 w-5" />
                 </button>
               </div>
@@ -480,11 +465,11 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
               <DrawerSection title="Yearnit">
                 {SUB_NAV_LINKS.filter((l) => l.href !== "/").map((l) =>
                   l.external ? (
-                    <a key={l.href} href={l.href} className="block rounded-xl px-3 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+                    <a key={l.href} href={l.href} className="block rounded-xl px-3 py-3 text-sm font-semibold text-yn-action hover:bg-yn-tint">
                       {l.label}
                     </a>
                   ) : (
-                    <Link key={l.href} to={l.href} onClick={closeMobileMenu} className="block rounded-xl px-3 py-2 text-sm font-medium text-ink-700 hover:bg-ink-50">
+                    <Link key={l.href} to={l.href} onClick={closeMobileMenu} className="block rounded-xl px-3 py-3 text-sm font-medium text-yn-ink hover:bg-yn-sunken">
                       {l.label}
                     </Link>
                   )
@@ -502,7 +487,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
                     <span className="flex items-center gap-2">
                       <HeartIcon className="h-4 w-4 text-rose-500" /> Saved deals
                     </span>
-                    {wishlistCount > 0 && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">{wishlistCount}</span>}
+                    {wishlistCount > 0 && <span className="rounded-full bg-yn-tint px-2 py-0.5 text-xs font-bold text-yn-action">{wishlistCount}</span>}
                   </span>
                 </DrawerItem>
                 {isLoggedIn && <DrawerItem onClick={() => go("/profile")}>Profile & settings</DrawerItem>}
@@ -510,9 +495,9 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
               </DrawerSection>
             </div>
 
-            <div className="border-t border-ink-100 bg-ink-50 p-4 pb-safe">
+            <div className="border-t border-yn-line bg-yn-sunken p-4 pb-safe">
               {isLoggedIn ? (
-                <button onClick={handleLogout} className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-50 px-3 py-2.5 text-sm font-bold text-red-600 transition hover:bg-red-100">
+                <button onClick={handleLogout} className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-50 px-3 py-3 text-sm font-bold text-red-700 transition hover:bg-red-100">
                   <ArrowRightOnRectangleIcon className="h-4 w-4" /> Sign out
                 </button>
               ) : (
@@ -521,7 +506,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
                     closeMobileMenu();
                     openLogin();
                   }}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-brand-700"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-yn-action px-3 py-3 text-sm font-semibold text-white transition hover:bg-yn-action-hover"
                 >
                   <UserCircleIcon className="h-4 w-4" /> Sign in
                 </button>
@@ -536,7 +521,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
 
 /* ───────────────────────── Small helpers ───────────────────────── */
 
-function MenuItem({ icon, label, onClick, className = "hover:bg-ink-50" }: { icon: ReactNode; label: string; onClick: () => void; className?: string }) {
+function MenuItem({ icon, label, onClick, className = "hover:bg-yn-sunken" }: { icon: ReactNode; label: string; onClick: () => void; className?: string }) {
   return (
     <button role="menuitem" onClick={onClick} className={`flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium transition ${className}`}>
       {icon}
@@ -548,7 +533,7 @@ function MenuItem({ icon, label, onClick, className = "hover:bg-ink-50" }: { ico
 function DrawerSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-ink-400">{title}</p>
+      <p className="mb-1.5 px-3 text-xs font-bold uppercase tracking-wider text-yn-muted">{title}</p>
       <div className="space-y-0.5">{children}</div>
     </div>
   );
@@ -556,7 +541,7 @@ function DrawerSection({ title, children }: { title: string; children: ReactNode
 
 function DrawerItem({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button onClick={onClick} className="block w-full rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-700 transition hover:bg-brand-50 hover:text-brand-700">
+    <button onClick={onClick} className="block w-full rounded-xl px-3 py-3 text-left text-sm font-medium text-yn-ink transition hover:bg-yn-tint hover:text-yn-action">
       {children}
     </button>
   );

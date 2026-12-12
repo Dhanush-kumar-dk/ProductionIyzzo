@@ -63,26 +63,26 @@ function FooterAnchor({ link, className }: { link: FooterLink; className: string
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-ink-950 font-poppins text-ink-300">
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6 lg:px-8">
+    <footer className="w-full bg-yn-inverse font-poppins text-yn-inv-muted">
+      <div className="mx-auto max-w-7xl px-3 pb-8 pt-10 sm:px-6 sm:pt-12 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_3fr]">
           <div className="space-y-4">
             <BrandLogo size="lg" />
-            <p className="max-w-xs text-sm leading-relaxed text-ink-300">
+            <p className="max-w-xs text-sm leading-[22px] text-yn-inv-muted">
               Independent product reviews and buyer guides for India. Named editors, public methodology, no paid rankings.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-8">
             {COLUMNS.map((col) => (
               <nav key={col.title} aria-label={col.title}>
                 <h2 className="mb-3 text-sm font-bold text-white">{col.title}</h2>
-                <ul className="space-y-2.5 text-[13px]">
+                <ul className="text-sm">
                   {col.links.map((link) => (
                     <li key={link.href + link.label}>
                       <FooterAnchor
                         link={link}
-                        className={`transition hover:text-white hover:underline underline-offset-4 ${link.strong ? "font-semibold text-amber-300" : "text-ink-300"}`}
+                        className={`inline-block py-2 transition hover:text-white hover:underline underline-offset-4 ${link.strong ? "font-semibold text-yn-action-dark" : "text-yn-inv-muted"}`}
                       />
                     </li>
                   ))}
@@ -93,8 +93,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/[0.06]">
-        <div className="mx-auto max-w-7xl space-y-2 px-4 py-6 text-center text-[11px] leading-relaxed text-ink-400 sm:px-6 lg:px-8">
+      <div className="border-t border-yn-line-inv">
+        <div className="mx-auto max-w-7xl space-y-2 px-3 py-6 text-center text-xs leading-[18px] text-yn-inv-muted sm:px-6 lg:px-8">
           <p className="mx-auto max-w-3xl">
             As an Amazon Associate, Yearnit earns from qualifying purchases. Yearnit is an independent review platform and is not
             affiliated with, endorsed by, or sponsored by Amazon.com, Inc. or Amazon Seller Services Pvt. Ltd.

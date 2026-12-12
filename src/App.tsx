@@ -159,14 +159,12 @@ function HomePage() {
 
   return (
     <SiteLayout onCategorySelect={setCategory}>
-      <div className="mx-auto w-full max-w-7xl space-y-10 px-4 pt-5 sm:space-y-12 sm:px-6 sm:pt-8 lg:px-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-3 pb-10 pt-4 sm:gap-10 sm:px-6 sm:pt-6 lg:px-8">
         <HeroBanner onExploreClick={scrollToCatalog} featured={featured} reviewCount={products.length} />
-        <div className="space-y-5">
+        <div className="flex flex-col gap-4">
           <CategoryStrip selectedCategory={categoryId} onSelectCategory={setCategory} />
           <ProductGrid products={products} categoryId={categoryId} onCategoryChange={setCategory} />
         </div>
-      </div>
-      <div className="mt-12 space-y-2">
         <TrustFeatures />
         <DealsNewsletter />
       </div>

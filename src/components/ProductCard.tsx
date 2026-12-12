@@ -8,6 +8,7 @@ import { getProductPath, DEFAULT_PRICE_AS_OF } from "../data/products";
 import type { Product } from "../data/products";
 import { calculateProductPricing } from "../utils/pricing";
 import { metaEvents, parsePriceValue } from "../utils/tracking";
+import SaveButton from "./SaveButton";
 
 export type { Product };
 
@@ -144,8 +145,7 @@ function ProductCard({ product, priority = false }: ProductCardProps) {
   const rating = typeof product.rating === "number" && product.rating > 0 ? product.rating : null;
   const reviewCount = typeof product.ratingCount === "number" && product.ratingCount > 0 ? product.ratingCount : null;
   const priceAsOf = product.priceTimestamp || DEFAULT_PRICE_AS_OF;
-  const summary = product.shortDetail || product.summary;
-  const badge = product.category || product.editorBadge;
+  const verdict = product.verdictLine || product.shortDetail || product.summary;
 
   return (
     <>
@@ -156,66 +156,57 @@ function ProductCard({ product, priority = false }: ProductCardProps) {
         onMouseLeave={() => setIsPaused(false)}
         onFocus={() => setIsPaused(true)}
         onBlur={() => setIsPaused(false)}
-        className="group relative bg-white rounded-xl sm:rounded-2xl border border-gray-200/90 shadow-2xs hover:shadow-xl hover:border-amber-300 transition-all duration-300 flex flex-col h-full overflow-hidden font-poppins cursor-pointer transform hover:-translate-y-0.5 active:scale-[0.99]"
+        className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-yn-line bg-white font-poppins shadow-xs transition duration-300 hover:-translate-y-0.5 hover:shadow-yn-lg active:scale-[0.99] motion-reduce:transform-none motion-reduce:transition-none sm:rounded-2xl"
       >
-        {/* Badge + disclosure button */}
-        <div className="absolute top-2 inset-x-2 z-20 flex items-center justify-between pointer-events-none gap-1">
-          {badge ? (
-            <span
-              className={`text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full shadow-sm truncate max-w-[75px] xs:max-w-[110px] sm:max-w-none ${product.category
-                  ? "bg-gray-950/85 backdrop-blur-sm text-white font-semibold sm:px-2.5 tracking-wide"
-                  : "bg-amber-400 text-gray-950 font-bold"
-                }`}
-            >
-              {badge}
-            </span>
-          ) : (
-            <span />
-          )}
+        {/* Image well: score badge, save heart, carousel */}
+        <div className="relative bg-yn-sunken p-2 sm:p-3">
+          <div className="absolute left-3.5 top-3.5 z-20 sm:left-5 sm:top-5">
+            {typeof product.yearnitScore === "number" ? (
+              <span
+                className="rounded-md bg-yn-ink px-1.5 py-0.5 text-[13px] font-extrabold text-white sm:rounded-lg sm:px-2 sm:text-sm"
+                title="Yearnit score out of 10"
+              >
+                {product.yearnitScore.toFixed(1)}
+                <span className="sr-only"> out of 10 Yearnit score</span>
+              </span>
+            ) : (
+              product.editorBadge && (
+                <span className="block max-w-[110px] truncate rounded-full bg-yn-ink px-2 py-0.5 text-xs font-semibold text-white sm:max-w-none">
+                  {product.editorBadge}
+                </span>
+              )
+            )}
+          </div>
+          <SaveButton product={product} className="absolute right-2 top-2 z-20 !h-11 !w-11 sm:right-3 sm:top-3" />
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowDisclosure(true);
-            }}
-            className="pointer-events-auto p-1 sm:p-1.5 rounded-full bg-white/95 hover:bg-white text-gray-500 hover:text-amber-600 shadow-md backdrop-blur-sm transition transform hover:scale-110 active:scale-95 flex-shrink-0"
-            title="Affiliate Disclosure"
-            aria-label="Affiliate disclosure info"
-            aria-haspopup="dialog"
-          >
-            <InformationCircleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          </button>
-        </div>
-
-        {/* Image carousel */}
-        <div className="relative w-full aspect-square bg-gray-50/70 overflow-hidden flex items-center justify-center">
-          {images.length > 0 ? (
-            <div
-              className="flex h-full w-full transition-transform duration-700 ease-in-out motion-reduce:transition-none"
-              style={{ transform: `translateX(-${safeIndex * 100}%)` }}
-            >
-              {images.map((url, idx) => (
-                <div key={url} className="w-full h-full flex-shrink-0 flex items-center justify-center p-2.5 sm:p-4">
-                  <img
-                    src={url}
-                    alt={idx === 0 ? product.name : `${product.name} - view ${idx + 1}`}
-                    aria-hidden={idx !== safeIndex}
-                    className="h-full w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-500"
-                    loading={priority && idx === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    draggable={false}
-                    onError={() => markBroken(url)}
-                  />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <img src={FALLBACK_IMAGE} alt="" className="h-full w-full object-contain p-2.5 sm:p-4" />
-          )}
+          <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg sm:rounded-xl md:aspect-[4/3]">
+            {images.length > 0 ? (
+              <div
+                className="flex h-full w-full transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+                style={{ transform: `translateX(-${safeIndex * 100}%)` }}
+              >
+                {images.map((url, idx) => (
+                  <div key={url} className="flex h-full w-full flex-shrink-0 items-center justify-center p-2 sm:p-3">
+                    <img
+                      src={url}
+                      alt={idx === 0 ? product.name : `${product.name} - view ${idx + 1}`}
+                      aria-hidden={idx !== safeIndex}
+                      className="h-full w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+                      loading={priority && idx === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                      draggable={false}
+                      onError={() => markBroken(url)}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <img src={FALLBACK_IMAGE} alt="" className="h-full w-full object-contain p-3" />
+            )}
+          </div>
 
           {images.length > 1 && (
-            <div className="absolute bottom-2 inset-x-0 flex justify-center items-center gap-1.5 z-10">
+            <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-1.5 sm:bottom-4">
               {images.map((url, idx) => (
                 <button
                   key={url}
@@ -224,8 +215,9 @@ function ProductCard({ product, priority = false }: ProductCardProps) {
                     e.stopPropagation();
                     setActiveIndex(idx);
                   }}
-                  className={`h-1 sm:h-1.5 rounded-full transition-all duration-300 ${safeIndex === idx ? "bg-amber-500 w-3.5 sm:w-4 shadow-sm" : "bg-gray-300/80 hover:bg-gray-400 w-1 sm:w-1.5"
-                    }`}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    safeIndex === idx ? "w-4 bg-yn-action" : "w-1.5 bg-yn-control/60 hover:bg-yn-control"
+                  }`}
                   aria-label={`Show image ${idx + 1} of ${images.length}`}
                   aria-current={safeIndex === idx}
                 />
@@ -235,77 +227,93 @@ function ProductCard({ product, priority = false }: ProductCardProps) {
         </div>
 
         {/* Content */}
-        <div className="p-2.5 sm:p-4 flex flex-col flex-1 justify-between bg-white">
-          <div>
-            <h3 className="text-xs sm:text-sm font-bold text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug mb-1 min-h-[2rem] sm:min-h-[2.5rem]">
-              <Link
-                to={productPath}
-                state={{ product }}
-                onClick={(e: MouseEvent) => e.stopPropagation()}
-                className="text-inherit hover:text-blue-600 no-underline"
+        <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:p-4">
+          {product.category && (
+            <p className="hidden truncate text-xs font-bold uppercase tracking-[0.06em] text-yn-muted xs:block">{product.category}</p>
+          )}
+
+          <h3 className="line-clamp-3 text-sm font-semibold leading-5 text-yn-ink sm:line-clamp-2 sm:text-[15px] sm:leading-[22px]">
+            <Link
+              to={productPath}
+              state={{ product }}
+              onClick={(e: MouseEvent) => e.stopPropagation()}
+              className="text-inherit no-underline hover:text-yn-link"
+            >
+              {product.name}
+            </Link>
+          </h3>
+
+          {rating !== null && (
+            <div className="flex flex-wrap items-center gap-1">
+              <div
+                className="flex items-center"
+                role="img"
+                aria-label={`Rated ${rating.toFixed(1)} out of 5${reviewCount ? ` from ${reviewCount} reviews` : ""}`}
               >
-                {product.name}
-              </Link>
-            </h3>
-
-            {rating !== null && (
-              <div className="flex items-center gap-1 mb-1.5 flex-wrap">
-                <div
-                  className="flex items-center"
-                  role="img"
-                  aria-label={`Rated ${rating.toFixed(1)} out of 5${reviewCount ? ` from ${reviewCount} reviews` : ""}`}
-                >
-                  {Array.from({ length: 5 }, (_, i) => (
-                    <svg
-                      key={i}
-                      aria-hidden="true"
-                      viewBox="0 0 20 20"
-                      className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${i < Math.floor(rating)
-                          ? "fill-[#FFA41C]"
-                          : i < rating
-                            ? "fill-[#FFA41C]/60"
-                            : "fill-gray-200"
-                        }`}
-                    >
-                      <path d={STAR_PATH} />
-                    </svg>
-                  ))}
-                </div>
-                <span aria-hidden="true" className="font-bold text-gray-900 text-[11px] sm:text-xs">
-                  {rating.toFixed(1)}
-                </span>
-                {reviewCount !== null && (
-                  <span aria-hidden="true" className="text-[10px] sm:text-[11px] text-gray-400">
-                    ({formatCount(reviewCount)})
-                  </span>
-                )}
+                {Array.from({ length: 5 }, (_, i) => (
+                  <svg
+                    key={i}
+                    aria-hidden="true"
+                    viewBox="0 0 20 20"
+                    className={`h-3.5 w-3.5 ${
+                      i < Math.floor(rating) ? "fill-yn-star" : i < rating ? "fill-yn-star/60" : "fill-yn-line"
+                    }`}
+                  >
+                    <path d={STAR_PATH} />
+                  </svg>
+                ))}
               </div>
-            )}
+              <span aria-hidden="true" className="text-xs font-bold text-yn-ink">
+                {rating.toFixed(1)}
+              </span>
+              {reviewCount !== null && (
+                <span aria-hidden="true" className="text-xs text-yn-subtle">
+                  ({formatCount(reviewCount)})
+                </span>
+              )}
+            </div>
+          )}
 
-            {summary && (
-              <p className="text-[11px] text-gray-500 line-clamp-2 leading-relaxed mb-2.5 hidden xs:block">{summary}</p>
-            )}
-          </div>
+          {verdict && (
+            <div className="hidden xs:block">
+              <p className="line-clamp-2 text-[13px] leading-5 text-yn-muted">{verdict}</p>
+            </div>
+          )}
 
-          <div>
+          <div className="mt-auto pt-1.5">
             {pricing.formattedPrice && (
-              <div className="mb-2">
-                <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-sm sm:text-lg font-black text-gray-950 tracking-tight">{pricing.formattedPrice}</span>
+              <>
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span className="text-[17px] font-extrabold tracking-[-0.01em] text-yn-ink sm:text-lg">{pricing.formattedPrice}</span>
                   {pricing.formattedMrp && (
-                    <span className="text-[10px] sm:text-xs text-gray-400 line-through">
+                    <s className="text-xs text-yn-subtle">
                       <span className="sr-only">MRP </span>
                       {pricing.formattedMrp}
-                    </span>
+                    </s>
                   )}
                   {pricing.discountPercent && (
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                      {pricing.discountPercent}% off
+                    <span className="rounded-md bg-yn-success-bg px-1.5 text-xs font-bold leading-5 text-yn-success">
+                      ↓ {pricing.discountPercent}%<span className="sr-only"> off MRP</span>
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] text-gray-400 mt-0.5 leading-tight">Price as of {priceAsOf}</p>
-              </div>
+                <p className="mt-0.5 flex items-center gap-1 text-xs leading-[18px] text-yn-subtle">
+                  <span className="min-w-0 truncate">Price as of {priceAsOf}</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowDisclosure(true);
+                    }}
+                    className="-m-1.5 flex-shrink-0 rounded-full p-1.5 text-yn-subtle transition hover:text-yn-ink"
+                    title="Affiliate disclosure"
+                    aria-label="Affiliate disclosure info"
+                    aria-haspopup="dialog"
+                  >
+                    <InformationCircleIcon className="h-4 w-4" />
+                  </button>
+                </p>
+              </>
             )}
 
             <a
@@ -313,12 +321,15 @@ function ProductCard({ product, priority = false }: ProductCardProps) {
               target="_blank"
               rel="sponsored nofollow noopener"
               onClick={handleAmazonClick}
-              className="w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-2.5 sm:px-4 min-h-[38px] sm:min-h-[42px] bg-[#FFD814] hover:bg-[#F7CA00] active:bg-[#F2BC00] text-gray-950 font-bold text-xs sm:text-sm rounded-xl shadow-xs hover:shadow-md transition transform active:scale-95 no-underline border border-[#FCD200]"
+              className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-amazon-border bg-amazon px-2 text-center text-[13px] font-semibold leading-tight text-yn-ink no-underline transition hover:bg-amazon-hover active:bg-amazon-active sm:px-4 sm:text-sm"
               title="Check current price on Amazon.in"
             >
-              <span>Check price on Amazon</span>
+              <span>
+                <span className="lg:hidden">View on Amazon</span>
+                <span className="hidden lg:inline">Check price on Amazon</span>
+              </span>
               <span className="sr-only">(opens in a new tab)</span>
-              <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-950 stroke-2 flex-shrink-0" />
+              <ArrowTopRightOnSquareIcon className="hidden h-4 w-4 flex-shrink-0 stroke-2 xs:block" aria-hidden="true" />
             </a>
           </div>
         </div>
