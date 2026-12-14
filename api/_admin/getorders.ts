@@ -1,12 +1,12 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { applyRateLimit } from "./_ratelimit.js";
+import { applyRateLimit } from "../_ratelimit.js";
 import {
   SUPABASE_URL,
   SUPABASE_SERVICE_KEY,
   setCors,
   requireAdminRequest,
-} from "./_adminAuth.js";
-import { loadTrackingUserMap } from "./_trackingUsers.js";
+} from "../_adminAuth.js";
+import { loadTrackingUserMap } from "../_trackingUsers.js";
 
 interface RawOrderRow {
   id: string | number;

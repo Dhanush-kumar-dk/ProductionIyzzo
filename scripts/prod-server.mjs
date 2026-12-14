@@ -22,13 +22,18 @@ const PORT = process.env.PORT || 3000;
 const MAX_BODY_BYTES = 6 * 1024 * 1024; // matches the largest upload we accept (base64 image)
 
 // Same short-path rewrites as vercel.json, so both deployments expose the same URLs.
+// Values are "route" or "route?extra=query" (merged into the request's query).
 const API_REWRITES = {
-  "/check-admin": "check-admin",
-  "/sendorderdata": "sendorderdata",
-  "/getorders": "getorders",
-  "/syncjoins": "syncjoins",
   "/api/lead": "leads",
+  "/api/avatar": "account?action=avatar",
 };
+for (const action of ["check-admin", "getorders", "sendorderdata", "syncjoins"]) {
+  API_REWRITES[`/${action}`] = `admin?action=${action}`;
+  API_REWRITES[`/api/${action}`] = `admin?action=${action}`;
+}
+for (const action of ["tracking-id", "alert-subscribe", "visit"]) {
+  API_REWRITES[`/api/${action}`] = `site?action=${action}`;
+}
 
 function sendJson(res, status, data) {
   if (res.headersSent) return;
@@ -105,7 +110,9 @@ const server = http.createServer(async (req, res) => {
   // 2. API Routes (/api/:route, plus the vercel.json short aliases)
   const rewritten = API_REWRITES[pathname];
   if (rewritten || pathname.startsWith("/api/")) {
-    const routeName = rewritten || pathname.slice(5).replace(/\.js$/, "").replace(/\/+$/, "");
+    const [rewrittenRoute, rewrittenQuery] = (rewritten || "").split("?");
+    for (const [k, v] of new URLSearchParams(rewrittenQuery || "")) url.searchParams.set(k, v);
+    const routeName = rewrittenRoute || pathname.slice(5).replace(/\.js$/, "").replace(/\/+$/, "");
     // Only plain route names: "_"-prefixed files are shared helpers, never endpoints.
     const handler = /^[a-z][a-z0-9-]*$/i.test(routeName) ? await getApiHandler(routeName) : null;
     if (!handler) {

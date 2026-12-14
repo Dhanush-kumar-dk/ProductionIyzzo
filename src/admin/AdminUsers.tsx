@@ -1,107 +1,61 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { auth } from "../firebase";
-import { API_BASE_URL, DEFAULT_PARTNER_TAG } from "../config/api";
 import { useRequireAdmin } from "../hooks/useRequireAdmin";
+import { useLiveAdminData, formatINR, timeAgo, type AdminUserRow } from "./adminApi";
 import {
   HomeIcon,
   ArrowLeftIcon,
-  UserCircleIcon,
+  ArrowPathIcon,
   CheckIcon,
   ClipboardDocumentIcon,
+  MagnifyingGlassIcon,
 } from "@heroicons/react/24/solid";
 
-interface PlatformUser {
-  id?: string;
-  email: string;
-  trackingid?: string;
-  trackingId?: string;
-  orders?: number;
-  revenue?: number;
-  fees?: number;
-  role?: string;
-}
-
-// Comprehensive initial affiliates list
-const INITIAL_USERS: PlatformUser[] = [
-  {
-    email: "admin@affiliatepulse.io",
-    trackingid: "z8pqz_l1jv-21",
-    orders: 3,
-    revenue: 72996.0,
-    fees: 1549.83,
-    role: "Super Administrator",
-  },
-  {
-    email: "creator@yearnit.in",
-    trackingid: DEFAULT_PARTNER_TAG,
-    orders: 6,
-    revenue: 41299.0,
-    fees: 2890.93,
-    role: "Verified Creator",
-  },
-  {
-    email: "affiliate@creatornetwork.io",
-    trackingid: "dk29112306-21",
-    orders: 4,
-    revenue: 12154.0,
-    fees: 850.78,
-    role: "Associate Partner",
-  },
-];
-
+/**
+ * Every user who has signed in to yearnit.in, with their unique ID (YN-001 ...), their own
+ * Amazon tracking ID, sign-in history, and the orders/commission credited to that ID.
+ * Live: reloads every 15 s from /api/admin?action=users (public.tracking_ids + orders).
+ */
 const AdminUsers = () => {
   const { isAdmin } = useRequireAdmin();
-  const [users, setUsers] = useState<PlatformUser[]>(INITIAL_USERS);
-  const [loading, setLoading] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const navigate = useNavigate();
+  const [copied, setCopied] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    if (isAdmin) {
-      const fetchUsers = async () => {
-        setLoading(true);
-        try {
-          const token = await auth.currentUser?.getIdToken();
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 4000);
+  const { data, error, loading, updatedAt, refresh } = useLiveAdminData<{ users: AdminUserRow[] }>(
+    "users",
+    {},
+    15_000
+  );
+  const users = useMemo(() => data?.users ?? [], [data]);
 
-          const response = await fetch(`${API_BASE_URL}/getusers`, {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token || "admin"}`,
-            },
-            credentials: "include",
-            signal: controller.signal,
-          });
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter(
+      (u) =>
+        u.uniqueNo.toLowerCase().includes(q) ||
+        u.trackingId.toLowerCase().includes(q) ||
+        (u.email || "").toLowerCase().includes(q)
+    );
+  }, [users, query]);
 
-          clearTimeout(timeoutId);
+  const totals = useMemo(() => {
+    const dayAgo = Date.now() - 86_400_000;
+    return {
+      activeToday: users.filter((u) => u.lastLogin && new Date(u.lastLogin).getTime() > dayAgo).length,
+      orders: users.reduce((s, u) => s + u.orders, 0),
+      commission: users.reduce((s, u) => s + u.commission, 0),
+    };
+  }, [users]);
 
-          if (response.ok) {
-            const data = await response.json();
-            if (Array.isArray(data) && data.length > 0) {
-              setUsers(data);
-              return;
-            }
-          }
-        } catch {
-          // Backend offline; keep INITIAL_USERS
-        } finally {
-          setLoading(false);
-        }
-      };
-
-      fetchUsers();
-    }
-  }, [isAdmin]);
-
-  const handleCopyTag = async (tag: string) => {
+  const copy = async (text: string) => {
     try {
-      await navigator.clipboard.writeText(tag);
-      setCopiedId(tag);
-      setTimeout(() => setCopiedId(null), 2000);
+      await navigator.clipboard.writeText(text);
+      setCopied(text);
+      setTimeout(() => setCopied(null), 2000);
     } catch {
-      // Fallback
+      // clipboard blocked
     }
   };
 
@@ -112,12 +66,27 @@ const AdminUsers = () => {
       </div>
     );
   }
-
   if (!isAdmin) return null;
+
+  const CopyTag = ({ tag }: { tag: string }) => (
+    <span className="inline-flex items-center gap-1.5 bg-yn-sunken px-2 py-0.5 rounded-lg border border-yn-line">
+      <span className="font-mono text-yn-ink font-bold">{tag}</span>
+      <button onClick={() => copy(tag)} className="text-yn-subtle hover:text-yn-ink p-0.5" title="Copy tracking ID">
+        {copied === tag ? <CheckIcon className="w-3.5 h-3.5 text-emerald-600" /> : <ClipboardDocumentIcon className="w-3.5 h-3.5" />}
+      </button>
+    </span>
+  );
+
+  const emptyText = error
+    ? error
+    : loading && !data
+      ? "Loading users…"
+      : users.length === 0
+        ? "No one has signed in yet. Users appear here, with their unique ID, the moment they sign in."
+        : "No users match your search.";
 
   return (
     <div className="min-h-screen bg-yn-page text-gray-900 font-poppins">
-      {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -130,154 +99,138 @@ const AdminUsers = () => {
             </button>
             <button
               onClick={() => navigate("/")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition hidden sm:inline-flex"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition"
             >
               <HomeIcon className="w-4 h-4 text-gray-500" />
               <span>Storefront</span>
             </button>
           </div>
+          <button
+            onClick={refresh}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold transition"
+            title="Refresh now"
+          >
+            <ArrowPathIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
         </div>
       </header>
 
-      {/* Main Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-            Registered Affiliates & Partner Tags
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            Manage associate tracking IDs, attribution tags, and commission performance per member.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Users & Tracking IDs</h1>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1 flex items-center gap-1.5">
+              <span className={`w-2 h-2 rounded-full ${error ? "bg-rose-500" : "bg-emerald-500 animate-pulse"}`} />
+              {error
+                ? "Live data unavailable"
+                : updatedAt
+                  ? `Live · updated ${updatedAt.toLocaleTimeString("en-IN")} · refreshes every 15 s`
+                  : "Loading live data…"}
+            </p>
+          </div>
+          <label className="relative w-full sm:w-72">
+            <span className="sr-only">Search users</span>
+            <MagnifyingGlassIcon className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search YN-001, email or tracking ID"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-yn-ink/20"
+            />
+          </label>
         </div>
 
-        {/* Mobile Users Card View (Visible only on mobile screens < sm) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            ["Signed-in users", users.length.toLocaleString()],
+            ["Active in last 24 h", totals.activeToday.toLocaleString()],
+            ["Orders credited", totals.orders.toLocaleString()],
+            ["Commission credited", formatINR(totals.commission)],
+          ].map(([label, value]) => (
+            <div key={label} className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+              <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">{label}</p>
+              <p className="text-xl font-black text-gray-900 mt-1">{data ? value : "—"}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Mobile cards */}
         <div className="sm:hidden space-y-3">
-          {loading ? (
-            <div className="bg-white rounded-2xl p-6 text-center text-gray-400 font-medium border border-gray-100">
-              Loading users list...
+          {filtered.length === 0 ? (
+            <div className={`bg-white rounded-2xl p-6 text-center text-sm font-medium border border-gray-100 ${error ? "text-rose-600" : "text-gray-400"}`}>
+              {emptyText}
             </div>
           ) : (
-            users.map((u, i) => {
-              const tag = u.trackingid || u.trackingId || DEFAULT_PARTNER_TAG;
-              return (
-                <div key={i} className="bg-white rounded-2xl p-4 border border-gray-200 shadow-2xs space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-full bg-yn-sunken text-yn-ink flex items-center justify-center font-bold text-xs flex-shrink-0">
-                        <UserCircleIcon className="w-5 h-5" />
-                      </div>
-                      <span className="font-semibold text-xs text-gray-900 truncate">{u.email}</span>
-                    </div>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-yn-sunken text-yn-ink border border-yn-line flex-shrink-0">
-                      {u.role || "Affiliate Partner"}
-                    </span>
+            filtered.map((u) => (
+              <div key={u.uniqueNo} className="bg-white rounded-2xl p-4 border border-gray-200 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-black text-yn-ink">{u.uniqueNo}</span>
+                  <span className="text-gray-500">last seen {timeAgo(u.lastLogin)}</span>
+                </div>
+                <p className="font-semibold text-gray-900 break-all">{u.email || "—"}</p>
+                <CopyTag tag={u.trackingId} />
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-gray-100 text-center">
+                  <div>
+                    <span className="text-[10px] text-gray-400 block">Sign-ins</span>
+                    <span className="font-bold">{u.loginCount}</span>
                   </div>
-
-                  <div className="flex items-center justify-between pt-1 border-t border-gray-100 text-xs">
-                    <span className="text-gray-500 text-[11px]">Partner Tag:</span>
-                    <div className="inline-flex items-center gap-1.5 bg-yn-sunken px-2 py-0.5 rounded-lg border border-yn-line">
-                      <span className="font-mono text-yn-ink font-bold text-xs">{tag}</span>
-                      <button
-                        onClick={() => handleCopyTag(tag)}
-                        className="text-yn-subtle hover:text-yn-ink p-0.5"
-                        title="Copy partner tag"
-                      >
-                        {copiedId === tag ? (
-                          <CheckIcon className="w-3.5 h-3.5 text-emerald-600" />
-                        ) : (
-                          <ClipboardDocumentIcon className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
+                  <div>
+                    <span className="text-[10px] text-gray-400 block">Orders</span>
+                    <span className="font-bold">{u.orders}</span>
                   </div>
-
-                  <div className="grid grid-cols-3 gap-2 pt-1 border-t border-gray-100 text-center">
-                    <div>
-                      <span className="text-[10px] text-gray-400 block">Orders</span>
-                      <span className="font-bold text-xs text-gray-900">{u.orders ?? 4}</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-gray-400 block">Gross Sales</span>
-                      <span className="font-extrabold text-xs text-gray-900">₹{(u.revenue ?? 24500).toLocaleString("en-IN")}</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-gray-400 block">Commission</span>
-                      <span className="font-extrabold text-xs text-emerald-600">₹{(u.fees ?? 1715).toLocaleString("en-IN")}</span>
-                    </div>
+                  <div>
+                    <span className="text-[10px] text-gray-400 block">Commission</span>
+                    <span className="font-extrabold text-emerald-600">{formatINR(u.commission)}</span>
                   </div>
                 </div>
-              );
-            })
+              </div>
+            ))
           )}
         </div>
 
-        {/* Users Table (Desktop & Tablet) */}
+        {/* Table */}
         <div className="hidden sm:block bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-bold uppercase tracking-wider">
                 <tr>
-                  <th className="py-3.5 px-4">Affiliate Email</th>
-                  <th className="py-3.5 px-4">Assigned Partner Tag</th>
-                  <th className="py-3.5 px-4">Role</th>
-                  <th className="py-3.5 px-4 text-right">Orders Generated</th>
-                  <th className="py-3.5 px-4 text-right">Gross Sales</th>
-                  <th className="py-3.5 px-4 text-right">Attributed Fees</th>
+                  <th className="py-3.5 px-4">Unique ID</th>
+                  <th className="py-3.5 px-4">Email</th>
+                  <th className="py-3.5 px-4">Tracking ID</th>
+                  <th className="py-3.5 px-4">First sign-in</th>
+                  <th className="py-3.5 px-4">Last sign-in</th>
+                  <th className="py-3.5 px-4 text-right">Sign-ins</th>
+                  <th className="py-3.5 px-4 text-right">Orders</th>
+                  <th className="py-3.5 px-4 text-right">Sales</th>
+                  <th className="py-3.5 px-4 text-right">Commission</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {loading ? (
+                {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-gray-400 font-medium">
-                      Loading users list...
+                    <td colSpan={9} className={`py-12 text-center font-medium ${error ? "text-rose-600" : "text-gray-400"}`}>
+                      {emptyText}
                     </td>
                   </tr>
                 ) : (
-                  users.map((u, i) => {
-                    const tag = u.trackingid || u.trackingId || DEFAULT_PARTNER_TAG;
-                    return (
-                      <tr key={i} className="hover:bg-gray-50/60 transition">
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-yn-sunken text-yn-ink flex items-center justify-center font-bold text-xs flex-shrink-0">
-                              <UserCircleIcon className="w-5 h-5" />
-                            </div>
-                            <span className="font-semibold text-gray-900">{u.email}</span>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <div className="inline-flex items-center gap-1.5 bg-yn-sunken px-2.5 py-1 rounded-lg border border-yn-line">
-                            <span className="font-mono text-yn-ink font-bold">{tag}</span>
-                            <button
-                              onClick={() => handleCopyTag(tag)}
-                              className="text-yn-subtle hover:text-yn-ink p-0.5"
-                              title="Copy partner tag"
-                            >
-                              {copiedId === tag ? (
-                                <CheckIcon className="w-3.5 h-3.5 text-emerald-600" />
-                              ) : (
-                                <ClipboardDocumentIcon className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-yn-sunken text-yn-ink border border-yn-line">
-                            {u.role || "Affiliate Partner"}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-right font-bold text-gray-800">
-                          {u.orders ?? 4}
-                        </td>
-                        <td className="py-3.5 px-4 text-right font-extrabold text-gray-900">
-                          ₹{(u.revenue ?? 24500).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                        </td>
-                        <td className="py-3.5 px-4 text-right font-extrabold text-emerald-600">
-                          ₹{(u.fees ?? 1715).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                        </td>
-                      </tr>
-                    );
-                  })
+                  filtered.map((u) => (
+                    <tr key={u.uniqueNo} className="hover:bg-gray-50/60 transition">
+                      <td className="py-3 px-4 font-mono font-black text-yn-ink">{u.uniqueNo}</td>
+                      <td className="py-3 px-4 font-semibold text-gray-900">{u.email || "—"}</td>
+                      <td className="py-3 px-4"><CopyTag tag={u.trackingId} /></td>
+                      <td className="py-3 px-4 text-gray-600" title={u.firstLogin ? new Date(u.firstLogin).toLocaleString("en-IN") : ""}>
+                        {u.firstLogin ? new Date(u.firstLogin).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
+                      </td>
+                      <td className="py-3 px-4 text-gray-600" title={u.lastLogin ? new Date(u.lastLogin).toLocaleString("en-IN") : ""}>
+                        {timeAgo(u.lastLogin)}
+                      </td>
+                      <td className="py-3 px-4 text-right font-bold text-gray-800">{u.loginCount}</td>
+                      <td className="py-3 px-4 text-right font-bold text-gray-800">{u.orders}</td>
+                      <td className="py-3 px-4 text-right font-extrabold text-gray-900">{formatINR(u.revenue)}</td>
+                      <td className="py-3 px-4 text-right font-extrabold text-emerald-600">{formatINR(u.commission)}</td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>

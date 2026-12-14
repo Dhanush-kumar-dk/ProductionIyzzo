@@ -4,9 +4,8 @@ import { firestore } from "../firestore";
 import { doc, deleteDoc } from "firebase/firestore";
 import { supabase, supabaseUrl, supabaseKey } from "../supabase";
 import { useRequireAdmin } from "../hooks/useRequireAdmin";
-import { DEFAULT_PARTNER_TAG } from "../config/api";
-import { getViewerSummary } from "../utils/visitorAnalytics";
 import DailyViewersChart from "./DailyViewersChart";
+import { useLiveAdminData, formatINR, type AdminStats } from "./adminApi";
 import {
   Product,
   getAllCatalogProducts,
@@ -56,7 +55,8 @@ const AdminDashboard = () => {
     text: string;
     undoId?: string;
   } | null>(null);
-  const [viewerSummary, setViewerSummary] = useState(() => getViewerSummary(30));
+  // Live numbers from Supabase (orders, users, visitors, alerts), refreshed every 15 s.
+  const { data: stats, error: statsError, updatedAt: statsUpdatedAt } = useLiveAdminData<AdminStats>("stats", { days: 30 });
 
   const navigate = useNavigate();
 
@@ -70,14 +70,9 @@ const AdminDashboard = () => {
     refreshCatalog();
     syncProductsFromSupabase();
     const handleUpdate = () => refreshCatalog();
-    const handleViewerUpdate = () => setViewerSummary(getViewerSummary(30));
 
     window.addEventListener("catalogUpdated", handleUpdate);
-    window.addEventListener("viewerStatsUpdated", handleViewerUpdate);
-    return () => {
-      window.removeEventListener("catalogUpdated", handleUpdate);
-      window.removeEventListener("viewerStatsUpdated", handleViewerUpdate);
-    };
+    return () => window.removeEventListener("catalogUpdated", handleUpdate);
   }, []);
 
   const filteredProducts = useMemo(() => {
@@ -312,13 +307,25 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        {/* Overview KPI Cards */}
+        {/* Overview KPI Cards: live from Supabase */}
+        <div className="flex flex-wrap items-center justify-between gap-2 -mb-2 text-[11px] text-gray-500">
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <span className={`w-2 h-2 rounded-full ${statsError ? "bg-rose-500" : "bg-emerald-500 animate-pulse"}`} />
+            {statsError
+              ? statsError
+              : statsUpdatedAt
+                ? `Live data · updated ${statsUpdatedAt.toLocaleTimeString("en-IN")} · refreshes every 15 s`
+                : "Loading live data…"}
+          </span>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Sales</p>
-              <h3 className="text-2xl font-black text-gray-900 mt-1">₹84,240</h3>
-              <p className="text-[11px] text-emerald-600 font-semibold mt-1">↑ +14.2% this month</p>
+              <h3 className="text-2xl font-black text-gray-900 mt-1">{stats ? formatINR(stats.orders.revenue) : "—"}</h3>
+              <p className="text-[11px] text-gray-500 font-semibold mt-1">
+                {stats ? `${stats.orders.count.toLocaleString()} orders · ${formatINR(stats.orders.month_revenue)} this month` : " "}
+              </p>
             </div>
             <div className="w-12 h-12 bg-yn-sunken text-yn-ink rounded-2xl flex items-center justify-center flex-shrink-0">
               <BanknotesIcon className="w-6 h-6" />
@@ -327,9 +334,15 @@ const AdminDashboard = () => {
 
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Commission Fees</p>
-              <h3 className="text-2xl font-black text-emerald-600 mt-1">₹5,896</h3>
-              <p className="text-[11px] text-emerald-600 font-semibold mt-1">~7.0% effective fee rate</p>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Commission Earned</p>
+              <h3 className="text-2xl font-black text-emerald-600 mt-1">{stats ? formatINR(stats.orders.fees) : "—"}</h3>
+              <p className="text-[11px] text-emerald-600 font-semibold mt-1">
+                {stats
+                  ? stats.orders.revenue > 0
+                    ? `${((stats.orders.fees / stats.orders.revenue) * 100).toFixed(1)}% of sales · ${formatINR(stats.orders.month_fees)} this month`
+                    : "No orders uploaded yet"
+                  : " "}
+              </p>
             </div>
             <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center flex-shrink-0">
               <ChartBarIcon className="w-6 h-6" />
@@ -338,19 +351,38 @@ const AdminDashboard = () => {
 
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Viewers</p>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Visitors (30 days)</p>
               <h3 className="text-2xl font-black text-yn-ink mt-1">
-                {viewerSummary.totalUniqueViewers.toLocaleString()}
+                {stats ? stats.visitors.range_unique.toLocaleString() : "—"}
               </h3>
               <p className="text-[11px] text-yn-ink font-semibold mt-1 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {viewerSummary.todayUniqueViewers} today • Live
+                {stats ? `${stats.visitors.today} today · ${stats.visitors.active_now} online now` : " "}
               </p>
             </div>
             <div className="w-12 h-12 bg-yn-sunken text-yn-ink rounded-2xl flex items-center justify-center flex-shrink-0">
               <EyeIcon className="w-6 h-6" />
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => navigate("/admin/users")}
+            className="text-left bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center justify-between hover:border-gray-300 transition"
+          >
+            <div>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Signed-in Users</p>
+              <h3 className="text-2xl font-black text-gray-900 mt-1">{stats ? stats.users.total.toLocaleString() : "—"}</h3>
+              <p className="text-[11px] text-gray-500 font-semibold mt-1">
+                {stats
+                  ? `${stats.users.new_today} new · ${stats.users.active_today} active today · ${stats.users.ids_free} IDs free`
+                  : " "}
+              </p>
+            </div>
+            <div className="w-12 h-12 bg-yn-sunken text-yn-ink rounded-2xl flex items-center justify-center flex-shrink-0">
+              <UserGroupIcon className="w-6 h-6" />
+            </div>
+          </button>
 
           <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
@@ -362,19 +394,6 @@ const AdminDashboard = () => {
             </div>
             <div className="w-12 h-12 bg-yn-sunken text-yn-ink rounded-2xl flex items-center justify-center flex-shrink-0">
               <CubeIcon className="w-6 h-6" />
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Active Partner Tag</p>
-              <h3 className="text-sm font-extrabold text-yn-ink mt-1 truncate max-w-[130px]">
-                {DEFAULT_PARTNER_TAG}
-              </h3>
-              <p className="text-[11px] text-yn-ink font-semibold mt-1">PA-API / Creators Active</p>
-            </div>
-            <div className="w-12 h-12 bg-yn-sunken text-yn-ink rounded-2xl flex items-center justify-center flex-shrink-0">
-              <ShieldCheckIcon className="w-6 h-6" />
             </div>
           </div>
         </div>

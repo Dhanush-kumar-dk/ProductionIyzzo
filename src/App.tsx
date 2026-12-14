@@ -168,7 +168,7 @@ function HomePage() {
     <SiteLayout onCategorySelect={setCategory}>
       <div className="mx-auto flex w-full max-w-none flex-col gap-8 px-3 pb-12 pt-4 sm:gap-10 sm:px-6 sm:pt-6 lg:px-8">
         <div className="flex flex-col gap-4">
-          <HeroBanner onExploreClick={scrollToCatalog} picks={heroPicks} reviewCount={products.length} />
+          <HeroBanner onExploreClick={scrollToCatalog} picks={heroPicks} />
           <ValueStrip />
         </div>
         <div className="flex flex-col gap-5">

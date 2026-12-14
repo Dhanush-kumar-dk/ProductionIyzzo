@@ -1,21 +1,19 @@
 import { Link } from "react-router-dom";
 import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import type { Product } from "../data/products";
-import { DEFAULT_LAST_UPDATED } from "../data/products";
 import HeroShowcase3D from "./HeroShowcase3D";
 
 interface HeroBannerProps {
   onExploreClick: () => void;
   /** Top-scored products (best first), shown in the interactive 3D showcase */
   picks: Product[];
-  reviewCount: number;
 }
 
 /**
  * Minimal storefront hero: big calm headline, one black call to action,
  * and the top picks in an interactive 3D stack (see HeroShowcase3D).
  */
-export default function HeroBanner({ onExploreClick, picks, reviewCount }: HeroBannerProps) {
+export default function HeroBanner({ onExploreClick, picks }: HeroBannerProps) {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden rounded-3xl bg-yn-sunken text-yn-ink">
       <div className="grid items-center gap-10 px-6 py-12 sm:px-10 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:px-16 lg:py-20">
@@ -51,25 +49,10 @@ export default function HeroBanner({ onExploreClick, picks, reviewCount }: HeroB
               How we test
             </Link>
           </div>
-
-          <dl className="mt-2 grid grid-cols-3 gap-4 border-t border-yn-line pt-6 sm:flex sm:gap-x-10">
-            <Stat value={`${reviewCount}+`} label="Products reviewed" />
-            <Stat value="0" label="Sponsored rankings" />
-            <Stat value={DEFAULT_LAST_UPDATED.replace(/\s\d{4}$/, "")} label="Prices checked" />
-          </dl>
         </div>
 
         {picks.length > 0 && <HeroShowcase3D picks={picks} />}
       </div>
     </section>
-  );
-}
-
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <div className="flex flex-col-reverse">
-      <dt className="mt-1 text-xs uppercase tracking-label text-yn-subtle">{label}</dt>
-      <dd className="whitespace-nowrap text-xl font-semibold tracking-tight">{value}</dd>
-    </div>
   );
 }

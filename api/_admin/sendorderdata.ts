@@ -1,7 +1,7 @@
 import type { VercelResponse } from "@vercel/node";
-import { withGateway, type GatewayRequest } from "./_gateway.js";
-import { SUPABASE_URL, SUPABASE_SERVICE_KEY } from "./_adminAuth.js";
-import { loadTrackingUserMap } from "./_trackingUsers.js";
+import { withGateway, type GatewayRequest } from "../_gateway.js";
+import { SUPABASE_URL, SUPABASE_SERVICE_KEY } from "../_adminAuth.js";
+import { loadTrackingUserMap } from "../_trackingUsers.js";
 
 interface IncomingOrder {
   tracking_id?: string;

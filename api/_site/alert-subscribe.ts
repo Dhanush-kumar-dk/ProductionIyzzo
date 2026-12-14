@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createHash } from "node:crypto";
-import { applyRateLimit, getClientIp } from "./_ratelimit.js";
-import { sbFetch } from "./_supabase.js";
+import { applyRateLimit, getClientIp } from "../_ratelimit.js";
+import { sbFetch } from "../_supabase.js";
 
 /**
  * POST /api/alert-subscribe  { email, category, website? }

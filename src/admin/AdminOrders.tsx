@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
-import { API_BASE_URL, DEFAULT_PARTNER_TAG } from "../config/api";
+import { API_BASE_URL } from "../config/api";
 import { useRequireAdmin } from "../hooks/useRequireAdmin";
 import {
   HomeIcon,
@@ -32,99 +32,10 @@ interface Order {
   direct_sale: string;
 }
 
-// Fallback sample orders shown only if the database has no imported orders yet
-const SAMPLE_ORDERS: Order[] = [
-  {
-    id: 1,
-    email: "dhanushkumark62@gmail.com",
-    tracking_id: DEFAULT_PARTNER_TAG,
-    item_name: "boAt Airdopes 141 Bluetooth Truly Wireless in Ear Earbuds",
-    category: "Wireless Accessories",
-    asin: "B09N3ZNHTY",
-    seller: "Appario Retail",
-    date: "2026-11-10",
-    price: 999.0,
-    items_shipped: 3,
-    returns: 0,
-    revenue: 2997.0,
-    fees: 149.85,
-    device_type: "Mobile Phone",
-    direct_sale: "Y",
-  },
-  {
-    id: 2,
-    email: "creator@yearnit.in",
-    tracking_id: DEFAULT_PARTNER_TAG,
-    item_name: "Borosil Hydra Coffeemate 300 ml Stainless Steel Travel Mug",
-    category: "Kitchen & Dining",
-    asin: "B07P8P2V34",
-    seller: "Borosil Ltd",
-    date: "2026-11-09",
-    price: 608.0,
-    items_shipped: 2,
-    returns: 0,
-    revenue: 1216.0,
-    fees: 72.96,
-    device_type: "Desktop",
-    direct_sale: "Y",
-  },
-  {
-    id: 3,
-    email: "krithiklakshminarasimhan@gmail.com",
-    tracking_id: "z8pqz_l1jv-21",
-    item_name: "Apple iPhone 15 (128 GB) - Black with Dynamic Island",
-    category: "Mobiles & Accessories",
-    asin: "B0CHX1W1XY",
-    seller: "Retail India",
-    date: "2026-11-08",
-    price: 69999.0,
-    items_shipped: 1,
-    returns: 0,
-    revenue: 69999.0,
-    fees: 1399.98,
-    device_type: "Mobile Phone",
-    direct_sale: "Y",
-  },
-  {
-    id: 4,
-    email: "rohiththeg05@gmail.com",
-    tracking_id: "e8mx4n7fw_-21",
-    item_name: "The 5 Types of Wealth: Transformative Guide to True Freedom",
-    category: "Books",
-    asin: "B09V7M6S22",
-    seller: "Direct Asia",
-    date: "2026-11-08",
-    price: 408.0,
-    items_shipped: 4,
-    returns: 0,
-    revenue: 1632.0,
-    fees: 81.6,
-    device_type: "Tablet",
-    direct_sale: "Y",
-  },
-  {
-    id: 5,
-    email: "dhanushkumark62@gmail.com",
-    tracking_id: "dk29112306-21",
-    item_name: "Sony WH-1000XM5 Wireless Active Noise Cancelling Headphones",
-    category: "Electronics",
-    asin: "B09G9FPHP6",
-    seller: "Appario Retail",
-    date: "2026-11-07",
-    price: 26990.0,
-    items_shipped: 1,
-    returns: 0,
-    revenue: 26990.0,
-    fees: 1349.5,
-    device_type: "Desktop",
-    direct_sale: "Y",
-  },
-];
-
 const ORDERS_PER_PAGE = 6;
 
 const AdminOrders = () => {
-  const [orders, setOrders] = useState<Order[]>(SAMPLE_ORDERS);
+  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
   const { isAdmin } = useRequireAdmin();
   const [currentPage, setCurrentPage] = useState(1);
@@ -165,7 +76,7 @@ const AdminOrders = () => {
           if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data)) {
-              setOrders(data.length > 0 ? data : SAMPLE_ORDERS);
+              setOrders(data);
               break;
             }
           }
@@ -180,10 +91,14 @@ const AdminOrders = () => {
     }
   }, []);
 
+  // Live: reload every 30 s while the tab is visible (new uploads show up without a refresh).
   useEffect(() => {
-    if (isAdmin) {
-      fetchOrders();
-    }
+    if (!isAdmin) return;
+    fetchOrders();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") fetchOrders();
+    }, 30_000);
+    return () => window.clearInterval(timer);
   }, [isAdmin, fetchOrders]);
 
   const handleSync = async () => {
@@ -435,7 +350,7 @@ const AdminOrders = () => {
           ) : currentOrders.length === 0 ? (
             <div className="bg-white rounded-2xl p-8 text-center text-slate-400 font-medium border border-slate-200 space-y-3">
               <CubeIcon className="w-10 h-10 text-slate-300 mx-auto" />
-              <p className="text-sm font-bold text-slate-700">No orders match your search filters.</p>
+              <p className="text-sm font-bold text-slate-700">{orders.length === 0 ? "No orders yet. Upload an Amazon earnings report to see them here." : "No orders match your search filters."}</p>
               <button
                 onClick={() => navigate("/admin/upload")}
                 className="px-3 py-1.5 bg-yn-action text-white font-bold text-xs rounded-xl"
@@ -498,7 +413,7 @@ const AdminOrders = () => {
                   <tr>
                     <td colSpan={8} className="py-12 text-center text-slate-400 font-medium">
                       <div className="space-y-2">
-                        <p className="font-bold text-slate-700">No orders match your search filters.</p>
+                        <p className="font-bold text-slate-700">{orders.length === 0 ? "No orders yet. Upload an Amazon earnings report to see them here." : "No orders match your search filters."}</p>
                         <button
                           onClick={() => navigate("/admin/upload")}
                           className="px-3 py-1.5 bg-yn-action text-white font-bold text-xs rounded-xl"

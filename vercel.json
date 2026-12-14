@@ -38,20 +38,16 @@
       "destination": "/api/og?id=:id"
     },
     {
-      "source": "/check-admin",
-      "destination": "/api/check-admin"
+      "source": "/:action(check-admin|getorders|sendorderdata|syncjoins)",
+      "destination": "/api/admin?action=:action"
     },
     {
-      "source": "/sendorderdata",
-      "destination": "/api/sendorderdata"
+      "source": "/api/:action(check-admin|getorders|sendorderdata|syncjoins)",
+      "destination": "/api/admin?action=:action"
     },
     {
-      "source": "/getorders",
-      "destination": "/api/getorders"
-    },
-    {
-      "source": "/syncjoins",
-      "destination": "/api/syncjoins"
+      "source": "/api/:action(tracking-id|alert-subscribe|visit)",
+      "destination": "/api/site?action=:action"
     },
     {
       "source": "/api/upload-product-image",

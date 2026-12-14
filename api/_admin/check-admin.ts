@@ -3,7 +3,7 @@ import {
   setCors,
   getEmailFromFirebaseToken,
   checkAdminInSupabase,
-} from "./_adminAuth.js";
+} from "../_adminAuth.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   setCors(res, "GET, OPTIONS");

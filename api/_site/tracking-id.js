@@ -8,8 +8,8 @@
  * Responses: 200 { trackingId } | 200 { trackingId: null, reason: "pool_empty" }
  *            401 not signed in | 429 rate limited | 500/503 server problem
  */
-import { verifyFirebaseToken, setUserCors } from "./_userAuth.js";
-import { applyRateLimit } from "./_ratelimit.js";
+import { verifyFirebaseToken, setUserCors } from "../_userAuth.js";
+import { applyRateLimit } from "../_ratelimit.js";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY; // server-only, never VITE_

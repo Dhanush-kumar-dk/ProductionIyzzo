@@ -1,10 +1,11 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { useState, useMemo, useRef } from "react";
 import {
-  getDailyViewerStats,
-  getViewerSummary,
-  DailyViewerRecord,
-  ViewerSummaryStats,
+  recordsFromStats,
+  summarizeRecords,
+  type DailyViewerRecord,
+  type ViewerSummaryStats,
 } from "../utils/visitorAnalytics";
+import { useLiveAdminData, type AdminStats } from "./adminApi";
 import {
   EyeIcon,
   ArrowTrendingUpIcon,
@@ -12,8 +13,6 @@ import {
   CalendarDaysIcon,
   ArrowPathIcon,
   ArrowDownTrayIcon,
-  DevicePhoneMobileIcon,
-  ComputerDesktopIcon,
   SparklesIcon,
 } from "@heroicons/react/24/solid";
 
@@ -77,43 +76,18 @@ function getMonotoneSplinePath(points: { x: number; y: number }[]): string {
 export default function DailyViewersChart() {
   const [timeRange, setTimeRange] = useState<TimeRange>(30);
   const [metricMode, setMetricMode] = useState<MetricMode>("viewers");
-  const [dailyData, setDailyData] = useState<DailyViewerRecord[]>([]);
-  const [summary, setSummary] = useState<ViewerSummaryStats | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
 
-  // Load and refresh stats
-  const spinTimerRef = useRef<ReturnType<typeof setTimeout>>();
-
-  const refreshData = useCallback(() => {
-    setIsRefreshing(true);
-    setDailyData(getDailyViewerStats(timeRange));
-    setSummary(getViewerSummary(timeRange));
-    clearTimeout(spinTimerRef.current);
-    spinTimerRef.current = setTimeout(() => setIsRefreshing(false), 300);
-  }, [timeRange]);
-
-  useEffect(() => {
-    refreshData();
-  }, [refreshData]);
-
-  // Don't set state from the spinner timer after unmount
-  useEffect(() => () => clearTimeout(spinTimerRef.current), []);
-
-  // Reactive listener to live visitor updates
-  useEffect(() => {
-    const handleUpdate = () => {
-      const data = getDailyViewerStats(timeRange);
-      const stats = getViewerSummary(timeRange);
-      setDailyData(data);
-      setSummary(stats);
-    };
-
-    window.addEventListener("viewerStatsUpdated", handleUpdate);
-    return () => window.removeEventListener("viewerStatsUpdated", handleUpdate);
-  }, [timeRange]);
+  // Real visitor counts from the server (public.site_visits), refreshed every 15 s.
+  const { data: stats, error, loading: isRefreshing, updatedAt, refresh: refreshData } =
+    useLiveAdminData<AdminStats>("stats", { days: timeRange });
+  const dailyData: DailyViewerRecord[] = useMemo(() => recordsFromStats(stats), [stats]);
+  const summary: ViewerSummaryStats | null = useMemo(
+    () => (stats ? summarizeRecords(dailyData, stats) : null),
+    [dailyData, stats]
+  );
 
   // Chart Dimensions & Coordinate Geometry
   const viewBoxWidth = 840;
@@ -224,12 +198,9 @@ export default function DailyViewersChart() {
   // Export Daily Traffic as CSV
   const exportCSV = () => {
     if (dailyData.length === 0) return;
-    const headers = "Date,Day,Unique Viewers,Total Page Views,Mobile Viewers,Desktop Viewers\n";
+    const headers = "Date,Day,Unique Viewers,Total Page Views\n";
     const rows = dailyData
-      .map(
-        (d) =>
-          `"${d.date}","${d.shortDay}",${d.uniqueViewers},${d.pageViews},${d.mobileViewers},${d.desktopViewers}`
-      )
+      .map((d) => `"${d.date}","${d.shortDay}",${d.uniqueViewers},${d.pageViews}`)
       .join("\n");
     const blob = new Blob([headers + rows], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -281,7 +252,15 @@ export default function DailyViewersChart() {
             </span>
           </div>
           <p className="text-xs text-gray-500">
-            Real-time tracking of unique daily visitors, page impressions, and audience growth across your storefront.
+            {error ? (
+              <span className="text-rose-600 font-semibold">{error}</span>
+            ) : (
+              <>
+                Real visitors to yearnit.in, counted on the server. Refreshes every 15 s
+                {updatedAt && ` · updated ${updatedAt.toLocaleTimeString("en-IN")}`}
+                {stats && ` · ${stats.visitors.active_now} on the site now`}.
+              </>
+            )}
           </p>
         </div>
 
@@ -400,10 +379,23 @@ export default function DailyViewersChart() {
                 ({summary.totalPageViews.toLocaleString()} views)
               </span>
             </div>
-            <div className="flex items-center gap-1 text-[10px] text-emerald-600 font-bold mt-1">
-              <ArrowTrendingUpIcon className="w-3 h-3 flex-shrink-0" />
-              <span>+{summary.growthRatePercent}% audience velocity</span>
-            </div>
+            {summary.growthRatePercent !== null && (
+              <div
+                className={`flex items-center gap-1 text-[10px] font-bold mt-1 ${
+                  summary.growthRatePercent >= 0 ? "text-emerald-600" : "text-rose-600"
+                }`}
+              >
+                {summary.growthRatePercent >= 0 ? (
+                  <ArrowTrendingUpIcon className="w-3 h-3 flex-shrink-0" />
+                ) : (
+                  <ArrowTrendingDownIcon className="w-3 h-3 flex-shrink-0" />
+                )}
+                <span>
+                  {summary.growthRatePercent >= 0 ? "+" : ""}
+                  {summary.growthRatePercent}% vs first half of range
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Daily Average Viewers */}
@@ -695,17 +687,6 @@ export default function DailyViewersChart() {
                     {activeRecord.pageViews.toLocaleString()}
                   </span>
                 </div>
-              </div>
-
-              <div className="pt-1 border-t border-gray-800/80 flex items-center justify-between text-[10px] text-gray-400">
-                <span className="flex items-center gap-1">
-                  <DevicePhoneMobileIcon className="w-3 h-3" />
-                  {Math.round((activeRecord.mobileViewers / (activeRecord.uniqueViewers || 1)) * 100)}%
-                </span>
-                <span className="flex items-center gap-1">
-                  <ComputerDesktopIcon className="w-3 h-3" />
-                  {Math.round((activeRecord.desktopViewers / (activeRecord.uniqueViewers || 1)) * 100)}%
-                </span>
               </div>
             </div>
           </div>

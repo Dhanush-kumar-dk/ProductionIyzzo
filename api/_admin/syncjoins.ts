@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { withGateway } from "./_gateway.js";
-import { SUPABASE_URL, SUPABASE_SERVICE_KEY } from "./_adminAuth.js";
-import { loadTrackingUserMap } from "./_trackingUsers.js";
+import { withGateway } from "../_gateway.js";
+import { SUPABASE_URL, SUPABASE_SERVICE_KEY } from "../_adminAuth.js";
+import { loadTrackingUserMap } from "../_trackingUsers.js";
 
 interface OrderSyncRow {
   id: string | number;
