@@ -20,6 +20,7 @@ import type { Product } from "./data/products";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { initAllTrackers, trackPageView } from "./utils/tracking";
+import { installAffiliateLinkRefresher } from "./utils/userTrackingId";
 import { captureAttribution } from "./utils/attribution";
 import { updateSEO, DEFAULT_OG_IMAGE } from "./utils/seo";
 
@@ -82,6 +83,7 @@ function RouteTracker() {
 
   useEffect(() => {
     initAllTrackers();
+    installAffiliateLinkRefresher();
     captureAttribution();
     // index.html already fired the first Meta PageView.
     trackPageView(location.pathname, { skipMetaPixel: isFirstLoad.current });
@@ -122,13 +124,14 @@ function HomePage() {
     [setSearchParams]
   );
 
-  // Top three scored products (with an image) for the hero's 3D showcase; first is the "Editor's pick".
+  // Top-scored products (with an image) for the hero's 3D showcase, best first ("Editor's pick").
+  // Six candidates: the showcase keeps the first three whose photos cut out to a clean PNG.
   const heroPicks = useMemo(
     () =>
       products
         .filter((p): p is Product => Boolean(p.image) && (p.yearnitScore ?? 0) > 0)
         .sort((a, b) => (b.yearnitScore ?? 0) - (a.yearnitScore ?? 0))
-        .slice(0, 3),
+        .slice(0, 6),
     [products]
   );
 

@@ -112,6 +112,13 @@ export default async function handler(req, res) {
       process.env.FB_ACCESS_TOKEN ||
       "";
 
+    // Graph API versions expire ~2 years after release; keep this current (env override).
+    const graphVersion = process.env.META_GRAPH_VERSION || "v23.0";
+    // Set META_TEST_EVENT_CODE (from Events Manager > Test events) to see server events live there.
+    const testEventCode = process.env.META_TEST_EVENT_CODE || "";
+    // Reported back so you can tell from the browser whether CAPI is really working.
+    let capi = "not_configured";
+
     // Forward to Meta Graph Conversions API only when access token is configured
     if (metaPixelId && metaAccessToken) {
       try {
@@ -144,13 +151,26 @@ export default async function handler(req, res) {
         };
 
         // Token goes in the body (not the URL, which ends up in logs); bounded wait.
-        await fetch(`https://graph.facebook.com/v19.0/${metaPixelId}/events`, {
+        const metaRes = await fetch(`https://graph.facebook.com/${graphVersion}/${metaPixelId}/events`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...payload, access_token: metaAccessToken }),
+          body: JSON.stringify({
+            ...payload,
+            ...(testEventCode ? { test_event_code: testEventCode } : {}),
+            access_token: metaAccessToken,
+          }),
           signal: AbortSignal.timeout(3000),
         });
+        if (metaRes.ok) {
+          capi = "sent";
+        } else {
+          capi = "rejected";
+          // Meta's error explains bad token / pixel id / payload; log it server-side only.
+          const detail = await metaRes.text().catch(() => "");
+          console.warn("Meta CAPI rejected event:", metaRes.status, detail.slice(0, 300));
+        }
       } catch (metaErr) {
+        capi = "failed";
         console.warn("Meta CAPI dispatch warning:", metaErr.message);
       }
     }
@@ -158,15 +178,13 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       received: true,
+      capi,
       event: eventName,
       eventId: eventId || null,
       timestamp: Date.now(),
     });
   } catch (error) {
     console.error("Tracking endpoint error:", error);
-    return res.status(200).json({
-      success: false,
-      error: error.message || "Failed to process tracking event",
-    });
+    return res.status(200).json({ success: false, error: "Failed to process tracking event" });
   }
 }

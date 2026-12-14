@@ -1,11 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { withGateway } from "./_gateway.js";
 import { SUPABASE_URL, SUPABASE_SERVICE_KEY } from "./_adminAuth.js";
-
-interface UserJoinRow {
-  email: string;
-  trackingid: string;
-}
+import { loadTrackingUserMap } from "./_trackingUsers.js";
 
 interface OrderSyncRow {
   id: string | number;
@@ -16,23 +12,8 @@ interface OrderSyncRow {
 // Admin access is enforced once, by withGateway({ requireAdmin: true }) below.
 async function syncJoinsHandler(req: VercelRequest, res: VercelResponse) {
   try {
-    // 1. Fetch userjoins
-    const uRes = await fetch(`${SUPABASE_URL}/rest/v1/userjoins?select=email,trackingid`, {
-      headers: {
-        apikey: SUPABASE_SERVICE_KEY,
-        Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
-      },
-    });
-
-    const userMap: Record<string, string> = {};
-    if (uRes.ok) {
-      const joins = (await uRes.json()) as UserJoinRow[];
-      joins.forEach((j) => {
-        if (j.trackingid && j.email) {
-          userMap[j.trackingid.trim().toLowerCase()] = j.email.trim();
-        }
-      });
-    }
+    // 1. Tag -> email map (userjoins + tracking IDs assigned at sign-in)
+    const userMap = await loadTrackingUserMap();
 
     // 2. Fetch orders
     const oRes = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=id,trackingID,email`, {

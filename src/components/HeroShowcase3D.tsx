@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import type { Product } from "../data/products";
 import { getProductPath } from "../data/products";
 import { calculateProductPricing } from "../utils/pricing";
+import { cutoutImage } from "../utils/cutoutImage";
 
 /**
  * Interactive 3D showcase for the hero (pure CSS 3D, no WebGL library):
  * - the stack of top picks tilts toward the mouse (smoothed with rAF, mouse only),
- * - a soft glare follows the pointer across the front card,
  * - clicking a back card brings it to the front (nothing rotates on its own),
  * - a thin orbit ring circles the front product.
  * Honors prefers-reduced-motion: no tilt, no float, no orbit spin.
@@ -20,16 +20,44 @@ const SLOTS = [
   "translate(-50%, -50%) translate3d(66%, 10%, -140px) rotateY(-24deg) rotateZ(6deg) scale(0.62)",
 ];
 
+interface ShowcaseItem {
+  product: Product;
+  /** Transparent PNG cut-out of the product photo */
+  src: string;
+}
+
+/**
+ * `picks` are candidates, best first. Each photo is turned into a transparent PNG
+ * (utils/cutoutImage); the first three that cut out cleanly are shown, so lifestyle
+ * photos without a white background are skipped. If none cut out, the top three
+ * originals are used.
+ */
 export default function HeroShowcase3D({ picks }: { picks: Product[] }) {
-  const items = picks.slice(0, SLOTS.length);
   const stageRef = useRef<HTMLDivElement>(null);
+  const [items, setItems] = useState<ShowcaseItem[]>([]);
   // order[slot] = index into items
-  const [order, setOrder] = useState<number[]>(() => items.map((_, i) => i));
-  const itemKey = items.map((p) => p.id).join("|");
+  const [order, setOrder] = useState<number[]>([]);
+  const topPickId = picks[0]?.id;
+  const pickKey = picks.map((p) => `${p.id}:${p.image}`).join("|");
 
   useEffect(() => {
-    setOrder(itemKey ? itemKey.split("|").map((_, i) => i) : []);
-  }, [itemKey]);
+    let cancelled = false;
+    const candidates = picks.filter((p) => p.image);
+    Promise.all(candidates.map((p) => cutoutImage(p.image))).then((cutouts) => {
+      if (cancelled) return;
+      let chosen = candidates
+        .map((product, i) => ({ product, src: cutouts[i].src, ok: cutouts[i].ok }))
+        .filter((c) => c.ok);
+      if (!chosen.length) chosen = candidates.map((product) => ({ product, src: product.image, ok: false }));
+      const next = chosen.slice(0, SLOTS.length).map(({ product, src }) => ({ product, src }));
+      setItems(next);
+      setOrder(next.map((_, i) => i));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pickKey captures the relevant parts of picks
+  }, [pickKey]);
 
   // Pointer-driven tilt + glare, written to CSS variables (no React re-renders per frame).
   useEffect(() => {
@@ -79,8 +107,8 @@ export default function HeroShowcase3D({ picks }: { picks: Product[] }) {
     };
   }, []);
 
-  if (!items.length) return null;
-
+  // The stage itself always renders (keeps its space and the tilt listener); products appear
+  // once their cut-outs are ready (usually well under a second).
   const bringToFront = (itemIndex: number) =>
     setOrder((prev) => [itemIndex, ...prev.filter((i) => i !== itemIndex)]);
 
@@ -115,8 +143,9 @@ export default function HeroShowcase3D({ picks }: { picks: Product[] }) {
         />
 
         {order.map((itemIndex, slot) => {
-          const product = items[itemIndex];
-          if (!product) return null;
+          const item = items[itemIndex];
+          if (!item) return null;
+          const { product, src } = item;
           const isFront = slot === 0;
           return (
             <div
@@ -126,20 +155,20 @@ export default function HeroShowcase3D({ picks }: { picks: Product[] }) {
             >
               <div className={isFront ? "" : "yn-float"} style={{ animationDelay: `${slot * -2.2}s` }}>
                 {isFront ? (
-                  <FrontCard product={product} isTopPick={itemIndex === 0} />
+                  <FrontCard product={product} src={src} isTopPick={product.id === topPickId} />
                 ) : (
                   <button
                     type="button"
                     onClick={() => bringToFront(itemIndex)}
                     aria-label={`Show ${product.name}`}
                     title={product.name}
-                    className="block w-full overflow-hidden rounded-2xl bg-white p-8 opacity-90 shadow-[0_30px_60px_-30px_rgba(17,17,17,0.35)] ring-1 ring-yn-line transition hover:opacity-100 hover:ring-yn-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yn-action"
+                    className="block w-full rounded-2xl opacity-85 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yn-action"
                   >
+                    {/* Transparent PNG cut-out: no card, just the product. */}
                     <img
-                      src={product.image}
+                      src={src}
                       alt=""
-                      loading="lazy"
-                      className="aspect-square w-full object-contain mix-blend-multiply"
+                      className="aspect-square w-full object-contain drop-shadow-[0_24px_24px_rgba(17,17,17,0.18)]"
                     />
                   </button>
                 )}
@@ -151,51 +180,45 @@ export default function HeroShowcase3D({ picks }: { picks: Product[] }) {
 
       {items.length > 1 && (
         <p className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs text-yn-subtle">
-          Tap a card behind to bring it forward
+          Tap a product behind to bring it forward
         </p>
       )}
     </div>
   );
 }
 
-function FrontCard({ product, isTopPick }: { product: Product; isTopPick: boolean }) {
+function FrontCard({ product, src, isTopPick }: { product: Product; src: string; isTopPick: boolean }) {
   const pricing = calculateProductPricing(product.price, product.mrp);
   return (
     <Link
       to={getProductPath(product)}
       state={{ product }}
       aria-label={`${isTopPick ? "Editor's top pick" : "Top rated"}: ${product.name}`}
-      className="group relative block overflow-hidden rounded-3xl bg-white shadow-[0_50px_90px_-40px_rgba(17,17,17,0.45)] ring-1 ring-yn-line"
+      className="group relative block"
     >
-      <div className="relative aspect-square p-9">
-        <span className="absolute left-4 top-4 z-10 rounded-full bg-yn-ink px-3 py-1 text-[11px] font-medium uppercase tracking-label text-white">
+      {/* No card box: badge, floating product image, then name and price as plain text. */}
+      <div className="mb-2 flex items-center justify-between">
+        <span className="rounded-full bg-yn-ink px-3 py-1 text-[11px] font-medium uppercase tracking-label text-white">
           {isTopPick ? "Editor’s pick" : "Top rated"}
         </span>
         {product.yearnitScore && (
-          <span className="absolute right-4 top-4 z-10 text-sm font-semibold">
+          <span className="text-sm font-semibold">
             {product.yearnitScore.toFixed(1)}
             <span className="text-yn-subtle">/10</span>
           </span>
         )}
-        <img
-          src={product.image}
-          alt=""
-          loading="eager"
-          {...{ fetchpriority: "high" } /* React 18 only passes the lowercase attribute through */}
-          className="h-full w-full object-contain mix-blend-multiply transition duration-700 group-hover:scale-[1.05] motion-reduce:transition-none"
-        />
       </div>
-      <div className="flex items-start justify-between gap-4 border-t border-yn-line px-5 py-4">
+      <img
+        src={src}
+        alt=""
+        className="aspect-square w-full object-contain drop-shadow-[0_36px_32px_rgba(17,17,17,0.22)] transition duration-700 group-hover:scale-[1.05] motion-reduce:transition-none"
+      />
+      <div className="mt-2 flex items-start justify-between gap-4">
         <p className="line-clamp-2 text-sm font-medium leading-5 text-yn-ink group-hover:underline group-hover:underline-offset-4">
           {product.name}
         </p>
         {pricing.formattedPrice && <span className="whitespace-nowrap text-sm font-semibold">{pricing.formattedPrice}</span>}
       </div>
-      {/* Glare that follows the pointer */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 [background:radial-gradient(circle_at_var(--gx,50%)_var(--gy,30%),rgba(255,255,255,0.7),transparent_45%)] group-hover:opacity-100"
-      />
     </Link>
   );
 }

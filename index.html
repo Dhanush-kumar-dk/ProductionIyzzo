@@ -1,11 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
+    <!-- Google tag (gtag.js). Consent Mode default MUST be set before config/GTM so the
+         first hits respect the visitor's choice (stored by src/components/CookieConsent.tsx). -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-G1F7RP0MFZ"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      (function(){
+        var c = null;
+        try { c = localStorage.getItem('yearnit_cookie_consent'); } catch (e) {}
+        var s = c === 'granted' ? 'granted' : 'denied';
+        gtag('consent', 'default', {
+          ad_storage: s, ad_user_data: s, ad_personalization: s, analytics_storage: s,
+          wait_for_update: 500
+        });
+      })();
       gtag('js', new Date());
 
       gtag('config', 'G-G1F7RP0MFZ');
@@ -198,7 +208,7 @@
       var h = window.location.hostname;
       var p = window.location.pathname || "/";
       var isProd = h === "yearnit.in" || h === "www.yearnit.in";
-      var isSensitive = p.indexOf("/admin") === 0 || p.indexOf("/profile") === 0;
+      var isSensitive = p.indexOf("/admin") === 0 || p.indexOf("/profile") === 0 || p.indexOf("/account") === 0;
       if (!isProd || isSensitive) return;
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -210,6 +220,9 @@
       'https://connect.facebook.net/en_US/fbevents.js');
       var pvId = 'evt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
       window.__YEARNIT_INITIAL_PV_ID__ = pvId;
+      // SPA: the app sends each route's PageView itself with an eventID shared with the
+      // Conversions API. Stop the Pixel's automatic history PageViews (random IDs -> double counts).
+      fbq.disablePushState = true;
       fbq('set', 'autoConfig', false, '1459486569390454');
       fbq('init', '1459486569390454');
       fbq('track', 'PageView', {}, { eventID: pvId });

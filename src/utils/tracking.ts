@@ -148,6 +148,14 @@ export function initConsentMode(): void {
       window.dataLayer.push(args);
     };
 
+  // index.html already set the default before gtag/GTM loaded; don't send a second default.
+  // gtag() pushes its `arguments` object, so entries are array-like: ["consent", "default", {...}].
+  const alreadySet = window.dataLayer.some((e) => {
+    const args = e as ArrayLike<unknown> | null;
+    return Boolean(args && typeof args === "object" && args[0] === "consent" && args[1] === "default");
+  });
+  if (alreadySet) return;
+
   const storedConsent = localStorage.getItem(CONSENT_STORAGE_KEY);
   const isGranted = storedConsent === "granted";
 
@@ -218,6 +226,9 @@ export function initMetaPixel(): void {
   n.loaded = true;
   n.version = "2.0";
   n.queue = [];
+  // SPA: PageViews are sent by trackPageView() with a CAPI-shared eventID; disable the
+  // Pixel's own history-change PageViews, which use random IDs and double count.
+  (n as FbqFunction & { disablePushState?: boolean }).disablePushState = true;
   window.fbq = n;
 
   const script = document.createElement("script");
@@ -308,10 +319,16 @@ export function initClarity(): void {
   }
 }
 
+let trackersInitialized = false;
+
 /**
- * Master initialization for all advertising trackers.
+ * Master initialization for all advertising trackers. Runs once per page load;
+ * repeated calls (e.g. on route changes) are ignored so Consent Mode defaults and
+ * Clarity are not re-initialized.
  */
 export function initAllTrackers(): void {
+  if (trackersInitialized) return;
+  trackersInitialized = true;
   initConsentMode();
   initMetaPixel();
   initGoogleTags();

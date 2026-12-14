@@ -8,7 +8,7 @@ import {
   User,
 } from "firebase/auth";
 import GoogleIcon from "../assets/google.png";
-import { API_BASE_URL, DEFAULT_PARTNER_TAG } from "../config/api";
+import { API_BASE_URL } from "../config/api";
 import { isEmailAdmin } from "../utils/admin";
 import { metaEvents } from "../utils/tracking";
 
@@ -30,10 +30,7 @@ function SignIn({ onClose }: { onClose: () => void }) {
       localStorage.setItem("isAdmin", "true");
     }
 
-    // Set default tracking ID if not present
-    if (!localStorage.getItem("trackingId")) {
-      localStorage.setItem("trackingId", DEFAULT_PARTNER_TAG);
-    }
+    // The user's own tracking ID is fetched by TopBar's auth listener (utils/userTrackingId.ts).
 
     // 2. Synchronize with backend with timeout protection
     try {
@@ -53,9 +50,6 @@ function SignIn({ onClose }: { onClose: () => void }) {
 
       if (response.ok) {
         const data = await response.json();
-        if (data.trackingId) {
-          localStorage.setItem("trackingId", data.trackingId);
-        }
         if (data.email) {
           localStorage.setItem("email", data.email);
         }

@@ -1,6 +1,7 @@
 import type { VercelResponse } from "@vercel/node";
 import { withGateway, type GatewayRequest } from "./_gateway.js";
 import { SUPABASE_URL, SUPABASE_SERVICE_KEY } from "./_adminAuth.js";
+import { loadTrackingUserMap } from "./_trackingUsers.js";
 
 interface IncomingOrder {
   tracking_id?: string;
@@ -141,26 +142,8 @@ async function sendOrderDataHandler(req: GatewayRequest, res: VercelResponse) {
       return res.status(400).json({ error: "Could not parse any valid order rows from payload" });
     }
 
-    // Fetch userjoins from Supabase to map partner tags to user emails
-    const userMap: Record<string, string> = {};
-    try {
-      const uRes = await fetch(`${SUPABASE_URL}/rest/v1/userjoins?select=email,trackingid`, {
-        headers: {
-          apikey: SUPABASE_SERVICE_KEY,
-          Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
-        },
-      });
-      if (uRes.ok) {
-        const joins = (await uRes.json()) as Array<{ email?: string; trackingid?: string }>;
-        joins.forEach((j) => {
-          if (j.trackingid && j.email) {
-            userMap[j.trackingid.trim().toLowerCase()] = j.email.trim();
-          }
-        });
-      }
-    } catch (err) {
-      console.warn("Could not load userjoins from Supabase:", err instanceof Error ? err.message : err);
-    }
+    // Map partner tags to user emails (userjoins + tracking IDs assigned at sign-in)
+    const userMap = await loadTrackingUserMap();
 
     const supabaseRows = ordersToProcess.map((order) => {
       const cleanTag = (order.tracking_id || "dk29112306-21").trim().toLowerCase();

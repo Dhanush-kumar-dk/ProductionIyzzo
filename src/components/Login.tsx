@@ -11,7 +11,7 @@ import { XMarkIcon, EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import { auth } from "../firebase";
 import SignIn from "./GoogleSignUp";
 import { BrandMark } from "./BrandLogo";
-import { API_BASE_URL, isValidAssociateTag } from "../config/api";
+import { API_BASE_URL } from "../config/api";
 import { metaEvents } from "../utils/tracking";
 
 const AUTH_ERRORS: Record<string, string> = {
@@ -40,8 +40,7 @@ async function syncWithBackend(user: User) {
     });
     if (response.ok) {
       const data = await response.json();
-      // Only accept a real Associates tag; anything else would strip commission from links.
-      if (isValidAssociateTag(data.trackingId)) localStorage.setItem("trackingId", data.trackingId);
+      // The user's tracking ID comes from /api/tracking-id (TopBar's auth listener), not from here.
       if (data.email) localStorage.setItem("email", data.email);
     }
   } catch (err) {

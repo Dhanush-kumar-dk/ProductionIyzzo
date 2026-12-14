@@ -6,11 +6,7 @@ import {
   setCors,
   requireAdminRequest,
 } from "./_adminAuth.js";
-
-interface UserJoinRow {
-  email: string;
-  trackingid: string;
-}
+import { loadTrackingUserMap } from "./_trackingUsers.js";
 
 interface RawOrderRow {
   id: string | number;
@@ -59,26 +55,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Pragma", "no-cache");
 
   try {
-    // 1. Fetch userjoins to map tracking tags to user emails
-    const userMap: Record<string, string> = {};
-    try {
-      const uRes = await fetch(`${SUPABASE_URL}/rest/v1/userjoins?select=email,trackingid`, {
-        headers: {
-          apikey: SUPABASE_SERVICE_KEY,
-          Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
-        },
-      });
-      if (uRes.ok) {
-        const joins = (await uRes.json()) as UserJoinRow[];
-        joins.forEach((j) => {
-          if (j.trackingid && j.email) {
-            userMap[j.trackingid.trim().toLowerCase()] = j.email.trim();
-          }
-        });
-      }
-    } catch (err) {
-      console.warn("Could not load userjoins:", err instanceof Error ? err.message : err);
-    }
+    // 1. Map tracking tags to user emails (userjoins + tracking IDs assigned at sign-in)
+    const userMap = await loadTrackingUserMap();
 
     // 2. Fetch orders from Supabase
     const ordersRes = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc`, {

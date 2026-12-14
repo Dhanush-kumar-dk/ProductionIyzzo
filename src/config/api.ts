@@ -13,8 +13,12 @@ export const API_BASE_URL: string =
     ? "http://localhost:3000"
     : "");
 
-/** Amazon Associates store IDs always end in a marketplace suffix such as "-21". */
-const ASSOCIATE_TAG_PATTERN = /^[a-z0-9][a-z0-9-]{1,60}-\d{2}$/i;
+/**
+ * Amazon Associates store/tracking IDs end in a marketplace suffix such as "-21".
+ * Underscores are allowed: many of Yearnit's assigned tracking IDs use them
+ * (e.g. "z8pqz_l1jv-21"; see supabase/tracking_ids.sql).
+ */
+const ASSOCIATE_TAG_PATTERN = /^[a-z0-9][a-z0-9_-]{1,60}-\d{2}$/i;
 
 export function isValidAssociateTag(tag: string | null | undefined): tag is string {
   return typeof tag === "string" && ASSOCIATE_TAG_PATTERN.test(tag.trim());

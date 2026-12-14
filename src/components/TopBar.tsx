@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import type { User } from "firebase/auth";
 import { API_BASE_URL } from "../config/api";
 import { getActiveTrackingId } from "../utils/affiliate";
+import { syncUserTrackingId, TRACKING_STORAGE_KEYS } from "../utils/userTrackingId";
 import { verifyIsAdmin } from "../utils/admin";
 import { useSavedDeals } from "../hooks/useWishlist";
 import { useUI } from "../context/UIContext";
@@ -44,7 +45,8 @@ const SUB_NAV_LINKS = [
 
 // Only the keys this component owns. Never localStorage.clear(): it would
 // also wipe the saved wishlist and the affiliate tracking id.
-const AUTH_STORAGE_KEYS = ["email", "isAdmin"];
+// trackingId / trackingIdUid: the signed-in user's own Amazon tag (utils/userTrackingId.ts).
+const AUTH_STORAGE_KEYS = ["email", "isAdmin", ...TRACKING_STORAGE_KEYS];
 
 const readStoredEmail = () => {
   try {
@@ -96,6 +98,9 @@ function useAuthState() {
       localStorage.setItem("email", email);
       setStoredEmail(email);
       setIsAdmin(false);
+
+      // Give this user their own Amazon tracking ID (assigned once, kept forever).
+      void syncUserTrackingId(currentUser);
 
       try {
         const verified = await verifyIsAdmin(currentUser);
