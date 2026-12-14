@@ -12,9 +12,12 @@ interface ProductCardProps {
   product: Product;
   /** Load the first image eagerly (first row of a grid) */
   priority?: boolean;
+  /** "grid" (default): vertical card. "list": horizontal row with a thumbnail on the left. */
+  layout?: "grid" | "list";
 }
 
-export default function ProductCard({ product, priority = false }: ProductCardProps) {
+export default function ProductCard({ product, priority = false, layout = "grid" }: ProductCardProps) {
+  const isList = layout === "list";
   const [showDisclosureModal, setShowDisclosureModal] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
@@ -48,7 +51,11 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     <>
       <div
         onClick={handleCardClick}
-        className="group relative flex h-full cursor-pointer flex-col font-poppins"
+        className={
+          isList
+            ? "group relative flex cursor-pointer flex-row gap-3 rounded-2xl border border-yn-line bg-white p-3 font-poppins transition hover:border-yn-control sm:gap-5 sm:p-4"
+            : "group relative flex h-full cursor-pointer flex-col font-poppins"
+        }
       >
         {/* Info button. No category/editor pill on cards: it was on every card and added noise;
             the category filter strip and the product page already show that information. */}
@@ -70,11 +77,21 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         </div>
 
         {/* Product image (single, static) */}
-        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-yn-sunken">
+        {/* The box takes the image's own shape (no fixed square, no padding); very tall images are capped. */}
+        {/* In list view it is a fixed square thumbnail on the left. */}
+        <div
+          className={
+            isList
+              ? "relative flex aspect-square w-28 flex-shrink-0 items-center justify-center self-start overflow-hidden rounded-xl bg-yn-sunken xs:w-32 sm:w-44 md:w-52"
+              : "relative flex w-full items-center justify-center overflow-hidden rounded-2xl bg-yn-sunken"
+          }
+        >
           <img
             src={displayImage || fallbackPlaceholder}
             alt={product.name}
-            className="h-full w-full object-contain p-6 mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] sm:p-8"
+            className={`block w-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] ${
+              isList ? "h-full" : "h-auto max-h-[22rem]"
+            }`}
             loading={priority ? "eager" : "lazy"}
             onError={() => {
               // Try the next image; with none left, displayImage becomes undefined -> placeholder.
@@ -84,10 +101,22 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
         </div>
 
         {/* Card Content */}
-        <div className="flex flex-1 flex-col justify-between pt-3 sm:pt-4">
+        <div
+          className={
+            isList
+              ? "flex min-w-0 flex-1 flex-col justify-between gap-2 pr-8"
+              : "flex flex-1 flex-col justify-between pt-3 sm:pt-4"
+          }
+        >
           <div>
             {/* Title */}
-            <h3 className="mb-1 line-clamp-2 min-h-[2.5rem] text-[13px] font-medium leading-5 text-yn-ink sm:text-[15px] sm:leading-[22px] sm:min-h-[2.75rem]">
+            <h3
+              className={`mb-1 line-clamp-2 font-medium text-yn-ink ${
+                isList
+                  ? "text-sm leading-5 sm:text-base sm:leading-6"
+                  : "min-h-[2.5rem] text-[13px] leading-5 sm:min-h-[2.75rem] sm:text-[15px] sm:leading-[22px]"
+              }`}
+            >
               <Link
                 to={productPath}
                 state={{ product }}
@@ -131,16 +160,22 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
 
             {/* Product Short Detail (only shown when genuine summary/specs exist) */}
             {(product.shortDetail || product.summary) && (
-              <p className="mb-3 hidden line-clamp-2 text-xs leading-5 text-yn-subtle xs:block">
+              <p
+                className={
+                  isList
+                    ? "line-clamp-2 text-xs leading-5 text-yn-subtle sm:line-clamp-3 sm:text-sm sm:leading-[22px]"
+                    : "mb-3 hidden line-clamp-2 text-xs leading-5 text-yn-subtle xs:block"
+                }
+              >
                 {product.shortDetail || product.summary}
               </p>
             )}
           </div>
 
-          <div>
+          <div className={isList ? "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" : undefined}>
             {/* Price display. The "as of" timestamp is shown on the product page, not on cards. */}
             {pricing.formattedPrice && (
-              <div className="mb-2">
+              <div className={isList ? undefined : "mb-2"}>
                 <div className="flex items-baseline gap-1.5 flex-wrap">
                   <span className="text-[15px] font-semibold tracking-tight text-yn-ink sm:text-base">
                     {pricing.formattedPrice}
@@ -177,7 +212,9 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
                   currency: "INR",
                 });
               }}
-              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-amazon-border bg-amazon px-3 text-xs font-medium text-yn-ink no-underline transition hover:bg-amazon-hover active:scale-[0.98] active:bg-amazon-active sm:min-h-[44px] sm:text-sm"
+              className={`inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-amazon-border bg-amazon px-3 text-xs font-medium text-yn-ink no-underline transition hover:bg-amazon-hover active:scale-[0.98] active:bg-amazon-active sm:min-h-[44px] sm:text-sm ${
+                isList ? "w-full sm:w-auto sm:min-w-[9rem] sm:px-6" : "w-full"
+              }`}
               title="Buy now on Amazon.in"
             >
               <span className="whitespace-nowrap">Buy now</span>

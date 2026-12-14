@@ -122,12 +122,15 @@ function HomePage() {
     [setSearchParams]
   );
 
-  // Highest-scored product becomes the hero's "Editor's top pick".
-  const featured = useMemo(() => {
-    let best: Product | undefined;
-    for (const p of products) if ((p.yearnitScore ?? 0) > (best?.yearnitScore ?? 0)) best = p;
-    return best;
-  }, [products]);
+  // Top three scored products (with an image) for the hero's 3D showcase; first is the "Editor's pick".
+  const heroPicks = useMemo(
+    () =>
+      products
+        .filter((p): p is Product => Boolean(p.image) && (p.yearnitScore ?? 0) > 0)
+        .sort((a, b) => (b.yearnitScore ?? 0) - (a.yearnitScore ?? 0))
+        .slice(0, 3),
+    [products]
+  );
 
   useEffect(() => {
     updateSEO({
@@ -162,7 +165,7 @@ function HomePage() {
     <SiteLayout onCategorySelect={setCategory}>
       <div className="mx-auto flex w-full max-w-none flex-col gap-8 px-3 pb-12 pt-4 sm:gap-10 sm:px-6 sm:pt-6 lg:px-8">
         <div className="flex flex-col gap-4">
-          <HeroBanner onExploreClick={scrollToCatalog} featured={featured} reviewCount={products.length} />
+          <HeroBanner onExploreClick={scrollToCatalog} picks={heroPicks} reviewCount={products.length} />
           <ValueStrip />
         </div>
         <div className="flex flex-col gap-5">

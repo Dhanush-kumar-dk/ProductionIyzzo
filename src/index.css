@@ -57,6 +57,33 @@
   }
 }
 
+/* Hero 3D showcase (src/components/HeroShowcase3D.tsx) */
+@keyframes yn-orbit-spin {
+  from { transform: rotateX(74deg) rotateZ(0deg); }
+  to { transform: rotateX(74deg) rotateZ(360deg); }
+}
+@keyframes yn-float-y {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+.yn-orbit {
+  transform: rotateX(74deg);
+  animation: yn-orbit-spin 18s linear infinite;
+}
+.yn-orbit-slow {
+  animation-duration: 40s;
+  animation-direction: reverse;
+}
+.yn-float {
+  animation: yn-float-y 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .yn-orbit,
+  .yn-float {
+    animation: none;
+  }
+}
+
 @layer utilities {
   .touch-scroll {
     -webkit-overflow-scrolling: touch;

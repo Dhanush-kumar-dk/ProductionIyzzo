@@ -1,5 +1,11 @@
 import { useMemo, useState } from "react";
-import { MagnifyingGlassIcon, XMarkIcon, FaceFrownIcon } from "@heroicons/react/24/outline";
+import {
+  MagnifyingGlassIcon,
+  XMarkIcon,
+  FaceFrownIcon,
+  Squares2X2Icon,
+  ListBulletIcon,
+} from "@heroicons/react/24/outline";
 import ProductCard from "./ProductCard";
 import type { Product } from "../data/products";
 import { getCategory, productInCategory } from "../data/categories";
@@ -34,6 +40,22 @@ const SORTS = {
 } as const;
 type SortKey = keyof typeof SORTS;
 
+type ViewMode = "grid" | "list";
+const VIEW_KEY = "yearnit_catalog_view";
+
+function readSavedView(): ViewMode {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid";
+  } catch {
+    return "grid";
+  }
+}
+
+const VIEW_OPTIONS: { mode: ViewMode; label: string; Icon: typeof Squares2X2Icon }[] = [
+  { mode: "grid", label: "Grid view", Icon: Squares2X2Icon },
+  { mode: "list", label: "List view", Icon: ListBulletIcon },
+];
+
 function priceOf(p: Product): number {
   return calculateProductPricing(p.price).currentPrice ?? Number.POSITIVE_INFINITY;
 }
@@ -50,6 +72,16 @@ function matchesQuery(p: Product, q: string): boolean {
 export default function ProductGrid({ products, categoryId, onCategoryChange }: ProductGridProps) {
   const [sortBy, setSortBy] = useState<SortKey>("featured");
   const [query, setQuery] = useState("");
+  const [view, setView] = useState<ViewMode>(readSavedView);
+
+  const changeView = (mode: ViewMode) => {
+    setView(mode);
+    try {
+      localStorage.setItem(VIEW_KEY, mode);
+    } catch {
+      // storage blocked: the choice still applies for this visit
+    }
+  };
 
   const activeCategory = getCategory(categoryId);
   const isFiltered = Boolean(activeCategory && activeCategory.id !== "all");
@@ -88,8 +120,8 @@ export default function ProductGrid({ products, categoryId, onCategoryChange }: 
           </p>
         </div>
 
-        <div className="flex w-full items-center gap-2 md:w-auto">
-          <label className="relative flex-1 md:flex-initial">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:flex-nowrap md:w-auto">
+          <label className="relative w-full sm:w-auto sm:flex-1 md:flex-initial">
             <span className="sr-only">Filter reviews</span>
             <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-yn-muted" />
             <input
@@ -100,12 +132,12 @@ export default function ProductGrid({ products, categoryId, onCategoryChange }: 
               className="h-11 w-full rounded-xl border border-yn-control bg-white pl-9 pr-3 text-sm text-yn-ink outline-none transition placeholder:text-yn-subtle focus:border-yn-link focus:ring-2 focus:ring-yn-link/30 md:w-56"
             />
           </label>
-          <label className="flex-shrink-0">
+          <label className="min-w-0 flex-1 sm:flex-none">
             <span className="sr-only">Sort products</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortKey)}
-              className="h-11 max-w-[11rem] cursor-pointer rounded-xl border border-yn-control bg-white px-3 text-sm text-yn-ink outline-none transition focus:border-yn-link focus:ring-2 focus:ring-yn-link/30 sm:max-w-none"
+              className="h-11 w-full cursor-pointer sm:w-auto rounded-xl border border-yn-control bg-white px-3 text-sm text-yn-ink outline-none transition focus:border-yn-link focus:ring-2 focus:ring-yn-link/30 sm:max-w-none"
             >
               {(Object.keys(SORTS) as SortKey[]).map((key) => (
                 <option key={key} value={key}>
@@ -114,6 +146,23 @@ export default function ProductGrid({ products, categoryId, onCategoryChange }: 
               ))}
             </select>
           </label>
+          <div role="group" aria-label="Layout" className="flex h-11 flex-shrink-0 items-center rounded-xl border border-yn-control bg-white p-1">
+            {VIEW_OPTIONS.map(({ mode, label, Icon }) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => changeView(mode)}
+                aria-pressed={view === mode}
+                aria-label={label}
+                title={label}
+                className={`flex h-full w-9 items-center justify-center rounded-lg transition ${
+                  view === mode ? "bg-yn-action text-white" : "text-yn-muted hover:bg-yn-sunken hover:text-yn-ink"
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -131,9 +180,9 @@ export default function ProductGrid({ products, categoryId, onCategoryChange }: 
           </button>
         </div>
       ) : (
-        <div className="product-grid">
+        <div className={view === "list" ? "flex flex-col gap-3" : "product-grid"}>
           {visible.map((product, i) => (
-            <ProductCard key={product.id} product={product} priority={i < 4} />
+            <ProductCard key={product.id} product={product} priority={i < 4} layout={view} />
           ))}
         </div>
       )}
