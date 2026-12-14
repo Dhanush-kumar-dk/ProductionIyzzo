@@ -27,7 +27,6 @@ import {
   CheckCircleIcon,
   XMarkIcon,
   ChartBarIcon,
-  ArrowTopRightOnSquareIcon,
   ArrowPathIcon,
   LightBulbIcon,
 } from "@heroicons/react/24/solid";
@@ -233,8 +232,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
             onClick={handleCheckPrice}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#FFD814] hover:bg-[#F7CA00] active:bg-[#F2BC00] text-slate-950 font-bold text-xs rounded-xl shadow-xs border border-[#FCD200] transition no-underline"
           >
-            <span>Check price on Amazon</span>
-            <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5" />
+            <span>Buy now</span>
           </a>
         </div>
       </div>
@@ -309,12 +307,12 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
               ) : stats.current < stats.average ? (
                 <span className="text-[11px] text-emerald-700 font-semibold">{formatINR(stats.average - stats.current)} below avg</span>
               ) : (
-                <span className="text-[11px] text-amber-800 font-semibold">{formatINR(stats.current - stats.average)} above avg</span>
+                <span className="text-[11px] text-yn-ink font-semibold">{formatINR(stats.current - stats.average)} above avg</span>
               )}
             </Metric>
 
-            <Metric label="Highest Recorded" value={formatINR(stats.highest)} tone="amber" icon={<ArrowTrendingUpIcon className="w-4 h-4 text-amber-700" />}>
-              <span className="text-[11px] text-amber-900 font-medium">{formatDate(stats.highestAt)}</span>
+            <Metric label="Highest Recorded" value={formatINR(stats.highest)} tone="amber" icon={<ArrowTrendingUpIcon className="w-4 h-4 text-yn-ink" />}>
+              <span className="text-[11px] text-yn-ink font-medium">{formatDate(stats.highestAt)}</span>
             </Metric>
           </div>
           )}
@@ -383,7 +381,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
               {stats.lowest !== stats.highest && (
                 <>
                   <LegendSwatch className="border-dashed border-yn-success" label="Lowest" />
-                  <LegendSwatch className="border-dashed border-[#B45309]" label="Highest" />
+                  <LegendSwatch className="border-dashed border-yn-ink" label="Highest" />
                 </>
               )}
             </div>
@@ -393,7 +391,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
           <div className={`grid grid-cols-1 gap-4 ${advice ? "md:grid-cols-2" : ""}`}>
             {advice && (
               <div
-                className={`rounded-2xl p-4 sm:p-5 border space-y-2 ${advice.tone === "good" ? "bg-emerald-50/70 border-emerald-200" : advice.tone === "wait" ? "bg-amber-50/70 border-amber-200" : "bg-slate-50/70 border-slate-200/80"
+                className={`rounded-2xl p-4 sm:p-5 border space-y-2 ${advice.tone === "good" ? "bg-emerald-50/70 border-emerald-200" : advice.tone === "wait" ? "bg-yn-sunken/70 border-yn-line" : "bg-slate-50/70 border-slate-200/80"
                   }`}
               >
                 <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
@@ -408,8 +406,8 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
             <details className="bg-slate-50/70 rounded-2xl p-4 sm:p-5 border border-slate-200/80 group">
               <summary className="text-xs font-bold text-slate-900 uppercase tracking-wider cursor-pointer list-none flex items-center justify-between">
                 <span>All recorded prices ({changeLog.length})</span>
-                <span className="text-[#007185] normal-case font-semibold group-open:hidden">Show</span>
-                <span className="text-[#007185] normal-case font-semibold hidden group-open:inline">Hide</span>
+                <span className="text-yn-ink normal-case font-semibold group-open:hidden">Show</span>
+                <span className="text-yn-ink normal-case font-semibold hidden group-open:inline">Hide</span>
               </summary>
               <div className="mt-3 max-h-64 overflow-y-auto">
                 <table className="w-full text-xs">
@@ -427,7 +425,7 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
                         <tr key={row.t} className="border-t border-slate-200/70">
                           <td className="py-1.5 text-slate-600">{formatDateTime(row.t)}</td>
                           <td className="py-1.5 text-right font-bold text-slate-900">{formatINR(row.price)}</td>
-                          <td className={`py-1.5 text-right font-semibold ${diff === null ? "text-slate-400" : diff < 0 ? "text-emerald-700" : "text-amber-700"}`}>
+                          <td className={`py-1.5 text-right font-semibold ${diff === null ? "text-slate-400" : diff < 0 ? "text-emerald-700" : "text-yn-ink"}`}>
                             {diff === null
                               ? row.source === "catalog"
                                 ? "Price check"
@@ -646,7 +644,7 @@ const METRIC_TONES = {
   slate: { border: "border-slate-200/90", label: "text-slate-500", value: "text-slate-950" },
   emerald: { border: "border-emerald-200/90", label: "text-emerald-800", value: "text-emerald-700" },
   blue: { border: "border-yn-line", label: "text-yn-muted", value: "text-yn-ink" },
-  amber: { border: "border-amber-200/90", label: "text-amber-900", value: "text-amber-950" },
+  amber: { border: "border-yn-line/90", label: "text-yn-ink", value: "text-yn-ink" },
 } as const;
 
 function Metric({

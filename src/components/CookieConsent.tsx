@@ -29,7 +29,7 @@ export default function CookieConsent() {
   return (
     <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-2xl border border-gray-200/80 text-gray-800 font-poppins transition-all duration-300 animate-fade-in">
       <div className="flex items-start gap-3">
-        <div className="p-2 bg-blue-50 text-blue-600 rounded-xl flex-shrink-0">
+        <div className="p-2 bg-yn-sunken text-yn-ink rounded-xl flex-shrink-0">
           <ShieldCheckIcon className="w-5 h-5" />
         </div>
         <div className="space-y-1.5">
@@ -38,7 +38,7 @@ export default function CookieConsent() {
           </h4>
           <p className="text-xs text-gray-500 leading-relaxed">
             We use cookies, Meta Pixel, and Google Ads analytics to measure marketing performance and personalize curated deal alerts. Review our{" "}
-            <a href="/privacy" className="text-blue-600 underline font-medium hover:text-blue-800">
+            <a href="/privacy" className="text-yn-ink underline font-medium hover:text-yn-ink">
               Privacy Policy
             </a>.
           </p>
@@ -48,7 +48,7 @@ export default function CookieConsent() {
       <div className="flex items-center gap-2.5 mt-4 pt-3 border-t border-gray-100">
         <button
           onClick={handleAccept}
-          className="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm transition"
+          className="flex-1 py-2 px-3 bg-yn-action hover:bg-yn-action-hover text-white rounded-xl text-xs font-semibold shadow-sm transition"
         >
           Accept All
         </button>

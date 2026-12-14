@@ -26,6 +26,9 @@ const SUPABASE_KEY =
   process.env.VITE_SUPABASE_KEY ||
   "sb_publishable_Cee7KZOIemSQnwoJh6tW4A_jVB7X0PE";
 
+// Public columns only: this endpoint may run with the service-role key, so never select *.
+const OG_COLUMNS = "id,name,price,image,image1,summary,shortDetail";
+
 // Curated products catalog cache for zero-latency, 100% reliable instant bot preview responses
 const CURATED_CATALOG = {
   "B09N3ZNHTY": {
@@ -206,37 +209,36 @@ export default async function handler(req, res) {
   if (!isProduct && candidates.length > 0) {
     try {
       const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
-      for (const cand of candidates.slice(0, 3)) {
-        for (const filter of [`eq.${cand}`, `ilike.${cand}`]) {
-          const r = await fetch(
-            `${SUPABASE_URL}/rest/v1/products?select=*&id=${encodeURIComponent(filter)}&limit=1`,
-            { headers }
-          );
-          if (!r.ok) continue;
-          const rows = await r.json();
-          const p = Array.isArray(rows) ? rows[0] : null;
-          if (p && p.name) {
-            resolvedId = String(p.id || cand).trim();
-            resolvedName = String(p.name).trim();
-            title = `${resolvedName}${p.price ? ` - ₹${p.price}` : ""} | Yearnit`;
-            description =
-              p.summary ||
-              p.shortDetail ||
-              `Price history, review and verified buyer guide for ${resolvedName}. Find the best deals on Yearnit.`;
-            image = absolute(p.image || p.image1);
-            isProduct = true;
-            break;
-          }
+      // One bounded query for all candidate ids (was up to 6 sequential, untimed lookups).
+      // Only public columns are selected, and ids are restricted to safe characters.
+      const safeIds = candidates.slice(0, 3).filter((c) => /^[A-Za-z0-9_-]{1,80}$/.test(c));
+      if (safeIds.length > 0) {
+        const r = await fetch(
+          `${SUPABASE_URL}/rest/v1/products?select=${OG_COLUMNS}&id=in.(${safeIds.map(encodeURIComponent).join(",")})&limit=3`,
+          { headers, signal: AbortSignal.timeout(2500) }
+        );
+        const rows = r.ok ? await r.json() : [];
+        const byId = new Map((Array.isArray(rows) ? rows : []).map((row) => [String(row.id), row]));
+        const p = safeIds.map((id) => byId.get(id)).find(Boolean);
+        if (p && p.name) {
+          resolvedId = String(p.id).trim();
+          resolvedName = String(p.name).trim();
+          title = `${resolvedName}${p.price ? ` - ₹${p.price}` : ""} | Yearnit`;
+          description =
+            p.summary ||
+            p.shortDetail ||
+            `Price history, review and verified buyer guide for ${resolvedName}. Find the best deals on Yearnit.`;
+          image = absolute(p.image || p.image1);
+          isProduct = true;
         }
-        if (isProduct) break;
       }
 
       // Fallback: match clean name slug across Supabase products when URL has no ID suffix
       if (!isProduct && rawParam) {
         const cleanLower = rawParam.toLowerCase();
         const listRes = await fetch(
-          `${SUPABASE_URL}/rest/v1/products?select=id,name,price,image,image1,summary,shortDetail&limit=200`,
-          { headers }
+          `${SUPABASE_URL}/rest/v1/products?select=${OG_COLUMNS}&limit=200`,
+          { headers, signal: AbortSignal.timeout(2500) }
         );
         if (listRes.ok) {
           const allRows = await listRes.json();

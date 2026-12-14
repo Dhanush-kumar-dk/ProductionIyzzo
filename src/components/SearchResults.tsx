@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
-import TopBar from "../components/TopBar";
-import LogIn from "../components/Login";
-import Footer from "../components/Footer";
+import SiteLayout from "./layout/SiteLayout";
 import ProductCard, { Product } from "./ProductCard";
 import { API_BASE_URL } from "../config/api";
 import { getActiveTrackingId, buildAffiliateUrl, buildMarketplaceSearchUrl, extractAsin } from "../utils/affiliate";
@@ -28,7 +26,6 @@ export default function SearchResults() {
   );
   const [loading, setLoading] = useState(!location.state?.results);
   const [error, setError] = useState<string | null>(null);
-  const [openLogIn, setOpenLogIn] = useState(false);
   const queryTimestamp = useState(() => new Date().toLocaleString())[0];
 
   useEffect(() => {
@@ -40,69 +37,67 @@ export default function SearchResults() {
       keywords: [searchTerm, "Product Search", "Yearnit", "Buyer Guides", "India"],
     });
 
-    if (searchTerm) {
-      metaEvents.search(searchTerm);
-      const partnerTag = getActiveTrackingId();
+    if (!searchTerm) return;
+    metaEvents.search(searchTerm);
 
-      setLoading(true);
-      setError(null);
-      fetch(`${API_BASE_URL}/search`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          keyword: searchTerm,
-          searchIndex: "All",
-          partnerTag: partnerTag,
-        }),
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error("Search request failed");
-          return res.json();
-        })
-        .then((data) => {
-          if (Array.isArray(data)) {
-            setSearchResults(data);
-          } else {
-            setSearchResults([]);
-          }
-        })
-        .catch((err) => {
-          console.warn("Search API fallback:", err);
-          setSearchResults([]);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+    // TopBar already searched and passed the results in: don't fetch them a second time.
+    if (Array.isArray(location.state?.results) && location.state?.term === searchTerm) {
+      setSearchResults(location.state.results);
+      setLoading(false);
+      return;
     }
+
+    // Abort on term change/unmount so an older, slower response can't overwrite a newer one.
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+    fetch(`${API_BASE_URL}/search`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        keyword: searchTerm,
+        searchIndex: "All",
+        partnerTag: getActiveTrackingId(),
+      }),
+      signal: AbortSignal.any
+        ? AbortSignal.any([controller.signal, AbortSignal.timeout(10_000)])
+        : controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Search request failed");
+        return res.json();
+      })
+      .then((data) => {
+        setSearchResults(Array.isArray(data) ? data : []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        console.warn("Search API fallback:", err);
+        setSearchResults([]);
+        setLoading(false);
+      });
+
+    return () => controller.abort();
+    // location.state is read only for the term it was created for.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm]);
 
   return (
-    <div className="min-h-screen bg-[#F7F9FA] flex flex-col font-poppins text-gray-900">
-      {/* Login Modal */}
-      {openLogIn && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-zinc-900/60 z-50 flex items-center justify-center p-3 sm:p-4">
-          <LogIn onClose={() => setOpenLogIn(false)} />
-        </div>
-      )}
-
-      <TopBar openLogIn={() => setOpenLogIn(true)} />
-
-      <main className="flex-1 py-4 sm:py-6">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-12">
+    <SiteLayout mainClassName="py-4 sm:py-6">
+        <div className="max-w-none mx-auto px-3 sm:px-6 lg:px-12">
           {/* Header & Back Link */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-4 sm:mb-6 border-b border-gray-200 pb-3 sm:pb-4">
             <div>
               <button
                 onClick={() => navigate("/")}
-                className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-blue-600 mb-1.5 font-medium transition"
+                className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-yn-ink mb-1.5 font-medium transition"
               >
                 <ArrowLeftIcon className="w-3.5 h-3.5" />
                 <span>Back to All Product Guides</span>
               </button>
               <h1 className="text-lg sm:text-2xl font-bold text-gray-900 leading-tight">
-                Results for <span className="text-blue-600">"{searchTerm}"</span>
+                Results for <span className="text-yn-ink">"{searchTerm}"</span>
               </h1>
               <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">
                 Showing verified results from live product catalog.
@@ -111,11 +106,11 @@ export default function SearchResults() {
           </div>
 
           {/* Pricing Disclaimer Banner (Mandatory under Amazon Associates Policy) */}
-          <div className="bg-amber-50 border border-amber-200/80 rounded-xl sm:rounded-2xl p-3 sm:p-4 text-xs text-amber-900 mb-4 sm:mb-6 flex items-start gap-2.5">
-            <InformationCircleIcon className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="bg-yn-sunken border border-yn-line/80 rounded-xl sm:rounded-2xl p-3 sm:p-4 text-xs text-yn-ink mb-4 sm:mb-6 flex items-start gap-2.5">
+            <InformationCircleIcon className="w-4 h-4 sm:w-5 sm:h-5 text-yn-ink flex-shrink-0 mt-0.5" />
             <div className="space-y-1">
               <p className="font-semibold text-xs">Amazon Associates Price & Availability Notice:</p>
-              <p className="text-[10px] sm:text-[11px] text-amber-800 leading-relaxed">
+              <p className="text-[10px] sm:text-[11px] text-yn-ink leading-relaxed">
                 Product prices and availability are accurate as of {queryTimestamp} and are subject to change. Any price and availability information displayed on Amazon at the time of purchase will apply to the purchase of this product.
               </p>
             </div>
@@ -124,7 +119,7 @@ export default function SearchResults() {
           {/* Results Area */}
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 sm:py-20">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-3" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 border-4 border-yn-ink border-t-transparent rounded-full animate-spin mb-3" />
               <p className="text-gray-500 text-xs sm:text-sm font-medium">
                 Searching product catalog...
               </p>
@@ -134,7 +129,7 @@ export default function SearchResults() {
               <p className="text-red-500 font-medium mb-3 text-xs sm:text-sm">{error}</p>
               <button
                 onClick={() => window.location.reload()}
-                className="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs sm:text-sm font-semibold hover:bg-blue-700 transition"
+                className="px-4 py-2 bg-yn-action text-white rounded-xl text-xs sm:text-sm font-semibold hover:bg-yn-action-hover transition"
               >
                 Try Again
               </button>
@@ -167,7 +162,7 @@ export default function SearchResults() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-4 md:gap-6">
+            <div className="product-grid">
               {searchResults.map((item, index) => {
                 const imageUrl = item.image
                   ? item.image.includes("_SL160_")
@@ -185,7 +180,6 @@ export default function SearchResults() {
                   priceTimestamp: queryTimestamp,
                   image: imageUrl,
                   url: buildAffiliateUrl(item.DetailPageURL),
-                  editorBadge: "Catalog Match",
                 };
 
                 return (
@@ -195,9 +189,6 @@ export default function SearchResults() {
             </div>
           )}
         </div>
-      </main>
-
-      <Footer />
-    </div>
+    </SiteLayout>
   );
 }

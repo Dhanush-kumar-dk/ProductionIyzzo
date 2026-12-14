@@ -31,11 +31,46 @@ export async function verifyFirebaseToken(authHeader) {
   }
 }
 
-/** Sends 401 and returns null when the caller is not signed in. */
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "https://zxwfwtagcqwwevnuqber.supabase.co";
+
+/**
+ * True when `email` is in `public.admins` (via the `is_admin_email` RPC).
+ * Fails closed: a timeout or any error means "not an admin". The RPC's answer comes from the
+ * admins table, so calling it with the publishable key (when no service key is set) is safe.
+ */
+export async function isAdminEmail(email) {
+  const serviceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.VITE_SUPABASE_SECRET_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    "sb_publishable_Cee7KZOIemSQnwoJh6tW4A_jVB7X0PE";
+  if (!email) return false;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_admin_email`, {
+      method: "POST",
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ check_email: String(email).trim().toLowerCase() }),
+      signal: AbortSignal.timeout(5000),
+    });
+    return r.ok && (await r.json()) === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Sends 401/403 and returns null unless the caller is signed in with a verified email.
+ * Profile and account rows are keyed by email, so an unverified email (anyone can sign up
+ * with someone else's address) must never be accepted as proof of identity.
+ */
 export async function requireUser(req, res) {
   const user = await verifyFirebaseToken(req.headers?.authorization);
   if (!user || !user.email) {
     res.status(401).json({ error: "Sign in required." });
+    return null;
+  }
+  if (!user.emailVerified) {
+    res.status(403).json({ error: "Please verify your email address first.", code: "email_unverified" });
     return null;
   }
   return user;

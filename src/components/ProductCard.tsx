@@ -1,8 +1,8 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { InformationCircleIcon, XMarkIcon, ArrowTopRightOnSquareIcon } from "@heroicons/react/24/outline";
+import { InformationCircleIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { buildAffiliateUrl } from "../utils/affiliate";
-import { Product, getProductPath, DEFAULT_PRICE_AS_OF } from "../data/products";
+import { Product, getProductPath } from "../data/products";
 import { calculateProductPricing } from "../utils/pricing";
 import { metaEvents, parsePriceValue } from "../utils/tracking";
 
@@ -15,62 +15,21 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, priority = false }: ProductCardProps) {
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [showDisclosureModal, setShowDisclosureModal] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
 
   // Guarantee valid affiliate tracking URL with active partner tag (tag=dk29112306-21)
   const affiliateUrl = buildAffiliateUrl(product.url);
 
-  // Collect available non-empty, working images
-  const images = useMemo(() => {
-    const raw = [
-      product.image,
-      product.image1,
-      product.image2,
-      ...(product.additionalImages || []),
-    ].filter((img): img is string => Boolean(img && img.trim().length > 0 && !brokenImages.has(img)));
-    return Array.from(new Set(raw));
-  }, [product.image, product.image1, product.image2, product.additionalImages, brokenImages]);
-
-  // Generate a deterministic seed from product ID so each card gets unique, staggered timing
-  const idSeed = useMemo(() => {
-    let hash = 0;
-    const str = product.id || product.name;
-    for (let i = 0; i < str.length; i++) {
-      hash = (hash << 5) - hash + str.charCodeAt(i);
-      hash |= 0;
-    }
-    return Math.abs(hash);
-  }, [product.id, product.name]);
-
-  // Staggered automatic carousel slide transition (never transitions cards at the same time)
-  useEffect(() => {
-    if (images.length <= 1 || isHovered) return;
-
-    // Different initial offset per card (between 1.2s and 7.2s)
-    const initialDelay = 1200 + (idSeed % 6) * 1100;
-    // Different interval per card (e.g. 4.0s, 4.9s, 5.8s, 6.7s)
-    const intervalTime = 4000 + (idSeed % 4) * 900;
-
-    let intervalTimer: ReturnType<typeof setInterval> | null = null;
-
-    // Stagger start with a unique initial delay, then advance at an individual card interval
-    const timeoutTimer = setTimeout(() => {
-      setActiveImageIndex((prevIndex) => (prevIndex + 1) % images.length);
-
-      intervalTimer = setInterval(() => {
-        setActiveImageIndex((prevIndex) => (prevIndex + 1) % images.length);
-      }, intervalTime);
-    }, initialDelay);
-
-    return () => {
-      clearTimeout(timeoutTimer);
-      if (intervalTimer) clearInterval(intervalTimer);
-    };
-  }, [images.length, isHovered, idSeed]);
+  // One static image per card: the first candidate that hasn't failed to load.
+  const displayImage = useMemo(
+    () =>
+      [product.image, product.image1, product.image2, ...(product.additionalImages || [])].find(
+        (img): img is string => Boolean(img && img.trim().length > 0 && !brokenImages.has(img))
+      ),
+    [product.image, product.image1, product.image2, product.additionalImages, brokenImages]
+  );
 
   const productPath = getProductPath(product);
 
@@ -82,33 +41,18 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
     typeof product.rating === "number" && product.rating > 0 ? product.rating : null;
   const reviewCount =
     typeof product.ratingCount === "number" && product.ratingCount > 0 ? product.ratingCount : null;
-  const priceAsOf = product.priceTimestamp || DEFAULT_PRICE_AS_OF;
   const pricing = calculateProductPricing(product.price, product.mrp);
-  const safeActiveIndex = activeImageIndex < images.length ? activeImageIndex : 0;
   const fallbackPlaceholder = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='%23f3f4f6'%3E%3Crect width='400' height='400'/%3E%3Cpath d='M160 160h80v80h-80z' fill='%23d1d5db'/%3E%3C/svg%3E";
 
   return (
     <>
       <div
         onClick={handleCardClick}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
         className="group relative flex h-full cursor-pointer flex-col font-poppins"
       >
-        {/* Top Badges & Info button */}
-        <div className="absolute top-3 inset-x-3 z-20 flex items-center justify-between pointer-events-none gap-1">
-          {product.category ? (
-            <span className="max-w-[90px] truncate rounded-full bg-white px-2.5 py-1 text-[10px] font-medium uppercase tracking-label text-yn-ink xs:max-w-[130px] sm:max-w-none">
-              {product.category}
-            </span>
-          ) : product.editorBadge ? (
-            <span className="max-w-[90px] truncate rounded-full bg-yn-ink px-2.5 py-1 text-[10px] font-medium uppercase tracking-label text-white xs:max-w-[130px] sm:max-w-none">
-              {product.editorBadge}
-            </span>
-          ) : (
-            <div />
-          )}
-
+        {/* Info button. No category/editor pill on cards: it was on every card and added noise;
+            the category filter strip and the product page already show that information. */}
+        <div className="absolute top-3 inset-x-3 z-20 flex items-center justify-end pointer-events-none gap-1">
           {/* (i) Icon Button to trigger popup disclosure */}
           <button
             type="button"
@@ -125,70 +69,18 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           </button>
         </div>
 
-        {/* Product Image Carousel Area with Staggered Slide Transition */}
-        <div className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-2xl bg-yn-sunken">
-          {images.length > 0 ? (
-            <div
-              className="flex h-full w-full transition-transform duration-700 ease-in-out"
-              style={{ transform: `translateX(-${safeActiveIndex * 100}%)` }}
-            >
-              {images.map((imgUrl, idx) => (
-                <div
-                  key={idx}
-                  className="flex h-full w-full flex-shrink-0 items-center justify-center p-6 sm:p-8"
-                >
-                  <img
-                    src={imgUrl}
-                    alt={`${product.name} - View ${idx + 1}`}
-                    className="h-full w-full object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04]"
-                    loading={priority && idx === 0 ? "eager" : "lazy"}
-                    onError={(e) => {
-                      // Fallback gracefully without flashing broken alt text
-                      setBrokenImages((prev) => new Set(prev).add(imgUrl));
-                      if (e.currentTarget.src !== product.image && !brokenImages.has(product.image)) {
-                        e.currentTarget.src = product.image;
-                      } else {
-                        e.currentTarget.src = fallbackPlaceholder;
-                      }
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <img
-              src={product.image || fallbackPlaceholder}
-              alt={product.name}
-              className="h-full w-full object-contain p-6 mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] sm:p-8"
-              loading="lazy"
-              onError={(e) => {
-                e.currentTarget.src = fallbackPlaceholder;
-              }}
-            />
-          )}
-
-          {/* Carousel Slide Indicators (Dots) */}
-          {images.length > 1 && (
-            <div className="absolute bottom-3 inset-x-0 flex justify-center items-center gap-1.5 z-10 pointer-events-auto">
-              {images.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setActiveImageIndex(idx);
-                  }}
-                  className={`h-1 sm:h-1.5 rounded-full transition-all duration-300 ${
-                    safeActiveIndex === idx
-                      ? "bg-yn-ink w-4"
-                      : "bg-yn-control/60 hover:bg-yn-control w-1.5"
-                  }`}
-                  aria-label={`Switch to image ${idx + 1}`}
-                />
-              ))}
-            </div>
-          )}
+        {/* Product image (single, static) */}
+        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-yn-sunken">
+          <img
+            src={displayImage || fallbackPlaceholder}
+            alt={product.name}
+            className="h-full w-full object-contain p-6 mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04] sm:p-8"
+            loading={priority ? "eager" : "lazy"}
+            onError={() => {
+              // Try the next image; with none left, displayImage becomes undefined -> placeholder.
+              if (displayImage) setBrokenImages((prev) => new Set(prev).add(displayImage));
+            }}
+          />
         </div>
 
         {/* Card Content */}
@@ -246,7 +138,7 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
           </div>
 
           <div>
-            {/* Price Display with mandatory "as of" timestamp */}
+            {/* Price display. The "as of" timestamp is shown on the product page, not on cards. */}
             {pricing.formattedPrice && (
               <div className="mb-2">
                 <div className="flex items-baseline gap-1.5 flex-wrap">
@@ -264,13 +156,10 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-[10px] leading-tight text-yn-subtle">
-                  Price as of {priceAsOf}
-                </p>
               </div>
             )}
 
-            {/* "Check price on Amazon" Action Button */}
+            {/* "Buy now" Action Button (opens Amazon) */}
             <a
               href={affiliateUrl}
               target="_blank"
@@ -289,12 +178,9 @@ export default function ProductCard({ product, priority = false }: ProductCardPr
                 });
               }}
               className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-amazon-border bg-amazon px-3 text-xs font-medium text-yn-ink no-underline transition hover:bg-amazon-hover active:scale-[0.98] active:bg-amazon-active sm:min-h-[44px] sm:text-sm"
-              title="Check current price on Amazon.in"
+              title="Buy now on Amazon.in"
             >
-              <span className="whitespace-nowrap">
-                Check price<span className="hidden sm:inline"> on Amazon</span>
-              </span>
-              <ArrowTopRightOnSquareIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gray-950 stroke-2 flex-shrink-0" />
+              <span className="whitespace-nowrap">Buy now</span>
             </a>
           </div>
         </div>

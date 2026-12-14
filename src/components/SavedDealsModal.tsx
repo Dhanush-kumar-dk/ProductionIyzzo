@@ -76,7 +76,7 @@ function SavedDealsDrawer({ onClose }: { onClose: () => void }) {
       {lastRemoved && (
         <div role="status" className="mx-4 mt-3 flex items-center justify-between gap-3 rounded-xl bg-ink-900 px-3 py-2 text-xs text-white sm:mx-5">
           <span className="truncate">Removed “{lastRemoved.name}”</span>
-          <button onClick={handleUndo} className="flex-shrink-0 font-bold text-amber-300 hover:text-amber-200">
+          <button onClick={handleUndo} className="flex-shrink-0 font-bold text-yn-subtle hover:text-yn-action-dark">
             Undo
           </button>
         </div>
@@ -172,8 +172,8 @@ function DealRow({ deal, onNavigate, onRemove }: { deal: SavedProduct; onNavigat
           rel="sponsored nofollow noopener"
           onClick={handleStoreClick}
           className="rounded-lg bg-amazon p-1.5 text-ink-950 transition hover:bg-amazon-hover"
-          title="Check price on Amazon"
-          aria-label={`Check price of ${deal.name} on Amazon (opens in a new tab)`}
+          title="Buy now on Amazon"
+          aria-label={`Buy ${deal.name} on Amazon (opens in a new tab)`}
         >
           <ArrowTopRightOnSquareIcon className="h-4 w-4" />
         </a>

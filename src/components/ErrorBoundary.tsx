@@ -38,7 +38,7 @@ export default class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-[500px] flex items-center justify-center p-4 sm:p-8 font-poppins">
           <div className="max-w-md w-full bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-8 text-center space-y-4">
-            <div className="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
+            <div className="w-14 h-14 bg-yn-sunken text-yn-ink rounded-2xl flex items-center justify-center mx-auto shadow-inner">
               <ExclamationTriangleIcon className="w-8 h-8" />
             </div>
 

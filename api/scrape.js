@@ -592,10 +592,9 @@ function isAllowedScrapeUrl(value) {
 }
 
 export default async function handler(req, res) {
-  // CORS Headers
-  res.setHeader("Access-Control-Allow-Credentials", "true");
+  // CORS: public, credential-less endpoint ("*" together with Allow-Credentials is rejected by browsers).
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS,PATCH,DELETE,POST,PUT");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
     "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version"
@@ -618,6 +617,12 @@ export default async function handler(req, res) {
       res.statusCode = 200;
       res.end();
     }
+    return;
+  }
+
+  if (req.method !== "GET" && req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST, OPTIONS");
+    sendResponse(405, { error: "Method not allowed." });
     return;
   }
 
@@ -724,6 +729,11 @@ export default async function handler(req, res) {
           signal,
           redirect: "follow",
         });
+        // A short link (amzn.to / a.co) may redirect anywhere: only trust the result if it
+        // still lands on an Amazon host, otherwise the Jina step below would fetch it for us.
+        if (response.url && !isAllowedScrapeUrl(response.url)) {
+          return;
+        }
         if (response.url) {
           effectiveUrl = response.url;
         }
@@ -762,7 +772,9 @@ export default async function handler(req, res) {
 
     // Always produce clean, valid product data
     const data = parseProductHtml(html, effectiveUrl, targetUrl);
-    if (data?.asin) {
+    // Only cache real scrapes, never the URL-only fallback; keep the per-instance cache bounded.
+    if (data?.asin && html && !isBlockedHtml(html)) {
+      if (asinCache.size >= 500) asinCache.delete(asinCache.keys().next().value);
       asinCache.set(data.asin, { data, timestamp: Date.now() });
     }
     res.setHeader("Cache-Control", "public, max-age=900, s-maxage=3600, stale-while-revalidate=86400");

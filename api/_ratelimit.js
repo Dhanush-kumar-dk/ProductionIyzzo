@@ -58,18 +58,30 @@ async function checkUpstash(key, limit, windowSeconds) {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
       },
+      // SET ... NX EX starts the window once; works on every Redis version (EXPIRE NX needs Redis 7+,
+      // and a key left without a TTL would block that client forever).
       body: JSON.stringify([
+        ["SET", key, "0", "EX", windowSeconds, "NX"],
         ["INCR", key],
-        ["EXPIRE", key, windowSeconds, "NX"],
         ["TTL", key],
       ]),
+      // A slow Redis must not stall every API request.
+      signal: AbortSignal.timeout(1500),
     });
 
     if (!res.ok) return null;
 
     const results = await res.json();
-    const count = Number(results[0]?.result || 1);
-    const ttl = Number(results[2]?.result || windowSeconds);
+    const count = Number(results[1]?.result || 1);
+    let ttl = Number(results[2]?.result ?? windowSeconds);
+    if (!(ttl > 0)) {
+      // Repair a key that somehow has no expiry, then treat it as a fresh window.
+      fetch(`${url.replace(/\/$/, "")}/expire/${encodeURIComponent(key)}/${windowSeconds}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(1500),
+      }).catch(() => {});
+      ttl = windowSeconds;
+    }
     const resetTime = Date.now() + Math.max(ttl, 1) * 1000;
 
     return {

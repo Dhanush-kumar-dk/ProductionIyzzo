@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+api-build
+api/.smoke-tmp-*
 *.local
 
 # Environment variables (secrets)

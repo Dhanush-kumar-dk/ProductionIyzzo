@@ -36,11 +36,11 @@ const FAQS: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Can I buy products on Yearnit?",
-    a: "No, nothing is bought on Yearnit. “Check price on Amazon” takes you straight to the product on Amazon.in.",
+    a: "No, nothing is bought on Yearnit. “Buy now” takes you straight to the product on Amazon.in.",
   },
   {
-    q: "How do WhatsApp price alerts work?",
-    a: "Pick a category and add your WhatsApp number. We only message you when a tested pick drops meaningfully during sales or daily deals. Reply STOP any time to pause alerts.",
+    q: "How do price alerts work?",
+    a: "Pick a category and add your email. We only write when a tested pick drops meaningfully during sales or daily deals. You can unsubscribe from any alert email.",
   },
   {
     q: "Who writes the reviews?",

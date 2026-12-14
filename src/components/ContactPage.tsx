@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeftIcon,
   EnvelopeIcon,
   PhoneIcon,
   MapPinIcon,
@@ -10,9 +8,9 @@ import {
 } from "@heroicons/react/24/solid";
 import { trackEvent } from "../utils/tracking";
 import { uploadScreenshotToR2 } from "../utils/r2Storage";
+import SiteLayout from "./layout/SiteLayout";
 
 export default function ContactPage() {
-  const navigate = useNavigate();
   const [submitted, setSubmitted] = useState(false);
   const [isUploadingScreenshot, setIsUploadingScreenshot] = useState(false);
   const [screenshotKey, setScreenshotKey] = useState<string | null>(null);
@@ -65,21 +63,9 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F9FA] text-gray-800 font-poppins flex flex-col">
-      <header className="bg-[#1A222D] text-white py-4 px-4 sm:px-8 border-b border-gray-800 sticky top-0 z-30">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <button
-            onClick={() => navigate("/")}
-            className="inline-flex items-center gap-1.5 text-xs text-gray-300 hover:text-white transition"
-          >
-            <ArrowLeftIcon className="w-4 h-4" />
-            <span>Back to Home</span>
-          </button>
-          <span className="text-sm font-bold tracking-tight">Contact & Support</span>
-        </div>
-      </header>
+    <SiteLayout mainClassName="px-3 py-8 sm:px-6 sm:py-10 lg:px-8">
 
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-10 w-full">
+      <div className="max-w-4xl mx-auto w-full w-full">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-gray-100">
           <div className="md:col-span-2 space-y-6">
             <div>
@@ -91,7 +77,7 @@ export default function ContactPage() {
 
             <div className="space-y-4 text-xs text-gray-600">
               <div className="flex items-start gap-3">
-                <EnvelopeIcon className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                <EnvelopeIcon className="w-5 h-5 text-yn-ink flex-shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold block text-gray-800">Email Support</span>
                   <span>support@yearnit.in</span>
@@ -107,7 +93,7 @@ export default function ContactPage() {
               </div>
 
               <div className="flex items-start gap-3">
-                <MapPinIcon className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />
+                <MapPinIcon className="w-5 h-5 text-yn-ink flex-shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold block text-gray-800">Location</span>
                   <span>Chennai, Tamil Nadu, India</span>
@@ -135,7 +121,7 @@ export default function ContactPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Your name"
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yn-ink focus:border-transparent transition"
                   />
                 </div>
 
@@ -148,7 +134,7 @@ export default function ContactPage() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="you@domain.com"
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yn-ink focus:border-transparent transition"
                     />
                   </div>
                   <div>
@@ -158,7 +144,7 @@ export default function ContactPage() {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+91 98765 43210"
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yn-ink focus:border-transparent transition"
                     />
                   </div>
                 </div>
@@ -171,7 +157,7 @@ export default function ContactPage() {
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     placeholder="How can we assist you today?"
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yn-ink focus:border-transparent transition"
                   />
                 </div>
 
@@ -179,7 +165,7 @@ export default function ContactPage() {
                   <label className="block text-xs font-semibold text-gray-700 mb-1">
                     Attach Screenshot (Optional)
                   </label>
-                  <label className="border border-dashed border-gray-200 hover:border-blue-400 bg-gray-50/50 hover:bg-blue-50/20 rounded-xl p-3 flex items-center justify-between cursor-pointer transition">
+                  <label className="border border-dashed border-gray-200 hover:border-yn-ink bg-gray-50/50 hover:bg-yn-sunken/20 rounded-xl p-3 flex items-center justify-between cursor-pointer transition">
                     <div className="flex items-center gap-2">
                       <PhotoIcon className="w-4 h-4 text-gray-400" />
                       <span className="text-xs text-gray-500">
@@ -187,7 +173,7 @@ export default function ContactPage() {
                       </span>
                     </div>
                     {isUploadingScreenshot ? (
-                      <span className="text-[11px] font-semibold text-blue-600 animate-pulse">
+                      <span className="text-[11px] font-semibold text-yn-ink animate-pulse">
                         Uploading to R2...
                       </span>
                     ) : screenshotKey ? (
@@ -214,7 +200,7 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={isUploadingScreenshot}
-                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-md transition"
+                  className="w-full py-3 bg-yn-action hover:bg-yn-action-hover disabled:opacity-50 text-white rounded-xl text-xs font-bold shadow-md transition"
                 >
                   Send Inquiry
                 </button>
@@ -222,11 +208,8 @@ export default function ContactPage() {
             )}
           </div>
         </div>
-      </main>
+      </div>
 
-      <footer className="bg-white border-t border-gray-200 py-6 text-center text-xs text-gray-400">
-        <p>© {new Date().getFullYear()} Yearnit (yearnit.in). All rights reserved.</p>
-      </footer>
-    </div>
+      </SiteLayout>
   );
 }

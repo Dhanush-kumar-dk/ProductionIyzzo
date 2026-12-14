@@ -5,6 +5,7 @@
  */
 
 import crypto from "crypto";
+import { applyRateLimit, getClientIp } from "./_ratelimit.js";
 
 const SENSITIVE_PATH_PREFIXES = ["/admin", "/profile", "/account"];
 const BLOCKED_CUSTOM_KEYS = new Set([
@@ -66,6 +67,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed. Use POST." });
   }
 
+  // Public relay to Meta: throttle it so nobody can flood or pollute the pixel's data.
+  const allowed = await applyRateLimit(req, res, { limit: 60, windowMs: 60 * 1000, keyPrefix: "track" });
+  if (!allowed) return;
+
   try {
     const {
       eventName = "PageView",
@@ -74,7 +79,12 @@ export default async function handler(req, res) {
       userData = {},
       customData = {},
       attribution = {},
-    } = req.body || {};
+    } = req.body && typeof req.body === "object" ? req.body : {};
+
+    // Standard/custom Meta event names only: letters, digits, underscore.
+    if (typeof eventName !== "string" || !/^[A-Za-z][A-Za-z0-9_]{0,49}$/.test(eventName)) {
+      return res.status(400).json({ error: "Invalid eventName." });
+    }
 
     // Never forward events from sensitive admin/profile/billing paths
     const sourceUrl = String(eventSourceUrl || req.headers.referer || "https://yearnit.in");
@@ -108,9 +118,7 @@ export default async function handler(req, res) {
         const hashedEmail = sha256Normalized(userData.email);
         const hashedPhone = sha256Phone(userData.phone);
 
-        const clientIp = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "")
-          .split(",")[0]
-          .trim();
+        const clientIp = getClientIp(req);
 
         const metaUserData = {
           client_ip_address: clientIp || undefined,
@@ -135,14 +143,13 @@ export default async function handler(req, res) {
           ],
         };
 
-        await fetch(
-          `https://graph.facebook.com/v19.0/${metaPixelId}/events?access_token=${encodeURIComponent(metaAccessToken)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          }
-        );
+        // Token goes in the body (not the URL, which ends up in logs); bounded wait.
+        await fetch(`https://graph.facebook.com/v19.0/${metaPixelId}/events`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...payload, access_token: metaAccessToken }),
+          signal: AbortSignal.timeout(3000),
+        });
       } catch (metaErr) {
         console.warn("Meta CAPI dispatch warning:", metaErr.message);
       }

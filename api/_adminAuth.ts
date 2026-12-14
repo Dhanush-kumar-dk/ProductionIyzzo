@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { verifyFirebaseToken } from "./_userAuth.js";
+import { verifyFirebaseToken, isAdminEmail } from "./_userAuth.js";
 
 export const SUPABASE_URL =
   process.env.VITE_SUPABASE_URL || "https://zxwfwtagcqwwevnuqber.supabase.co";
@@ -32,23 +32,7 @@ export async function getEmailFromFirebaseToken(authHeader?: string): Promise<st
  * Checks if an email exists in `public.admins` using the `is_admin_email` RPC.
  */
 export async function checkAdminInSupabase(email: string): Promise<boolean> {
-  try {
-    const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/is_admin_email`, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_SERVICE_KEY,
-        Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ check_email: email.trim().toLowerCase() }),
-    });
-
-    if (!rpcRes.ok) return false;
-    const result = await rpcRes.json();
-    return result === true;
-  } catch {
-    return false;
-  }
+  return isAdminEmail(email);
 }
 
 /**

@@ -1,11 +1,9 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { auth } from "../firebase";
 import { firestore } from "../firestore";
-import { onAuthStateChanged, User } from "firebase/auth";
 import { doc, setDoc, deleteDoc } from "firebase/firestore";
 import { supabase, supabaseUrl, supabaseKey } from "../supabase";
-import { verifyIsAdmin } from "../utils/admin";
+import { useRequireAdmin } from "../hooks/useRequireAdmin";
 import { buildAffiliateUrl, extractAsin } from "../utils/affiliate";
 import {
   Product,
@@ -20,7 +18,7 @@ import {
   syncProductsFromSupabase,
   getProductPath,
 } from "../data/products";
-import ProductCard from "./ProductCard";
+import ProductCard from "../components/ProductCard";
 import {
   PlusCircleIcon,
   HomeIcon,
@@ -270,7 +268,7 @@ async function removeProductFromDatabase(productId: string): Promise<void> {
 // ==========================================
 
 export default function AdminProducts() {
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { isAdmin } = useRequireAdmin();
   const [products, setProducts] = useState<Product[]>([]);
   const [customProducts, setCustomProducts] = useState<Product[]>([]);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
@@ -428,26 +426,6 @@ export default function AdminProducts() {
       setShowAddForm(true);
     }
   }, [location]);
-
-  // Authentication check
-  useEffect(() => {
-    let isMounted = true;
-    const checkAccess = async (user: User | null) => {
-      const verified = await verifyIsAdmin(user);
-      if (isMounted) {
-        setIsAdmin(verified);
-        if (!verified) navigate("/");
-      }
-    };
-
-    const unsubscribe = onAuthStateChanged(auth, checkAccess);
-    checkAccess(auth.currentUser);
-
-    return () => {
-      isMounted = false;
-      unsubscribe();
-    };
-  }, [navigate]);
 
   // Load catalog
   const refreshCatalog = useCallback(() => {
@@ -780,7 +758,7 @@ export default function AdminProducts() {
   if (isAdmin === null) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
-        <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-3" />
+        <div className="w-10 h-10 border-4 border-yn-ink border-t-transparent rounded-full animate-spin mb-3" />
         <p className="text-gray-600 text-sm font-semibold">Verifying Administrator Access...</p>
       </div>
     );
@@ -789,7 +767,7 @@ export default function AdminProducts() {
   if (!isAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-gray-900 font-poppins">
+    <div className="min-h-screen bg-yn-page text-gray-900 font-poppins">
       {/* Top Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -814,7 +792,7 @@ export default function AdminProducts() {
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => setShowAddForm((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-sm transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-yn-action hover:bg-yn-action-hover active:bg-yn-action-hover text-white rounded-xl text-xs font-bold shadow-sm transition"
             >
               {showAddForm ? (
                 <>
@@ -887,7 +865,7 @@ export default function AdminProducts() {
               <p className="text-[11px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">Total Products</p>
               <h3 className="text-xl sm:text-2xl font-black text-gray-900 mt-1">{products.length}</h3>
             </div>
-            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-yn-sunken text-yn-ink rounded-xl flex items-center justify-center flex-shrink-0">
               <ShoppingBagIcon className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
@@ -895,9 +873,9 @@ export default function AdminProducts() {
           <div className="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200/80 shadow-2xs flex items-center justify-between">
             <div>
               <p className="text-[11px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider">Custom Added</p>
-              <h3 className="text-xl sm:text-2xl font-black text-purple-700 mt-1">{customProducts.length}</h3>
+              <h3 className="text-xl sm:text-2xl font-black text-yn-ink mt-1">{customProducts.length}</h3>
             </div>
-            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 bg-yn-sunken text-yn-ink rounded-xl flex items-center justify-center flex-shrink-0">
               <SparklesIcon className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
           </div>
@@ -920,7 +898,7 @@ export default function AdminProducts() {
           <div className="bg-white rounded-2xl sm:rounded-3xl border border-gray-200 shadow-xl p-4 sm:p-8 animate-fade-in space-y-5 sm:space-y-6">
             <div className="flex items-center justify-between border-b border-gray-100 pb-4">
               <div className="flex items-center gap-2">
-                <span className="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                <span className="p-2 bg-yn-sunken text-yn-ink rounded-xl">
                   <PlusCircleIcon className="w-5 h-5" />
                 </span>
                 <div>
@@ -940,16 +918,16 @@ export default function AdminProducts() {
               {/* Left Column: Form Fields (7 cols) */}
               <form onSubmit={handleFormSubmit} className="lg:col-span-7 space-y-4">
                 {/* 🚀 Quick Add: Auto-Fetch from Product URL */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-transparent border border-amber-300/60 shadow-sm space-y-3">
+                <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-yn-ink/10 via-yn-ink/5 to-transparent border border-yn-line/60 shadow-sm space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="p-1.5 bg-amber-400 text-slate-950 rounded-lg shadow-xs">
+                      <span className="p-1.5 bg-yn-action text-white rounded-lg shadow-xs">
                         <BoltIcon className="w-4 h-4" />
                       </span>
                       <div>
                         <h3 className="text-xs sm:text-sm font-bold text-gray-900 flex items-center gap-1.5">
                           <span>Live URL Scraper &amp; Auto-Fill</span>
-                          <span className="text-[10px] bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider">
+                          <span className="text-[10px] bg-yn-action text-white px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider">
                             Live Scraper
                           </span>
                         </h3>
@@ -980,7 +958,7 @@ export default function AdminProducts() {
                           }
                         }}
                         placeholder="Paste Amazon product link (e.g. https://www.amazon.in/dp/B0CHX1W1XY...)"
-                        className="w-full pl-3.5 pr-8 py-2.5 text-xs sm:text-sm bg-white border border-amber-300/80 rounded-xl outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-400/20 text-gray-900 placeholder-gray-400 font-medium"
+                        className="w-full pl-3.5 pr-8 py-2.5 text-xs sm:text-sm bg-white border border-yn-line/80 rounded-xl outline-none focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 text-gray-900 placeholder-gray-400 font-medium"
                       />
                       {form.url && (
                         <button
@@ -996,7 +974,7 @@ export default function AdminProducts() {
                       type="button"
                       onClick={() => handleAutoFetch()}
                       disabled={isFetchingUrlData}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 active:from-amber-600 active:to-amber-700 text-slate-950 font-bold text-xs sm:text-sm rounded-xl shadow-sm hover:shadow transition disabled:opacity-50 flex-shrink-0 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-yn-action text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm hover:shadow transition disabled:opacity-50 flex-shrink-0 cursor-pointer hover:bg-yn-action-hover"
                     >
                       {isFetchingUrlData ? (
                         <>
@@ -1020,7 +998,7 @@ export default function AdminProducts() {
                           ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
                           : fetchFeedback.type === "error"
                           ? "bg-red-50 text-red-800 border border-red-200"
-                          : "bg-blue-50 text-blue-800 border border-blue-200"
+                          : "bg-yn-sunken text-yn-ink border border-yn-line"
                       }`}
                     >
                       {fetchFeedback.type === "success" && (
@@ -1030,7 +1008,7 @@ export default function AdminProducts() {
                         <XMarkIcon className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
                       )}
                       {fetchFeedback.type === "info" && (
-                        <ArrowPathIcon className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5 animate-spin" />
+                        <ArrowPathIcon className="w-4 h-4 text-yn-ink flex-shrink-0 mt-0.5 animate-spin" />
                       )}
                       <span className="flex-1 font-medium leading-relaxed">
                         {fetchFeedback.message}
@@ -1057,7 +1035,7 @@ export default function AdminProducts() {
                     value={form.name}
                     onChange={(e) => updateFormField("name", e.target.value)}
                     placeholder="e.g. Sony WH-1000XM5 Wireless Noise Canceling Headphones"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink focus:ring-1 focus:ring-yn-ink"
                   />
                 </div>
 
@@ -1072,7 +1050,7 @@ export default function AdminProducts() {
                       value={form.asin}
                       onChange={(e) => updateFormField("asin", e.target.value.toUpperCase())}
                       placeholder="e.g. B09XS7JWHH (Auto-generated if empty)"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-mono border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm font-mono border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                     />
                   </div>
 
@@ -1083,7 +1061,7 @@ export default function AdminProducts() {
                     <select
                       value={form.category}
                       onChange={(e) => updateFormField("category", e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none bg-gray-50 focus:border-blue-500 cursor-pointer"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none bg-gray-50 focus:border-yn-ink cursor-pointer"
                     >
                       {CATEGORIES.map((c) => (
                         <option key={c} value={c}>{c}</option>
@@ -1095,7 +1073,7 @@ export default function AdminProducts() {
                         value={form.customCategory}
                         onChange={(e) => updateFormField("customCategory", e.target.value)}
                         placeholder="Enter custom category name..."
-                        className="mt-2 w-full px-3 py-2 text-xs border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                        className="mt-2 w-full px-3 py-2 text-xs border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                       />
                     )}
                   </div>
@@ -1112,9 +1090,9 @@ export default function AdminProducts() {
                         <button
                           type="button"
                           onClick={() => handleAutoFetch()}
-                          className="text-[11px] text-amber-600 hover:text-amber-700 font-bold inline-flex items-center gap-1 hover:underline cursor-pointer"
+                          className="text-[11px] text-yn-ink hover:text-yn-ink font-bold inline-flex items-center gap-1 hover:underline cursor-pointer"
                         >
-                          <BoltIcon className="w-3 h-3 text-amber-500" />
+                          <BoltIcon className="w-3 h-3 text-yn-ink" />
                           <span>Scrape from URL</span>
                         </button>
                       )}
@@ -1126,13 +1104,13 @@ export default function AdminProducts() {
                         value={form.url}
                         onChange={(e) => updateFormField("url", e.target.value)}
                         placeholder="https://www.amazon.in/dp/..."
-                        className="w-full pr-16 px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                        className="w-full pr-16 px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                       />
                       <button
                         type="button"
                         onClick={() => handleAutoFetch()}
                         disabled={isFetchingUrlData || !form.url.trim()}
-                        className="absolute right-1.5 px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-950 transition disabled:opacity-40 cursor-pointer shadow-xs"
+                        className="absolute right-1.5 px-2.5 py-1 text-[11px] font-bold rounded-lg bg-yn-action hover:bg-yn-action-hover text-white transition disabled:opacity-40 cursor-pointer shadow-xs"
                       >
                         {isFetchingUrlData ? "..." : "Fetch"}
                       </button>
@@ -1148,7 +1126,7 @@ export default function AdminProducts() {
                       value={form.editorBadge}
                       onChange={(e) => updateFormField("editorBadge", e.target.value)}
                       placeholder="e.g. Top Value Pick, Editor's Choice"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                     />
                   </div>
                 </div>
@@ -1162,7 +1140,7 @@ export default function AdminProducts() {
                       value={form.price}
                       onChange={(e) => updateFormField("price", e.target.value)}
                       placeholder="e.g. 1,499"
-                      className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500 font-bold"
+                      className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink font-bold"
                     />
                   </div>
 
@@ -1173,7 +1151,7 @@ export default function AdminProducts() {
                       value={form.mrp}
                       onChange={(e) => updateFormField("mrp", e.target.value)}
                       placeholder="e.g. 3,999"
-                      className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                     />
                   </div>
 
@@ -1186,7 +1164,7 @@ export default function AdminProducts() {
                       max="5"
                       value={form.rating}
                       onChange={(e) => updateFormField("rating", e.target.value)}
-                      className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                     />
                   </div>
 
@@ -1196,7 +1174,7 @@ export default function AdminProducts() {
                       type="number"
                       value={form.ratingCount}
                       onChange={(e) => updateFormField("ratingCount", e.target.value)}
-                      className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                      className="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                     />
                   </div>
                 </div>
@@ -1261,8 +1239,8 @@ export default function AdminProducts() {
                     <label className="block text-xs font-bold text-gray-700">
                       Product Images & Upload (Multi-Image Carousel) <span className="text-red-500">*</span>
                     </label>
-                    <span className="text-[11px] text-amber-700 font-medium flex items-center gap-1">
-                      <CloudArrowUpIcon className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                    <span className="text-[11px] text-yn-ink font-medium flex items-center gap-1">
+                      <CloudArrowUpIcon className="w-3.5 h-3.5 text-yn-ink flex-shrink-0" />
                       <span>Saves to <strong>yearnit-storage/Product-image/</strong></span>
                     </span>
                   </div>
@@ -1291,9 +1269,9 @@ export default function AdminProducts() {
                         value={form.image}
                         onChange={(e) => updateFormField("image", e.target.value)}
                         placeholder="Paste image URL OR click Upload Image →"
-                        className="flex-1 px-3.5 py-2 text-xs border border-gray-200 rounded-xl outline-none focus:border-blue-500 bg-white"
+                        className="flex-1 px-3.5 py-2 text-xs border border-gray-200 rounded-xl outline-none focus:border-yn-ink bg-white"
                       />
-                      <label className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-gray-950 font-bold text-xs rounded-xl shadow-xs cursor-pointer transition flex-shrink-0">
+                      <label className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-yn-action hover:bg-yn-action-hover active:bg-yn-action-hover text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer transition flex-shrink-0">
                         {uploadingSlot === "image" ? (
                           <>
                             <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />
@@ -1370,13 +1348,13 @@ export default function AdminProducts() {
                           value={form.image1}
                           onChange={(e) => updateFormField("image1", e.target.value)}
                           placeholder="Image 1 URL or Upload"
-                          className="flex-1 px-3 py-1.5 text-xs border border-gray-200 rounded-xl outline-none focus:border-blue-500 bg-white"
+                          className="flex-1 px-3 py-1.5 text-xs border border-gray-200 rounded-xl outline-none focus:border-yn-ink bg-white"
                         />
                         <label className="p-2 bg-white hover:bg-gray-100 border border-gray-200 rounded-xl cursor-pointer text-gray-700 hover:text-gray-900 transition flex-shrink-0" title="Upload Image 1 to R2">
                           {uploadingSlot === "image1" ? (
-                            <ArrowPathIcon className="w-3.5 h-3.5 animate-spin text-amber-600" />
+                            <ArrowPathIcon className="w-3.5 h-3.5 animate-spin text-yn-ink" />
                           ) : (
-                            <PhotoIcon className="w-3.5 h-3.5 text-amber-600" />
+                            <PhotoIcon className="w-3.5 h-3.5 text-yn-ink" />
                           )}
                           <input
                             type="file"
@@ -1419,13 +1397,13 @@ export default function AdminProducts() {
                           value={form.image2}
                           onChange={(e) => updateFormField("image2", e.target.value)}
                           placeholder="Image 2 URL or Upload"
-                          className="flex-1 px-3 py-1.5 text-xs border border-gray-200 rounded-xl outline-none focus:border-blue-500 bg-white"
+                          className="flex-1 px-3 py-1.5 text-xs border border-gray-200 rounded-xl outline-none focus:border-yn-ink bg-white"
                         />
                         <label className="p-2 bg-white hover:bg-gray-100 border border-gray-200 rounded-xl cursor-pointer text-gray-700 hover:text-gray-900 transition flex-shrink-0" title="Upload Image 2 to R2">
                           {uploadingSlot === "image2" ? (
-                            <ArrowPathIcon className="w-3.5 h-3.5 animate-spin text-amber-600" />
+                            <ArrowPathIcon className="w-3.5 h-3.5 animate-spin text-yn-ink" />
                           ) : (
-                            <PhotoIcon className="w-3.5 h-3.5 text-amber-600" />
+                            <PhotoIcon className="w-3.5 h-3.5 text-yn-ink" />
                           )}
                           <input
                             type="file"
@@ -1461,7 +1439,7 @@ export default function AdminProducts() {
                       value={form.shortDetail}
                       onChange={(e) => updateFormField("shortDetail", e.target.value)}
                       placeholder="e.g. 40mm Drivers • 40H Playback • Active Noise Cancellation"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                     />
                   </div>
 
@@ -1474,7 +1452,7 @@ export default function AdminProducts() {
                       value={form.summary}
                       onChange={(e) => updateFormField("summary", e.target.value)}
                       placeholder="Detailed evaluation of product performance, ergonomics, build quality, and value..."
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                     />
                   </div>
                 </div>
@@ -1495,7 +1473,7 @@ export default function AdminProducts() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-amber-800 mb-1">
+                    <label className="block text-xs font-bold text-yn-ink mb-1">
                       Tradeoffs (Cons - One per line)
                     </label>
                     <textarea
@@ -1503,7 +1481,7 @@ export default function AdminProducts() {
                       value={form.consText}
                       onChange={(e) => updateFormField("consText", e.target.value)}
                       placeholder="No multipoint Bluetooth pairing&#10;Earcups do not fold completely flat"
-                      className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl outline-none focus:border-amber-500 bg-amber-50/20"
+                      className="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl outline-none focus:border-yn-ink bg-yn-sunken/20"
                     />
                   </div>
                 </div>
@@ -1518,7 +1496,7 @@ export default function AdminProducts() {
                     value={form.whoItsFor}
                     onChange={(e) => updateFormField("whoItsFor", e.target.value)}
                     placeholder="e.g. Commuters, remote workers, and audiophiles seeking high fidelity."
-                    className="w-full px-3.5 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500"
+                    className="w-full px-3.5 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink"
                   />
                 </div>
 
@@ -1531,7 +1509,7 @@ export default function AdminProducts() {
                     <button
                       type="button"
                       onClick={handleAddSpecRow}
-                      className="text-xs text-blue-600 hover:underline font-semibold"
+                      className="text-xs text-yn-ink hover:underline font-semibold"
                     >
                       + Add Spec Field
                     </button>
@@ -1579,7 +1557,7 @@ export default function AdminProducts() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full xs:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-xs font-bold shadow-md transition disabled:opacity-50 text-center"
+                    className="w-full xs:w-auto px-6 py-2.5 bg-yn-action hover:bg-yn-action-hover active:bg-yn-action-hover text-white rounded-xl text-xs font-bold shadow-md transition disabled:opacity-50 text-center"
                   >
                     {isSubmitting ? "Adding Product..." : "Save Product to Store"}
                   </button>
@@ -1589,7 +1567,7 @@ export default function AdminProducts() {
               {/* Right Column: Live Card Preview (5 cols) */}
               <div className="lg:col-span-5 bg-gray-50/70 p-5 rounded-2xl border border-gray-200 space-y-3">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-gray-600 mb-1">
-                  <EyeIcon className="w-4 h-4 text-blue-600" />
+                  <EyeIcon className="w-4 h-4 text-yn-ink" />
                   <span>Live Storefront Card Preview</span>
                 </div>
                 <div className="max-w-[280px] sm:max-w-[320px] mx-auto">
@@ -1612,7 +1590,7 @@ export default function AdminProducts() {
               placeholder="Search products by title, ASIN, or category..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl outline-none focus:border-yn-ink focus:ring-1 focus:ring-yn-ink"
             />
           </div>
 
@@ -1623,9 +1601,9 @@ export default function AdminProducts() {
                 onClick={toggleSelectAll}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-xl border transition ${
                   isAllSelected
-                    ? "bg-amber-500 text-gray-950 border-amber-500"
+                    ? "bg-yn-action text-white border-yn-ink"
                     : selectedProductIds.length > 0
-                    ? "bg-amber-50 text-amber-900 border-amber-300"
+                    ? "bg-yn-sunken text-yn-ink border-yn-line"
                     : "bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-200"
                 }`}
               >
@@ -1636,7 +1614,7 @@ export default function AdminProducts() {
                     if (el) el.indeterminate = isSomeSelected;
                   }}
                   onChange={() => {}}
-                  className="w-3.5 h-3.5 rounded text-amber-500 focus:ring-amber-500 border-gray-300 cursor-pointer accent-amber-500 pointer-events-none"
+                  className="w-3.5 h-3.5 rounded text-yn-ink focus:ring-yn-ink border-gray-300 cursor-pointer accent-yn-ink pointer-events-none"
                 />
                 <span>{isAllSelected ? "Deselect All" : `Select All (${filteredProducts.length})`}</span>
               </button>
@@ -1668,11 +1646,11 @@ export default function AdminProducts() {
 
         {/* Bulk Selection Action Bar */}
         {selectedProductIds.length > 0 && (
-          <div className="bg-gradient-to-r from-amber-50 via-amber-100/60 to-amber-50 border border-amber-300/80 rounded-2xl p-3 sm:px-4 flex items-center justify-between gap-3 animate-fade-in shadow-xs">
+          <div className="bg-gradient-to-r from-yn-sunken via-yn-sunken/60 to-yn-sunken border border-yn-line/80 rounded-2xl p-3 sm:px-4 flex items-center justify-between gap-3 animate-fade-in shadow-xs">
             <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse flex-shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-yn-action animate-pulse flex-shrink-0" />
               <span className="text-xs sm:text-sm font-bold text-gray-900">
-                <span className="text-amber-800 font-extrabold">{selectedProductIds.length}</span> product{selectedProductIds.length > 1 ? "s" : ""} selected
+                <span className="text-yn-ink font-extrabold">{selectedProductIds.length}</span> product{selectedProductIds.length > 1 ? "s" : ""} selected
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -1711,7 +1689,7 @@ export default function AdminProducts() {
                   <div
                     key={p.id}
                     className={`p-4 space-y-2.5 transition ${
-                      isChecked ? "bg-amber-50/50" : ""
+                      isChecked ? "bg-yn-sunken/50" : ""
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -1720,7 +1698,7 @@ export default function AdminProducts() {
                         checked={isChecked}
                         onChange={() => toggleSelectProduct(p.id)}
                         aria-label={`Select product ${p.name}`}
-                        className="w-4 h-4 mt-1 rounded text-amber-500 focus:ring-amber-500 border-gray-300 cursor-pointer accent-amber-500 flex-shrink-0"
+                        className="w-4 h-4 mt-1 rounded text-yn-ink focus:ring-yn-ink border-gray-300 cursor-pointer accent-yn-ink flex-shrink-0"
                       />
                       <img
                         src={p.image}
@@ -1730,7 +1708,7 @@ export default function AdminProducts() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                           {isCustom ? (
-                            <span className="px-2 py-0.5 bg-purple-50 text-purple-700 text-[10px] font-bold rounded-md border border-purple-100">
+                            <span className="px-2 py-0.5 bg-yn-sunken text-yn-ink text-[10px] font-bold rounded-md border border-yn-line">
                               Custom Added
                             </span>
                           ) : (
@@ -1753,7 +1731,7 @@ export default function AdminProducts() {
                         <button
                           type="button"
                           onClick={() => navigate(getProductPath(p))}
-                          className="px-2.5 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold rounded-lg text-xs"
+                          className="px-2.5 py-1 bg-yn-sunken text-yn-ink hover:bg-yn-sunken font-semibold rounded-lg text-xs"
                         >
                           View
                         </button>
@@ -1788,7 +1766,7 @@ export default function AdminProducts() {
                       }}
                       onChange={toggleSelectAll}
                       aria-label="Select all products"
-                      className="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 border-gray-300 cursor-pointer accent-amber-500"
+                      className="w-4 h-4 rounded text-yn-ink focus:ring-yn-ink border-gray-300 cursor-pointer accent-yn-ink"
                     />
                   </th>
                   <th className="py-3.5 px-4">Item & Images</th>
@@ -1814,7 +1792,7 @@ export default function AdminProducts() {
                       <tr
                         key={p.id}
                         className={`hover:bg-gray-50/60 transition ${
-                          isChecked ? "bg-amber-50/60" : ""
+                          isChecked ? "bg-yn-sunken/60" : ""
                         }`}
                       >
                         <td className="py-3 px-4 text-center">
@@ -1823,7 +1801,7 @@ export default function AdminProducts() {
                             checked={isChecked}
                             onChange={() => toggleSelectProduct(p.id)}
                             aria-label={`Select product ${p.name}`}
-                            className="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 border-gray-300 cursor-pointer accent-amber-500"
+                            className="w-4 h-4 rounded text-yn-ink focus:ring-yn-ink border-gray-300 cursor-pointer accent-yn-ink"
                           />
                         </td>
                         <td className="py-3 px-4 max-w-sm">
@@ -1840,7 +1818,7 @@ export default function AdminProducts() {
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className="font-mono text-[10px] text-gray-400">ID: {p.id}</span>
                                 {p.editorBadge && (
-                                  <span className="text-[9px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.2 rounded">
+                                  <span className="text-[9px] bg-yn-sunken text-yn-ink font-bold px-1.5 py-0.2 rounded">
                                     {p.editorBadge}
                                   </span>
                                 )}
@@ -1858,12 +1836,12 @@ export default function AdminProducts() {
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="font-bold text-amber-600">★ {p.rating?.toFixed(1) || "4.5"}</span>
+                          <span className="font-bold text-yn-ink">★ {p.rating?.toFixed(1) || "4.5"}</span>
                           <span className="text-[10px] text-gray-400 block">({p.ratingCount || 1000} ratings)</span>
                         </td>
                         <td className="py-3 px-4">
                           {isCustom ? (
-                            <span className="px-2.5 py-1 bg-purple-50 text-purple-700 text-[10px] font-bold rounded-lg border border-purple-100">
+                            <span className="px-2.5 py-1 bg-yn-sunken text-yn-ink text-[10px] font-bold rounded-lg border border-yn-line">
                               Custom Added
                             </span>
                           ) : (
@@ -1877,7 +1855,7 @@ export default function AdminProducts() {
                             <button
                               type="button"
                               onClick={() => navigate(getProductPath(p))}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold rounded-xl text-xs transition"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 bg-yn-sunken text-yn-ink hover:bg-yn-sunken font-semibold rounded-xl text-xs transition"
                               title="View product detail page"
                             >
                               <span>View</span>

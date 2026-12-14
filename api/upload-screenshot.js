@@ -8,6 +8,7 @@
 
 import crypto from "crypto";
 import { applyRateLimit } from "./_ratelimit.js";
+import { verifyFirebaseToken, isAdminEmail } from "./_userAuth.js";
 import {
   R2_ACCOUNT_ID,
   R2_BUCKET_NAME,
@@ -78,7 +79,13 @@ function verifyMagicBytes(buffer, declaredMime) {
     return declaredMime.includes("webp");
   }
 
-  return true;
+  // AVIF: ....ftypavif / ftypavis
+  if (buffer.length >= 12 && buffer.toString("latin1", 4, 8) === "ftyp" && /^avi[fs]$/.test(buffer.toString("latin1", 8, 12))) {
+    return declaredMime.includes("avif");
+  }
+
+  // Unknown signature: reject, so HTML/SVG/scripts can't be smuggled in as "image/png".
+  return false;
 }
 
 export default async function handler(req, res) {
@@ -104,7 +111,6 @@ export default async function handler(req, res) {
     const {
       image_data,
       category = "order_proof",
-      user_id = "anonymous",
       order_id = "",
       filename = "screenshot.png",
       notes = "",
@@ -137,6 +143,10 @@ export default async function handler(req, res) {
       });
     }
 
+    // Check the size before decoding, so oversized payloads never get allocated.
+    if (base64Data.length * 0.75 > MAX_SIZE_BYTES) {
+      return res.status(400).json({ error: "Image exceeds maximum allowed size of 10MB." });
+    }
     const imageBuffer = Buffer.from(base64Data, "base64");
 
     if (imageBuffer.length > MAX_SIZE_BYTES) {
@@ -172,6 +182,16 @@ export default async function handler(req, res) {
       folder = "Product-image";
     }
 
+    // Identity comes from the verified token, never from the request body.
+    // Support screenshots may be anonymous (contact form); product images are admin-only.
+    const caller = await verifyFirebaseToken(req.headers?.authorization);
+    if (folder === "Product-image") {
+      if (!caller?.email || !caller.emailVerified || !(await isAdminEmail(caller.email))) {
+        return res.status(403).json({ error: "Administrator sign-in required to upload product images." });
+      }
+    }
+    const uploadedBy = caller?.uid || "anonymous";
+
     const cleanBaseName = String(filename)
       .replace(/\.[^/.]+$/, "")
       .replace(/[^a-zA-Z0-9_-]/g, "_")
@@ -183,13 +203,8 @@ export default async function handler(req, res) {
 
     // Cloudflare R2 Upload Check
     if (!R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) {
-      return res.status(500).json({
-        success: false,
-        error:
-          `Cloudflare R2 API Token credentials missing. Set R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY in environment variables so files can be written to yearnit-storage/${folder}/.`,
-        bucket: R2_BUCKET_NAME,
-        target_path: `yearnit-storage/${key}`,
-      });
+      console.error("upload-screenshot: R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY are not set");
+      return res.status(503).json({ success: false, error: "Image storage is not configured." });
     }
 
     const uploadResult = await uploadToR2({
@@ -198,7 +213,7 @@ export default async function handler(req, res) {
       contentType: mimeType,
       bucket: R2_BUCKET_NAME,
       metadata: {
-        uploaded_by: user_id,
+        uploaded_by: uploadedBy,
         category: String(category).slice(0, 30),
         order_id: String(order_id).slice(0, 50),
         product_id: String(product_id).slice(0, 50),
@@ -226,8 +241,6 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     console.error("Image upload error:", error);
-    return res.status(500).json({
-      error: error.message || "Failed to process and store image.",
-    });
+    return res.status(500).json({ error: "Failed to process and store image." });
   }
 }

@@ -1,9 +1,8 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
-import { onAuthStateChanged, User } from "firebase/auth";
 import { API_BASE_URL, DEFAULT_PARTNER_TAG } from "../config/api";
-import { verifyIsAdmin } from "../utils/admin";
+import { useRequireAdmin } from "../hooks/useRequireAdmin";
 import {
   HomeIcon,
   ArrowLeftIcon,
@@ -127,32 +126,13 @@ const ORDERS_PER_PAGE = 6;
 const AdminOrders = () => {
   const [orders, setOrders] = useState<Order[]>(SAMPLE_ORDERS);
   const [loading, setLoading] = useState(false);
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { isAdmin } = useRequireAdmin();
   const [currentPage, setCurrentPage] = useState(1);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [deviceFilter, setDeviceFilter] = useState("all");
   const navigate = useNavigate();
-
-  useEffect(() => {
-    let isMounted = true;
-    const checkAccess = async (user: User | null) => {
-      const verified = await verifyIsAdmin(user);
-      if (isMounted) {
-        setIsAdmin(verified);
-        if (!verified) navigate("/");
-      }
-    };
-
-    const unsubscribe = onAuthStateChanged(auth, checkAccess);
-    checkAccess(auth.currentUser);
-
-    return () => {
-      isMounted = false;
-      unsubscribe();
-    };
-  }, [navigate]);
 
   // Fetch orders strictly through the authenticated serverless API
   const fetchOrders = useCallback(async () => {
@@ -307,7 +287,7 @@ const AdminOrders = () => {
   if (!isAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-poppins selection:bg-amber-400 selection:text-slate-950">
+    <div className="min-h-screen bg-yn-page text-slate-900 font-poppins selection:bg-yn-line selection:text-slate-950">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
@@ -331,7 +311,7 @@ const AdminOrders = () => {
           <div className="flex items-center gap-2.5">
             <button
               onClick={() => navigate("/admin/upload")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 rounded-xl text-xs font-bold shadow-xs hover:scale-[1.02] active:scale-[0.98] transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-yn-action text-white rounded-xl text-xs font-bold shadow-xs hover:scale-[1.02] active:scale-[0.98] transition hover:bg-yn-action-hover"
             >
               <ArrowUpTrayIcon className="w-4 h-4" />
               <span>Import Orders Report (CSV)</span>
@@ -346,7 +326,7 @@ const AdminOrders = () => {
                   : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 active:scale-[0.98]"
               }`}
             >
-              <ArrowPathIcon className={`w-4 h-4 ${isSyncing ? "animate-spin text-amber-500" : "text-slate-500"}`} />
+              <ArrowPathIcon className={`w-4 h-4 ${isSyncing ? "animate-spin text-yn-ink" : "text-slate-500"}`} />
               <span>{isSyncing ? "Syncing..." : "Sync Database"}</span>
             </button>
           </div>
@@ -381,7 +361,7 @@ const AdminOrders = () => {
                 ₹{totalRevenue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
               </h3>
             </div>
-            <div className="w-11 h-11 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shadow-xs">
+            <div className="w-11 h-11 bg-yn-sunken text-yn-ink rounded-xl flex items-center justify-center shadow-xs">
               <BanknotesIcon className="w-6 h-6" />
             </div>
           </div>
@@ -401,9 +381,9 @@ const AdminOrders = () => {
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
             <div>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Units Shipped</p>
-              <h3 className="text-2xl font-black text-purple-700 mt-1">{totalShipped}</h3>
+              <h3 className="text-2xl font-black text-yn-ink mt-1">{totalShipped}</h3>
             </div>
-            <div className="w-11 h-11 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center shadow-xs">
+            <div className="w-11 h-11 bg-yn-sunken text-yn-ink rounded-xl flex items-center justify-center shadow-xs">
               <CubeIcon className="w-6 h-6" />
             </div>
           </div>
@@ -421,7 +401,7 @@ const AdminOrders = () => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl outline-none focus:border-yn-ink focus:ring-1 focus:ring-yn-ink"
             />
           </div>
 
@@ -458,7 +438,7 @@ const AdminOrders = () => {
               <p className="text-sm font-bold text-slate-700">No orders match your search filters.</p>
               <button
                 onClick={() => navigate("/admin/upload")}
-                className="px-3 py-1.5 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl"
+                className="px-3 py-1.5 bg-yn-action text-white font-bold text-xs rounded-xl"
               >
                 Upload Orders Report
               </button>
@@ -471,7 +451,7 @@ const AdminOrders = () => {
                     <p className="font-semibold text-xs text-slate-900 line-clamp-2">{order.item_name}</p>
                     <span className="text-[10px] text-slate-400 font-mono">ASIN: {order.asin}</span>
                   </div>
-                  <span className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-md font-mono text-[10px] font-semibold border border-purple-100 flex-shrink-0">
+                  <span className="px-2 py-0.5 bg-yn-sunken text-yn-ink rounded-md font-mono text-[10px] font-semibold border border-yn-line flex-shrink-0">
                     {order.tracking_id}
                   </span>
                 </div>
@@ -521,7 +501,7 @@ const AdminOrders = () => {
                         <p className="font-bold text-slate-700">No orders match your search filters.</p>
                         <button
                           onClick={() => navigate("/admin/upload")}
-                          className="px-3 py-1.5 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl"
+                          className="px-3 py-1.5 bg-yn-action text-white font-bold text-xs rounded-xl"
                         >
                           Upload Orders Report
                         </button>
@@ -543,7 +523,7 @@ const AdminOrders = () => {
                         {order.category}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="px-2 py-0.5 bg-purple-50 text-purple-700 rounded-md font-mono text-[11px] font-semibold border border-purple-100">
+                        <span className="px-2 py-0.5 bg-yn-sunken text-yn-ink rounded-md font-mono text-[11px] font-semibold border border-yn-line">
                           {order.tracking_id}
                         </span>
                       </td>
@@ -593,7 +573,7 @@ const AdminOrders = () => {
                     onClick={() => setCurrentPage(page)}
                     className={`w-7 h-7 rounded-lg text-xs font-bold transition ${
                       currentPage === page
-                        ? "bg-amber-400 text-slate-950 shadow-xs"
+                        ? "bg-yn-action text-white shadow-xs"
                         : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
                     }`}
                   >

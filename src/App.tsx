@@ -27,12 +27,12 @@ import { updateSEO, DEFAULT_OG_IMAGE } from "./utils/seo";
 // it added ~80 KB gzipped, and its reboot styles fought Tailwind (hence the
 // `!important` footer overrides that are now gone).
 
-const AdminDashboard = lazy(() => import("./components/AdminDashboard"));
+const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
 const SearchResults = lazy(() => import("./components/SearchResults"));
-const AdminUpload = lazy(() => import("./components/AdminUpload"));
-const AdminOrders = lazy(() => import("./components/AdminOrders"));
-const AdminUsers = lazy(() => import("./components/AdminUsers"));
-const AdminProducts = lazy(() => import("./components/AdminProducts"));
+const AdminUpload = lazy(() => import("./admin/AdminUpload"));
+const AdminOrders = lazy(() => import("./admin/AdminOrders"));
+const AdminUsers = lazy(() => import("./admin/AdminUsers"));
+const AdminProducts = lazy(() => import("./admin/AdminProducts"));
 const NotFound = lazy(() => import("./components/NotFound"));
 const AdLandingPage = lazy(() => import("./components/AdLandingPage"));
 const PrivacyPolicy = lazy(() => import("./components/PrivacyPolicy"));
@@ -160,7 +160,7 @@ function HomePage() {
 
   return (
     <SiteLayout onCategorySelect={setCategory}>
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-3 pb-12 pt-4 sm:gap-10 sm:px-6 sm:pt-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-none flex-col gap-8 px-3 pb-12 pt-4 sm:gap-10 sm:px-6 sm:pt-6 lg:px-8">
         <div className="flex flex-col gap-4">
           <HeroBanner onExploreClick={scrollToCatalog} featured={featured} reviewCount={products.length} />
           <ValueStrip />

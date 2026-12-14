@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
-import { onAuthStateChanged, User } from "firebase/auth";
 import { API_BASE_URL, DEFAULT_PARTNER_TAG } from "../config/api";
-import { verifyIsAdmin } from "../utils/admin";
+import { useRequireAdmin } from "../hooks/useRequireAdmin";
 import {
   HomeIcon,
   ArrowLeftIcon,
@@ -52,30 +51,11 @@ const INITIAL_USERS: PlatformUser[] = [
 ];
 
 const AdminUsers = () => {
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { isAdmin } = useRequireAdmin();
   const [users, setUsers] = useState<PlatformUser[]>(INITIAL_USERS);
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    let isMounted = true;
-    const checkAccess = async (user: User | null) => {
-      const verified = await verifyIsAdmin(user);
-      if (isMounted) {
-        setIsAdmin(verified);
-        if (!verified) navigate("/");
-      }
-    };
-
-    const unsubscribe = onAuthStateChanged(auth, checkAccess);
-    checkAccess(auth.currentUser);
-
-    return () => {
-      isMounted = false;
-      unsubscribe();
-    };
-  }, [navigate]);
 
   useEffect(() => {
     if (isAdmin) {
@@ -136,7 +116,7 @@ const AdminUsers = () => {
   if (!isAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-gray-900 font-poppins">
+    <div className="min-h-screen bg-yn-page text-gray-900 font-poppins">
       {/* Header */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -183,23 +163,23 @@ const AdminUsers = () => {
                 <div key={i} className="bg-white rounded-2xl p-4 border border-gray-200 shadow-2xs space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                      <div className="w-7 h-7 rounded-full bg-yn-sunken text-yn-ink flex items-center justify-center font-bold text-xs flex-shrink-0">
                         <UserCircleIcon className="w-5 h-5" />
                       </div>
                       <span className="font-semibold text-xs text-gray-900 truncate">{u.email}</span>
                     </div>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 flex-shrink-0">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-yn-sunken text-yn-ink border border-yn-line flex-shrink-0">
                       {u.role || "Affiliate Partner"}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between pt-1 border-t border-gray-100 text-xs">
                     <span className="text-gray-500 text-[11px]">Partner Tag:</span>
-                    <div className="inline-flex items-center gap-1.5 bg-purple-50 px-2 py-0.5 rounded-lg border border-purple-100">
-                      <span className="font-mono text-purple-700 font-bold text-xs">{tag}</span>
+                    <div className="inline-flex items-center gap-1.5 bg-yn-sunken px-2 py-0.5 rounded-lg border border-yn-line">
+                      <span className="font-mono text-yn-ink font-bold text-xs">{tag}</span>
                       <button
                         onClick={() => handleCopyTag(tag)}
-                        className="text-purple-400 hover:text-purple-700 p-0.5"
+                        className="text-yn-subtle hover:text-yn-ink p-0.5"
                         title="Copy partner tag"
                       >
                         {copiedId === tag ? (
@@ -259,18 +239,18 @@ const AdminUsers = () => {
                       <tr key={i} className="hover:bg-gray-50/60 transition">
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-yn-sunken text-yn-ink flex items-center justify-center font-bold text-xs flex-shrink-0">
                               <UserCircleIcon className="w-5 h-5" />
                             </div>
                             <span className="font-semibold text-gray-900">{u.email}</span>
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="inline-flex items-center gap-1.5 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-100">
-                            <span className="font-mono text-purple-700 font-bold">{tag}</span>
+                          <div className="inline-flex items-center gap-1.5 bg-yn-sunken px-2.5 py-1 rounded-lg border border-yn-line">
+                            <span className="font-mono text-yn-ink font-bold">{tag}</span>
                             <button
                               onClick={() => handleCopyTag(tag)}
-                              className="text-purple-400 hover:text-purple-700 p-0.5"
+                              className="text-yn-subtle hover:text-yn-ink p-0.5"
                               title="Copy partner tag"
                             >
                               {copiedId === tag ? (
@@ -282,7 +262,7 @@ const AdminUsers = () => {
                           </div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-yn-sunken text-yn-ink border border-yn-line">
                             {u.role || "Affiliate Partner"}
                           </span>
                         </td>

@@ -1,9 +1,7 @@
 import { authFetch } from "../../utils/authFetch";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import TopBar from "../TopBar";
-import Footer from "../Footer";
-import LogIn from "../Login";
+import SiteLayout from "../layout/SiteLayout";
 import ProfileLayout from "./ProfileLayout";
 import ProfileTab from "./ProfileTab";
 import AccountSecurityTab from "./AccountSecurityTab";
@@ -79,7 +77,6 @@ export default function UserProfilePage() {
   // Profile data & loading
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [loading, setLoading] = useState(true);
-  const [openLogIn, setOpenLogIn] = useState(false);
 
   // Toast System
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -218,22 +215,14 @@ export default function UserProfilePage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F7F9FA] flex flex-col font-poppins text-gray-900">
-      {/* Login Modal */}
-      {openLogIn && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-zinc-900/60 z-50 flex items-center justify-center p-3 sm:p-4">
-          <LogIn onClose={() => setOpenLogIn(false)} />
-        </div>
-      )}
+    <SiteLayout>
 
-      {/* TopBar */}
-      <TopBar openLogIn={() => setOpenLogIn(true)} />
 
       {/* Page Content */}
       <main className="flex-1">
         {loading ? (
           /* Skeleton Loader */
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-pulse space-y-6">
+          <div className="w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-pulse space-y-6">
             <div className="h-8 bg-slate-200 rounded-xl w-64" />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="hidden lg:block lg:col-span-3 space-y-3">
@@ -306,7 +295,7 @@ export default function UserProfilePage() {
             <div className="flex items-center gap-2.5 min-w-0 pr-2">
               {toast.type === "success" && <CheckCircleIcon className="w-5 h-5 text-emerald-400 flex-shrink-0" />}
               {toast.type === "error" && <XCircleIcon className="w-5 h-5 text-rose-400 flex-shrink-0" />}
-              {toast.type === "info" && <InformationCircleIcon className="w-5 h-5 text-amber-400 flex-shrink-0" />}
+              {toast.type === "info" && <InformationCircleIcon className="w-5 h-5 text-yn-subtle flex-shrink-0" />}
               <span className="truncate">{toast.message}</span>
             </div>
             <button
@@ -319,8 +308,6 @@ export default function UserProfilePage() {
         ))}
       </div>
 
-      {/* Footer */}
-      <Footer />
-    </div>
+      </SiteLayout>
   );
 }

@@ -117,16 +117,16 @@ export default function AdLandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-[#0B111A] to-slate-950 text-white font-poppins selection:bg-amber-400 selection:text-gray-950">
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-[#0B111A] to-slate-950 text-white font-poppins selection:bg-white selection:text-gray-950">
       {/* Stripped-Down Minimal Header (No distraction links or exit paths) */}
       <header className="w-full py-4 px-4 sm:px-8 border-b border-white/10 bg-slate-950/70 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 to-yn-sunken0 flex items-center justify-center font-black text-slate-950 text-base shadow-lg shadow-amber-500/20">
+            <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center font-black text-slate-950 text-base shadow-lg">
               Y
             </div>
             <span className="text-xl font-black tracking-tight text-white">
-              Yearnit<span className="text-amber-400">.</span>
+              Yearnit<span className="text-white">.</span>
             </span>
           </div>
 
@@ -139,19 +139,19 @@ export default function AdLandingPage() {
 
       {/* Hero Section */}
       <section className="relative pt-10 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-blue-600/20 to-amber-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-white/5 to-white/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-5xl mx-auto text-center relative z-10 space-y-6">
           {/* Trust Badge Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-bold tracking-wide uppercase">
-            <BoltIcon className="w-4 h-4 text-amber-400" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/30 text-white text-xs font-bold tracking-wide uppercase">
+            <BoltIcon className="w-4 h-4 text-white" />
             <span>Exclusive Flash Price Drops • India 🇮🇳</span>
           </div>
 
           {/* Ad Promise Headline */}
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight sm:leading-none">
             Never Overpay Again.{" "}
-            <span className="bg-gradient-to-r from-amber-300 via-orange-400 to-yellow-200 bg-clip-text text-transparent">
+            <span className="text-white">
               Save Up to 70%
             </span>{" "}
             on Top Verified Deals.
@@ -165,7 +165,7 @@ export default function AdLandingPage() {
           {/* Quick Stats / Social Proof Strip */}
           <div className="flex flex-wrap items-center justify-center gap-6 pt-2 text-xs text-gray-400">
             <div className="flex items-center gap-1.5">
-              <div className="flex text-amber-400">
+              <div className="flex text-white">
                 {[...Array(5)].map((_, i) => (
                   <StarIcon key={i} className="w-4 h-4" />
                 ))}
@@ -236,7 +236,7 @@ export default function AdLandingPage() {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       placeholder="e.g. Rahul Sharma"
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition"
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-transparent transition"
                     />
                   </div>
 
@@ -250,7 +250,7 @@ export default function AdLandingPage() {
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="e.g. +91 98765 43210"
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition"
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-transparent transition"
                     />
                   </div>
 
@@ -263,7 +263,7 @@ export default function AdLandingPage() {
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="you@gmail.com"
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition"
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-transparent transition"
                     />
                   </div>
 
@@ -277,7 +277,7 @@ export default function AdLandingPage() {
                       aria-label="Primary Deals of Interest"
                       value={formData.preference}
                       onChange={(e) => setFormData({ ...formData, preference: e.target.value })}
-                      className="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition"
+                      className="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-transparent transition"
                     >
                       <option value="All Deals">All Trending Price Cuts</option>
                       <option value="Electronics & Mobile">Mobiles, Audio & Tech</option>
@@ -289,7 +289,7 @@ export default function AdLandingPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-4 px-6 bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm uppercase tracking-wider rounded-xl shadow-xl shadow-amber-500/25 transition-all duration-200 transform hover:scale-[1.02] active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="w-full py-4 px-6 bg-white text-slate-950 font-black text-sm uppercase tracking-wider rounded-xl shadow-xl transition-all duration-200 transform hover:scale-[1.02] active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2 hover:bg-yn-sunken"
                   >
                     {isSubmitting ? (
                       <span>Activating Free Alerts...</span>
@@ -325,8 +325,8 @@ export default function AdLandingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3 hover:border-amber-400/40 transition">
-              <div className="w-12 h-12 rounded-xl bg-amber-400/10 text-amber-400 flex items-center justify-center">
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3 hover:border-white/40 transition">
+              <div className="w-12 h-12 rounded-xl bg-white/10 text-white flex items-center justify-center">
                 <BoltIcon className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white">Instant Flash Alerts</h3>
@@ -335,8 +335,8 @@ export default function AdLandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3 hover:border-blue-400/40 transition">
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3 hover:border-white/40 transition">
+              <div className="w-12 h-12 rounded-xl bg-white/10 text-white flex items-center justify-center">
                 <ShieldCheckIcon className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white">100% Verified Deals</h3>
@@ -355,8 +355,8 @@ export default function AdLandingPage() {
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3 hover:border-purple-400/40 transition">
-              <div className="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
+            <div className="p-6 rounded-2xl bg-white/5 border border-white/10 space-y-3 hover:border-white/40 transition">
+              <div className="w-12 h-12 rounded-xl bg-white/10 text-white flex items-center justify-center">
                 <BellAlertIcon className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white">Zero Spam Promise</h3>
@@ -382,7 +382,7 @@ export default function AdLandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="p-6 rounded-2xl bg-slate-900/80 border border-white/10 space-y-3">
-              <div className="flex text-amber-400">
+              <div className="flex text-white">
                 {[...Array(5)].map((_, i) => (
                   <StarIcon key={i} className="w-4 h-4" />
                 ))}
@@ -396,7 +396,7 @@ export default function AdLandingPage() {
             </div>
 
             <div className="p-6 rounded-2xl bg-slate-900/80 border border-white/10 space-y-3">
-              <div className="flex text-amber-400">
+              <div className="flex text-white">
                 {[...Array(5)].map((_, i) => (
                   <StarIcon key={i} className="w-4 h-4" />
                 ))}
@@ -410,7 +410,7 @@ export default function AdLandingPage() {
             </div>
 
             <div className="p-6 rounded-2xl bg-slate-900/80 border border-white/10 space-y-3">
-              <div className="flex text-amber-400">
+              <div className="flex text-white">
                 {[...Array(5)].map((_, i) => (
                   <StarIcon key={i} className="w-4 h-4" />
                 ))}
@@ -427,7 +427,7 @@ export default function AdLandingPage() {
       </section>
 
       {/* Secondary CTA Below the Fold */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/10 bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10">
+      <section className="py-16 px-4 sm:px-6 lg:px-8 border-t border-white/10 bg-gradient-to-r from-white/10 via-white/10 to-white/10">
         <div className="max-w-3xl mx-auto text-center space-y-5">
           <h2 className="text-2xl sm:text-4xl font-black text-white">
             Ready to Catch Today's Best Discounts?
@@ -438,7 +438,7 @@ export default function AdLandingPage() {
           <div className="pt-2">
             <button
               onClick={scrollToForm}
-              className="py-4 px-8 bg-gradient-to-r from-amber-400 to-yn-sunken0 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm uppercase tracking-wider rounded-xl shadow-xl shadow-amber-500/25 transition transform hover:scale-105 active:scale-95 inline-flex items-center gap-2"
+              className="py-4 px-8 bg-white text-slate-950 font-black text-sm uppercase tracking-wider rounded-xl shadow-xl transition transform hover:scale-105 active:scale-95 inline-flex items-center gap-2 hover:bg-yn-sunken"
             >
               <span>Get Free VIP Deal Alerts</span>
               <ArrowRightIcon className="w-4 h-4" />
@@ -482,7 +482,7 @@ export default function AdLandingPage() {
           </div>
 
           <div className="pt-4 border-t border-white/5 text-[11px] text-gray-400 leading-relaxed text-center sm:text-left space-y-2">
-            <p className="font-semibold text-amber-300">
+            <p className="font-semibold text-white">
               As an Amazon Associate I earn from qualifying purchases.
             </p>
             <p>

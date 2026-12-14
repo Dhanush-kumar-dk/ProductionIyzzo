@@ -43,11 +43,11 @@ export default function BillingTab({ billing, onUpdateBilling, showToast }: Bill
 
       {/* Wallet Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 shadow-lg shadow-amber-500/20 relative overflow-hidden">
+        <div className="p-5 rounded-2xl bg-yn-action text-white shadow-lg relative overflow-hidden">
           <div className="absolute right-0 top-0 translate-x-4 -translate-y-4 opacity-15">
             <BanknotesIcon className="w-32 h-32 text-slate-950" />
           </div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-950/70 block">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-yn-ink/70 block">
             Available for Withdrawal
           </span>
           <div className="text-3xl font-black mt-2 tracking-tight">
@@ -63,7 +63,7 @@ export default function BillingTab({ billing, onUpdateBilling, showToast }: Bill
               <span>Withdraw to UPI</span>
               <ArrowUpRightIcon className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[10px] text-amber-950 font-medium">Min: ₹100</span>
+            <span className="text-[10px] text-yn-ink font-medium">Min: ₹100</span>
           </div>
         </div>
 
@@ -83,7 +83,7 @@ export default function BillingTab({ billing, onUpdateBilling, showToast }: Bill
       {/* Payout Details Form */}
       <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-5">
         <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-          <CreditCardIcon className="w-4 h-4 text-amber-500" />
+          <CreditCardIcon className="w-4 h-4 text-yn-ink" />
           Configure Payout Method
         </h3>
 
@@ -98,7 +98,7 @@ export default function BillingTab({ billing, onUpdateBilling, showToast }: Bill
                   onClick={() => setData({ ...data, payout_method: method })}
                   className={`py-2 px-3 rounded-xl border text-xs font-bold transition text-center ${
                     data.payout_method === method
-                      ? "border-amber-400 bg-amber-50 text-slate-950 ring-2 ring-amber-400/20"
+                      ? "border-yn-ink bg-yn-sunken text-slate-950 ring-2 ring-yn-ink/20"
                       : "border-slate-200 bg-white hover:bg-slate-50 text-slate-600"
                   }`}
                 >
@@ -119,7 +119,7 @@ export default function BillingTab({ billing, onUpdateBilling, showToast }: Bill
                 value={data.upi_id}
                 onChange={(e) => setData({ ...data, upi_id: e.target.value })}
                 placeholder="e.g. yourname@okhdfcbank or 9876543210@paytm"
-                className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
               />
               <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
                 <ShieldCheckIcon className="w-3.5 h-3.5 text-emerald-500" /> Instant zero-fee payout to Google Pay, PhonePe, or Paytm.
@@ -136,7 +136,7 @@ export default function BillingTab({ billing, onUpdateBilling, showToast }: Bill
                   value={data.account_number || ""}
                   onChange={(e) => setData({ ...data, account_number: e.target.value })}
                   placeholder="Enter account number"
-                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 outline-none transition"
+                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink outline-none transition"
                 />
               </div>
               <div>
@@ -146,7 +146,7 @@ export default function BillingTab({ billing, onUpdateBilling, showToast }: Bill
                   value={data.ifsc_code || ""}
                   onChange={(e) => setData({ ...data, ifsc_code: e.target.value.toUpperCase() })}
                   placeholder="e.g. HDFC0001234"
-                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 outline-none transition"
+                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink outline-none transition"
                 />
               </div>
             </div>

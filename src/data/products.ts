@@ -897,10 +897,34 @@ function rowToProduct(r: SupabaseProductRow, prev?: Product): Product {
   };
 }
 
+const SERVER_IDS_KEY = "yearnit_server_product_ids";
+
+/** Ids that the server returned on the last successful sync (to detect server-side deletes). */
+function getLastServerIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem(SERVER_IDS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+let lastSyncAt = 0;
+
 /**
- * Synchronize custom products from Supabase database into local catalog cache
+ * Synchronize custom products from Supabase database into local catalog cache.
+ * Never throws; returns the cached products when the server can't be reached.
  */
 export async function syncProductsFromSupabase(): Promise<Product[]> {
+  return (await trySyncProducts()).products;
+}
+
+/**
+ * Same as syncProductsFromSupabase, but also says whether the server answered,
+ * so callers can retry later after a failure.
+ */
+export async function trySyncProducts(): Promise<{ ok: boolean; products: Product[] }> {
   try {
     const { data, error } = await supabase
       .from("products")
@@ -926,36 +950,47 @@ export async function syncProductsFromSupabase(): Promise<Product[]> {
       }
     }
 
-    if (Array.isArray(rows) && rows.length > 0) {
+    if (Array.isArray(rows)) {
       const existing = getCustomProducts();
       const existingMap = new Map(existing.map((p) => [p.id.toUpperCase(), p]));
       const deletedIds = new Set(getDeletedProductIds());
+      const previousServerIds = getLastServerIds();
+      const serverIds = new Set<string>();
 
       rows.forEach((r: SupabaseProductRow) => {
         if (!r.id || !r.name) return;
         const key = String(r.id).trim().toUpperCase();
+        serverIds.add(key);
         if (deletedIds.has(key)) return;
 
         existingMap.set(key, rowToProduct(r, existingMap.get(key)));
       });
 
+      // A product the server listed last time but not now was deleted there: drop it here too.
+      // Products the server has never listed (local-only drafts) are kept.
+      for (const key of previousServerIds) {
+        if (!serverIds.has(key)) existingMap.delete(key);
+      }
+
       const merged = Array.from(existingMap.values());
       try {
         localStorage.setItem("yearnit_custom_products", JSON.stringify(merged));
+        localStorage.setItem(SERVER_IDS_KEY, JSON.stringify([...serverIds]));
       } catch (e) {
         console.warn("Failed to persist synced products to localStorage:", e);
       }
 
+      lastSyncAt = Date.now();
       if (typeof window !== "undefined") {
         window.dispatchEvent(new Event("catalogUpdated"));
       }
-      return merged;
+      return { ok: true, products: merged };
     }
   } catch (err) {
     console.warn("Notice: Supabase product sync skipped:", err);
   }
 
-  return getCustomProducts();
+  return { ok: false, products: getCustomProducts() };
 }
 
 /**
@@ -1044,7 +1079,11 @@ export async function getProductByIdAsync(idOrSlug: string): Promise<Product | u
     }
   }
 
-  // 3. Last resort: sync the whole catalog, then look again (supports arbitrary slug/hyphen IDs)
-  await syncProductsFromSupabase();
+  // 3. Last resort: sync the whole catalog, then look again (supports arbitrary slug/hyphen IDs).
+  // Skipped when a full sync ran in the last 5 minutes, so unknown slugs (bots, typos)
+  // don't each cost a full table download.
+  if (Date.now() - lastSyncAt > 5 * 60_000) {
+    await syncProductsFromSupabase();
+  }
   return getProductById(idOrSlug);
 }

@@ -1,7 +1,5 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeftIcon,
   ShieldCheckIcon,
   EnvelopeIcon,
   DocumentTextIcon,
@@ -9,9 +7,9 @@ import {
   CheckCircleIcon,
 } from "@heroicons/react/24/solid";
 import { updateSEO } from "../utils/seo";
+import SiteLayout from "./layout/SiteLayout";
 
 export default function PrivacyPolicy() {
-  const navigate = useNavigate();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -33,34 +31,16 @@ export default function PrivacyPolicy() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-poppins flex flex-col selection:bg-amber-400 selection:text-slate-950">
-      {/* Sticky Top Bar */}
-      <header className="bg-[#0F172A] text-white py-3.5 px-4 sm:px-8 border-b border-slate-800 sticky top-0 z-30 shadow-md">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <button
-            onClick={() => navigate("/")}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-amber-400 transition"
-          >
-            <ArrowLeftIcon className="w-4 h-4" />
-            <span>Back to Home</span>
-          </button>
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs sm:text-sm font-bold tracking-tight text-slate-200">
-              Yearnit Legal Compliance
-            </span>
-          </div>
-        </div>
-      </header>
+    <SiteLayout mainClassName="px-3 py-8 sm:px-6 sm:py-10 lg:px-8">
 
       {/* Main Content Card */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div className="max-w-4xl w-full mx-auto w-full">
         <div className="bg-white rounded-3xl p-6 sm:p-12 shadow-[0_4px_24px_rgba(15,23,42,0.06)] border border-slate-200/80 space-y-8">
           
           {/* Header Section */}
           <div className="border-b border-slate-100 pb-6">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 border border-amber-500/20 text-[11px] font-bold tracking-widest uppercase mb-3">
-              <DocumentTextIcon className="w-3.5 h-3.5 text-amber-500" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yn-ink/10 text-yn-ink border border-yn-ink/20 text-[11px] font-bold tracking-widest uppercase mb-3">
+              <DocumentTextIcon className="w-3.5 h-3.5 text-yn-ink" />
               <span>OFFICIAL LEGAL NOTICE</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
@@ -72,7 +52,7 @@ export default function PrivacyPolicy() {
                 href="https://yearnit.in/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-amber-600 hover:underline font-semibold"
+                className="text-yn-ink hover:underline font-semibold"
               >
                 yearnit.in
               </a>
@@ -90,7 +70,7 @@ export default function PrivacyPolicy() {
                 href="https://www.termsfeed.com/privacy-policy-generator/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-amber-600 font-semibold underline hover:text-amber-700"
+                className="text-yn-ink font-semibold underline hover:text-yn-ink"
               >
                 Privacy Policy Generator
               </a>
@@ -100,7 +80,7 @@ export default function PrivacyPolicy() {
 
           {/* Section 1: Interpretation and Definitions */}
           <section className="space-y-4">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-yn-ink pl-3">
               Interpretation and Definitions
             </h2>
             
@@ -122,80 +102,80 @@ export default function PrivacyPolicy() {
               </p>
               <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed pl-1">
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Account</strong> means a unique account created for You to access Our Service or parts of Our Service.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Affiliate</strong> means an entity that controls, is controlled by, or is under common control with a party, where "control" means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Company</strong> (referred to as either "the Company", "We", "Us" or "Our" in this Privacy Policy) refers to <strong>yearnit.in</strong>.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Cookies</strong> are small files that are placed on Your computer, mobile device or any other device by a website, containing the details of Your browsing history on that website, among its many uses.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Country/State</strong> refers to: <strong>Tamil Nadu, India</strong>.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Device</strong> means any device that can access the Service, such as a computer, a cell phone or a digital tablet.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Personal Data</strong> (or "Personal Information") is any information that relates to an identified or identifiable individual. We use "Personal Data" and "Personal Information" interchangeably unless a law uses a specific term.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Service</strong> refers to the Website.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Service Provider</strong> means any natural or legal person who processes the data on behalf of the Company. It refers to third-party companies or individuals employed by the Company to facilitate the Service, to provide the Service on behalf of the Company, to perform services related to the Service or to assist the Company in analyzing how the Service is used.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Usage Data</strong> refers to data collected automatically, either generated by the use of the Service or from the Service infrastructure itself (for example, the duration of a page visit).
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>User</strong> means any individual who accesses or uses the Service.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>Website</strong> refers to yearnit.in, accessible from{" "}
                     <a
                       href="http://yearnit.in/"
                       rel="external nofollow noopener noreferrer"
                       target="_blank"
-                      className="text-amber-600 underline font-semibold"
+                      className="text-yn-ink underline font-semibold"
                     >
                       http://yearnit.in/
                     </a>
@@ -203,7 +183,7 @@ export default function PrivacyPolicy() {
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-2 flex-shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-yn-action mt-2 flex-shrink-0" />
                   <div>
                     <strong>You</strong> means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.
                   </div>
@@ -214,7 +194,7 @@ export default function PrivacyPolicy() {
 
           {/* Section 2: Collecting and Using Your Personal Information */}
           <section className="space-y-6">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-yn-ink pl-3">
               Collecting and Using Your Personal Information
             </h2>
 
@@ -348,49 +328,49 @@ export default function PrivacyPolicy() {
               </p>
               <ul className="space-y-2 text-xs sm:text-sm text-slate-600 leading-relaxed pl-1">
                 <li className="flex items-start gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <CheckCircleIcon className="w-4 h-4 text-yn-ink mt-0.5 flex-shrink-0" />
                   <div>
                     <strong>To provide and maintain Our Service</strong>, including to monitor the usage of Our Service.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <CheckCircleIcon className="w-4 h-4 text-yn-ink mt-0.5 flex-shrink-0" />
                   <div>
                     <strong>To manage Your Account:</strong> to manage Your registration as a user of the Service. The Personal Data You provide can give You access to different functionalities of the Service that are available to You as a registered user.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <CheckCircleIcon className="w-4 h-4 text-yn-ink mt-0.5 flex-shrink-0" />
                   <div>
                     <strong>For the performance of a contract:</strong> the development, compliance and undertaking of the purchase contract for the products, items or services You have purchased or of any other contract with Us through the Service.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <CheckCircleIcon className="w-4 h-4 text-yn-ink mt-0.5 flex-shrink-0" />
                   <div>
                     <strong>To contact You:</strong> To contact You by email, telephone calls, SMS, or other equivalent forms of electronic communication, such as a mobile application's push notifications regarding updates or informative communications related to the functionalities, products or contracted services, including the security updates, when necessary or reasonable for their implementation.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <CheckCircleIcon className="w-4 h-4 text-yn-ink mt-0.5 flex-shrink-0" />
                   <div>
                     <strong>To provide You</strong> with news, special offers, and general information about other goods, services and events which We offer that are similar to those that You have already purchased or inquired about. We send such marketing communications only where permitted by applicable law: where prior consent is required (for example, under the laws applicable in the EEA and the UK), We will send them only with Your consent; otherwise, We may send them until You opt out. You may opt out or withdraw Your consent at any time by using the unsubscribe link in any marketing email We send or by contacting Us.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <CheckCircleIcon className="w-4 h-4 text-yn-ink mt-0.5 flex-shrink-0" />
                   <div>
                     <strong>To manage Your requests:</strong> To attend and manage Your requests to Us.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <CheckCircleIcon className="w-4 h-4 text-yn-ink mt-0.5 flex-shrink-0" />
                   <div>
                     <strong>For business transfers:</strong> We may use Your Personal Data to evaluate or conduct a merger, divestiture, restructuring, reorganization, dissolution, or other sale or transfer of some or all of Our assets, whether as a going concern or as part of bankruptcy, liquidation, or similar proceeding, in which Personal Data held by Us about Our Service users is among the assets transferred.
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <CheckCircleIcon className="w-4 h-4 text-yn-ink mt-0.5 flex-shrink-0" />
                   <div>
                     <strong>For other purposes</strong>: We may use Your information for other purposes, such as data analysis, identifying usage trends, determining the effectiveness of Our promotional campaigns, and evaluating and improving Our Service, products, services, marketing and Your experience.
                   </div>
@@ -420,10 +400,10 @@ export default function PrivacyPolicy() {
             </div>
 
             {/* Text Messages Privacy Notice */}
-            <div className="bg-amber-50/60 border border-amber-200/90 rounded-2xl p-5 space-y-4">
+            <div className="bg-yn-sunken/60 border border-yn-line/90 rounded-2xl p-5 space-y-4">
               <div className="flex items-center gap-2">
-                <InformationCircleIcon className="w-5 h-5 text-amber-600 flex-shrink-0" />
-                <h4 className="text-sm font-bold text-amber-950">
+                <InformationCircleIcon className="w-5 h-5 text-yn-ink flex-shrink-0" />
+                <h4 className="text-sm font-bold text-yn-ink">
                   Text Messages Privacy Notice
                 </h4>
               </div>
@@ -444,7 +424,7 @@ export default function PrivacyPolicy() {
                 <li>Security alerts, such as suspicious login attempts or unusual account activity</li>
                 <li>Marketing and promotional offers, discounts, and other promotional content</li>
               </ul>
-              <div className="p-3 bg-white/80 rounded-xl border border-amber-200 text-xs text-amber-900 font-medium">
+              <div className="p-3 bg-white/80 rounded-xl border border-yn-line text-xs text-yn-ink font-medium">
                 <strong>Opt-Out & Support:</strong> Reply <strong>STOP</strong> to opt-out. Reply <strong>HELP</strong> for support. Message & data rates may apply. Messaging frequency may vary. Carriers are not liable for delayed or undelivered messages.
               </div>
             </div>
@@ -593,7 +573,7 @@ export default function PrivacyPolicy() {
 
           {/* Section 3: Children's and Minors' Privacy */}
           <section className="space-y-4 border-t border-slate-100 pt-6">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-yn-ink pl-3">
               Children's and Minors' Privacy
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -609,7 +589,7 @@ export default function PrivacyPolicy() {
 
           {/* Section 4: Links to Other Websites */}
           <section className="space-y-4 border-t border-slate-100 pt-6">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-yn-ink pl-3">
               Links to Other Websites
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -620,9 +600,9 @@ export default function PrivacyPolicy() {
             </p>
             
             {/* Amazon Associates Transparent Notice */}
-            <div className="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-950 space-y-1">
+            <div className="bg-yn-sunken border border-yn-line/80 rounded-2xl p-4 text-xs text-yn-ink space-y-1">
               <p className="font-bold flex items-center gap-1.5">
-                <ShieldCheckIcon className="w-4 h-4 text-amber-600" />
+                <ShieldCheckIcon className="w-4 h-4 text-yn-ink" />
                 <span>Affiliate Link Disclosure (Amazon Associates Program)</span>
               </p>
               <p className="text-slate-700 leading-relaxed">
@@ -633,7 +613,7 @@ export default function PrivacyPolicy() {
 
           {/* Section 5: Changes to this Privacy Policy */}
           <section className="space-y-4 border-t border-slate-100 pt-6">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-yn-ink pl-3">
               Changes to this Privacy Policy
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -649,16 +629,16 @@ export default function PrivacyPolicy() {
 
           {/* Section 6: Contact Us */}
           <section className="space-y-4 border-t border-slate-100 pt-6">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 border-l-4 border-yn-ink pl-3">
               Contact Us
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               If You have any questions about this Privacy Policy, You can contact Us:
             </p>
             
-            <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-[#1A222D] text-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-700 space-y-3">
+            <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-yn-ink text-white rounded-2xl p-5 sm:p-6 shadow-md border border-slate-700 space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-yn-action text-white flex items-center justify-center font-bold">
                   <EnvelopeIcon className="w-5 h-5" />
                 </div>
                 <div>
@@ -676,7 +656,7 @@ export default function PrivacyPolicy() {
                   <span className="text-slate-400">By email:</span>
                   <a
                     href="mailto:dhanushkumark62@gmail.com"
-                    className="text-amber-400 font-semibold underline hover:text-amber-300"
+                    className="text-yn-subtle font-semibold underline hover:text-yn-ink"
                   >
                     dhanushkumark62@gmail.com
                   </a>
@@ -695,27 +675,8 @@ export default function PrivacyPolicy() {
           </section>
 
         </div>
-      </main>
+      </div>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-400">
-        <div className="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p>© {new Date().getFullYear()} Yearnit (yearnit.in). All rights reserved.</p>
-          <div className="flex items-center gap-4 text-slate-500">
-            <a href="/terms" className="hover:text-slate-900 hover:underline">
-              Terms of Service
-            </a>
-            <span>•</span>
-            <a href="/about" className="hover:text-slate-900 hover:underline">
-              About Yearnit
-            </a>
-            <span>•</span>
-            <a href="/contact" className="hover:text-slate-900 hover:underline">
-              Contact Us
-            </a>
-          </div>
-        </div>
-      </footer>
-    </div>
+      </SiteLayout>
   );
 }

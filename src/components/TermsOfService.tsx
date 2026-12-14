@@ -1,27 +1,12 @@
-import { useNavigate } from "react-router-dom";
-import { ArrowLeftIcon } from "@heroicons/react/24/solid";
 
+import SiteLayout from "./layout/SiteLayout";
 export default function TermsOfService() {
-  const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#F7F9FA] text-gray-800 font-poppins flex flex-col">
-      {/* Header */}
-      <header className="bg-[#1A222D] text-white py-4 px-4 sm:px-8 border-b border-gray-800 sticky top-0 z-30">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <button
-            onClick={() => navigate("/")}
-            className="inline-flex items-center gap-1.5 text-xs text-gray-300 hover:text-white transition"
-          >
-            <ArrowLeftIcon className="w-4 h-4" />
-            <span>Back to Home</span>
-          </button>
-          <span className="text-sm font-bold tracking-tight">Yearnit Terms of Service</span>
-        </div>
-      </header>
+    <SiteLayout mainClassName="px-3 py-8 sm:px-6 sm:py-10 lg:px-8">
 
       {/* Content */}
-      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-4xl mx-auto w-full">
         <div className="bg-white rounded-3xl p-6 sm:p-12 shadow-sm border border-gray-100 space-y-8">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">
@@ -33,7 +18,7 @@ export default function TermsOfService() {
           </div>
 
           <section className="space-y-4">
-            <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base font-bold text-gray-900 border-l-4 border-yn-ink pl-3">
               1. Acceptance of Terms & Eligibility
             </h2>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
@@ -45,13 +30,13 @@ export default function TermsOfService() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base font-bold text-gray-900 border-l-4 border-yn-ink pl-3">
               2. Nature of Service & Amazon Associates Disclosure
             </h2>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
               Yearnit is an independent product research and review publication. We participate in the Amazon Associates Program.
             </p>
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 font-semibold italic">
+            <div className="bg-yn-sunken border border-yn-line rounded-xl p-3 text-xs text-yn-ink font-semibold italic">
               "As an Amazon Associate I earn from qualifying purchases."
             </div>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
@@ -60,7 +45,7 @@ export default function TermsOfService() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base font-bold text-gray-900 border-l-4 border-yn-ink pl-3">
               3. Pricing & Availability Disclaimer
             </h2>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 leading-relaxed italic">
@@ -72,7 +57,7 @@ export default function TermsOfService() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base font-bold text-gray-900 border-l-4 border-yn-ink pl-3">
               4. Non-Affiliation & Intellectual Property
             </h2>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
@@ -81,7 +66,7 @@ export default function TermsOfService() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base font-bold text-gray-900 border-l-4 border-yn-ink pl-3">
               5. Limitation of Liability
             </h2>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
@@ -90,20 +75,16 @@ export default function TermsOfService() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="text-base font-bold text-gray-900 border-l-4 border-amber-500 pl-3">
+            <h2 className="text-base font-bold text-gray-900 border-l-4 border-yn-ink pl-3">
               6. Contact Information
             </h2>
             <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-              For any questions regarding these Terms, contact our compliance team at <a href="mailto:support@yearnit.in" className="text-blue-600 font-semibold underline">support@yearnit.in</a>.
+              For any questions regarding these Terms, contact our compliance team at <a href="mailto:support@yearnit.in" className="text-yn-ink font-semibold underline">support@yearnit.in</a>.
             </p>
           </section>
         </div>
-      </main>
+      </div>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-gray-200 py-6 text-center text-xs text-gray-400">
-        <p>© {new Date().getFullYear()} Yearnit (yearnit.in). All rights reserved.</p>
-      </footer>
-    </div>
+      </SiteLayout>
   );
 }

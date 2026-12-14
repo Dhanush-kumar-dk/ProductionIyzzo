@@ -1,14 +1,11 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import TopBar from "./TopBar";
-import Footer from "./Footer";
-import LogIn from "./Login";
+import SiteLayout from "./layout/SiteLayout";
 import { AUTHOR_LIST } from "../data/authors";
 import { updateSEO } from "../utils/seo";
 import { BeakerIcon, MapPinIcon, BriefcaseIcon } from "@heroicons/react/24/solid";
 
 export default function AuthorsPage() {
-  const [openLogIn, setOpenLogIn] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -23,17 +20,11 @@ export default function AuthorsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F7F9FA] flex flex-col font-poppins text-slate-900">
-      {openLogIn && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-zinc-900/60 z-50 flex items-center justify-center p-3 sm:p-4">
-          <LogIn onClose={() => setOpenLogIn(false)} />
-        </div>
-      )}
-      <TopBar openLogIn={() => setOpenLogIn(true)} />
+    <SiteLayout>
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         <nav className="text-xs text-slate-500 flex items-center gap-1.5">
-          <Link to="/" className="text-[#007185] hover:underline">
+          <Link to="/" className="text-yn-ink hover:underline">
             Home
           </Link>
           <span>›</span>
@@ -49,7 +40,7 @@ export default function AuthorsPage() {
           </p>
           <Link
             to="/how-we-test"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#007185] hover:underline pt-1"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-yn-ink hover:underline pt-1"
           >
             <BeakerIcon className="w-4 h-4 text-yn-ink" />
             <span>Read our 4-pillar testing methodology →</span>
@@ -104,7 +95,6 @@ export default function AuthorsPage() {
         </section>
       </main>
 
-      <Footer />
-    </div>
+      </SiteLayout>
   );
 }

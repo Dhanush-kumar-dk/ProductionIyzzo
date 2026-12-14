@@ -1,10 +1,6 @@
-import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { withGateway } from "./_gateway.js";
-import {
-  SUPABASE_URL,
-  SUPABASE_SERVICE_KEY,
-  requireAdminRequest,
-} from "./_adminAuth.js";
+import type { VercelResponse } from "@vercel/node";
+import { withGateway, type GatewayRequest } from "./_gateway.js";
+import { SUPABASE_URL, SUPABASE_SERVICE_KEY } from "./_adminAuth.js";
 
 interface IncomingOrder {
   tracking_id?: string;
@@ -97,10 +93,9 @@ function normalizeHeaders(headerRow: string[]): Record<string, number> {
   return map;
 }
 
-async function sendOrderDataHandler(req: VercelRequest, res: VercelResponse) {
-  const adminEmail = await requireAdminRequest(req, res);
-  if (!adminEmail) return;
-
+// Admin access is enforced once, by withGateway({ requireAdmin: true }) below.
+async function sendOrderDataHandler(req: GatewayRequest, res: VercelResponse) {
+  const adminEmail = req.adminEmail ?? null;
   try {
     const rawData = req.body as { orders?: IncomingOrder[]; csv?: string } | string | undefined;
     let ordersToProcess: IncomingOrder[] = [];
@@ -169,7 +164,7 @@ async function sendOrderDataHandler(req: VercelRequest, res: VercelResponse) {
 
     const supabaseRows = ordersToProcess.map((order) => {
       const cleanTag = (order.tracking_id || "dk29112306-21").trim().toLowerCase();
-      const matchedEmail = userMap[cleanTag] || order.email || adminEmail;
+      const matchedEmail = userMap[cleanTag] || order.email || adminEmail || null;
 
       const metadata = {
         asin: order.asin || "—",
@@ -224,9 +219,8 @@ async function sendOrderDataHandler(req: VercelRequest, res: VercelResponse) {
       orders: ordersToProcess,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
     console.error("Exception in sendorderdata handler:", err);
-    return res.status(500).json({ error: "Internal server error processing orders", details: message });
+    return res.status(500).json({ error: "Internal server error processing orders" });
   }
 }
 

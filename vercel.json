@@ -1,5 +1,8 @@
 {
-  "installCommand": "pnpm install --no-frozen-lockfile",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "functions": {
+    "api/scrape.js": { "maxDuration": 30 }
+  },
   "rewrites": [
     {
       "source": "/product/:id",

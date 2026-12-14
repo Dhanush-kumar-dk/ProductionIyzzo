@@ -173,17 +173,17 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
               <img
                 src={formData.avatar_url}
                 alt={formData.full_name || "User Avatar"}
-                className="w-24 h-24 rounded-full object-cover border-2 border-amber-400 shadow-md ring-4 ring-amber-400/10"
+                className="w-24 h-24 rounded-full object-cover border-2 border-yn-ink shadow-md ring-4 ring-yn-ink/10"
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-500 text-slate-950 font-black flex items-center justify-center text-2xl shadow-md border-2 border-white ring-4 ring-amber-400/10">
+              <div className="w-24 h-24 rounded-full bg-yn-action text-white font-black flex items-center justify-center text-2xl shadow-md border-2 border-white ring-4 ring-yn-ink/10">
                 {getInitials()}
               </div>
             )}
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="absolute bottom-0 right-0 p-2 bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 rounded-full shadow-lg transition active:scale-90"
+              className="absolute bottom-0 right-0 p-2 bg-slate-900 hover:bg-yn-action-hover text-white rounded-full shadow-lg transition active:scale-90"
               title="Upload new avatar"
             >
               <CameraIcon className="w-4 h-4" />
@@ -231,7 +231,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
                   value={formData.full_name}
                   onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                   placeholder="e.g. Dhanush Kumar"
-                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
                 />
                 <UserIcon className="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" />
               </div>
@@ -256,7 +256,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
                       ? "border-rose-400 focus:ring-2 focus:ring-rose-400/20 bg-rose-50/20"
                       : usernameStatus === "available"
                       ? "border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 bg-emerald-50/20"
-                      : "border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20"
+                      : "border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20"
                   }`}
                 />
                 <AtSymbolIcon className="w-4 h-4 text-slate-400 absolute left-2.5 top-3 pointer-events-none" />
@@ -288,7 +288,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
               </label>
               <span
                 className={`text-[11px] font-bold ${
-                  formData.headline.length > 150 ? "text-amber-600" : "text-slate-400"
+                  formData.headline.length > 150 ? "text-yn-ink" : "text-slate-400"
                 }`}
               >
                 {formData.headline.length}/160
@@ -300,7 +300,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
               value={formData.headline}
               onChange={(e) => setFormData({ ...formData, headline: e.target.value })}
               placeholder="e.g. Tech enthusiast & audiophile reviewing the best budget earbuds and flagships on Yearnit."
-              className="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition resize-none"
+              className="w-full text-xs font-medium p-3 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition resize-none"
             />
           </div>
 
@@ -314,7 +314,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
                   value={formData.company}
                   onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                   placeholder="e.g. Acme Studio"
-                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
                 />
                 <BuildingOfficeIcon className="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" />
               </div>
@@ -328,7 +328,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
                   value={formData.job_title}
                   onChange={(e) => setFormData({ ...formData, job_title: e.target.value })}
                   placeholder="e.g. Hardware Reviewer"
-                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
                 />
                 <BriefcaseIcon className="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" />
               </div>
@@ -342,7 +342,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
                   value={formData.location}
                   onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                   placeholder="e.g. Bengaluru, India"
-                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                  className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
                 />
                 <MapPinIcon className="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" />
               </div>
@@ -363,7 +363,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
                   value={formData.website}
                   onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                   placeholder="https://yourdomain.com"
-                  className="w-full text-xs font-medium pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                  className="w-full text-xs font-medium pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
                 />
                 <GlobeAltIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
               </div>
@@ -382,7 +382,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
                     })
                   }
                   placeholder="linkedin.com/in/username"
-                  className="w-full text-xs font-medium pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                  className="w-full text-xs font-medium pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
                 />
                 <FaLinkedin className="w-4 h-4 text-[#0077B5] absolute left-3 top-3 pointer-events-none" />
               </div>
@@ -401,7 +401,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
                     })
                   }
                   placeholder="@handle"
-                  className="w-full text-xs font-medium pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                  className="w-full text-xs font-medium pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
                 />
                 <FaXTwitter className="w-4 h-4 text-slate-800 absolute left-3 top-3 pointer-events-none" />
               </div>
@@ -420,7 +420,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
                     })
                   }
                   placeholder="github.com/username"
-                  className="w-full text-xs font-medium pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                  className="w-full text-xs font-medium pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
                 />
                 <FaGithub className="w-4 h-4 text-slate-800 absolute left-3 top-3 pointer-events-none" />
               </div>
@@ -432,8 +432,8 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
         <div className="flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-100 shadow-xs">
           <div className="text-xs text-slate-400">
             {isDirty ? (
-              <span className="text-amber-600 font-semibold flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span className="text-yn-ink font-semibold flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-yn-action animate-pulse" />
                 Unsaved modifications detected
               </span>
             ) : (
@@ -457,7 +457,7 @@ export default function ProfileTab({ profile, onSave, showToast }: ProfileTabPro
               className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md ${
                 !isDirty || isSubmitting || usernameStatus === "taken" || usernameStatus === "invalid"
                   ? "bg-slate-100 text-slate-400 cursor-not-allowed shadow-none"
-                  : "bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 shadow-amber-500/20 active:scale-95"
+                  : "bg-yn-action text-white active:scale-95 hover:bg-yn-action-hover"
               }`}
             >
               {isSubmitting && <ArrowPathIcon className="w-4 h-4 animate-spin" />}

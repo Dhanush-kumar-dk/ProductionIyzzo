@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import type { Product } from "../data/products";
-import { getAllCatalogProducts, syncProductsFromSupabase } from "../data/products";
+import { getAllCatalogProducts, trySyncProducts } from "../data/products";
 
 let syncStarted = false;
 
 /**
  * Catalog products (curated + synced), re-read whenever the catalog changes.
- * Starts one Supabase sync per page load, however many components use it.
+ * Starts one Supabase sync per page load, however many components use it,
+ * and allows another attempt on a later mount if that sync could not reach the server.
  */
 export function useCatalog(): Product[] {
   const [products, setProducts] = useState<Product[]>(getAllCatalogProducts);
@@ -16,8 +17,8 @@ export function useCatalog(): Product[] {
     window.addEventListener("catalogUpdated", reload);
     if (!syncStarted) {
       syncStarted = true;
-      syncProductsFromSupabase().catch(() => {
-        syncStarted = false; // allow a retry on the next mount
+      trySyncProducts().then(({ ok }) => {
+        if (!ok) syncStarted = false;
       });
     }
     return () => window.removeEventListener("catalogUpdated", reload);

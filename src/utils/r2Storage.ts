@@ -1,4 +1,5 @@
 // src/utils/r2Storage.ts
+import { authFetch } from "./authFetch";
 /**
  * Front-end helper: converts a File to a base64 Data URL and POSTs
  * it to the backend /api/upload-screenshot endpoint which stores the
@@ -55,7 +56,6 @@ export async function uploadScreenshotToR2(
     body: JSON.stringify({
       image_data,
       category: options?.category ?? "support",
-      user_id: options?.userId ?? "anonymous",
       order_id: options?.orderId ?? "",
       filename: options?.filename ?? file.name,
       notes: options?.notes ?? "",
@@ -84,7 +84,8 @@ export async function uploadProductImageToR2(
 ): Promise<{ key: string; url: string; presigned_url: string; folder: string }> {
   const image_data = await fileToBase64DataUrl(file);
 
-  const response = await fetch("/api/upload-screenshot", {
+  // Product images are admin-only on the server, so send the signed-in admin's token.
+  const response = await authFetch("/api/upload-screenshot", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

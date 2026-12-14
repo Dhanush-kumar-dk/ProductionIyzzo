@@ -12,7 +12,7 @@ const POINTS: { Icon: ComponentType<SVGProps<SVGSVGElement>>; strong: string; re
   { Icon: UserGroupIcon, strong: "Named", rest: "human editors" },
   { Icon: NoSymbolIcon, strong: "Zero", rest: "sponsored rankings" },
   { Icon: ClockIcon, strong: "Prices", rest: "with an “as of” date" },
-  { Icon: BellAlertIcon, strong: "WhatsApp", rest: "price-drop alerts" },
+  { Icon: BellAlertIcon, strong: "Email", rest: "price-drop alerts" },
 ];
 
 /** Row of value-prop pills under the hero. Scrolls sideways on small screens, wraps and centres on wide ones. */

@@ -1,4 +1,4 @@
-export const SUPABASE_URL = process.env.SUPABASE_URL!;
+export const SUPABASE_URL = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL)!;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY!; // server-only, never VITE_
 
 export function sbFetch(

@@ -89,9 +89,9 @@ export default function AccountSecurityTab({
       case 1:
         return { score: 25, label: "Weak", color: "bg-rose-500" };
       case 2:
-        return { score: 50, label: "Fair", color: "bg-amber-500" };
+        return { score: 50, label: "Fair", color: "bg-yn-action" };
       case 3:
-        return { score: 75, label: "Good", color: "bg-blue-500" };
+        return { score: 75, label: "Good", color: "bg-yn-action" };
       case 4:
         return { score: 100, label: "Strong", color: "bg-emerald-500" };
       default:
@@ -203,7 +203,7 @@ export default function AccountSecurityTab({
       {/* 1. Email Address & Verification */}
       <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-4">
         <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-          <EnvelopeIcon className="w-4 h-4 text-amber-500" />
+          <EnvelopeIcon className="w-4 h-4 text-yn-ink" />
           Email Address
         </h3>
 
@@ -234,7 +234,7 @@ export default function AccountSecurityTab({
       {/* 2. Change Password */}
       <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-5">
         <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-          <KeyIcon className="w-4 h-4 text-amber-500" />
+          <KeyIcon className="w-4 h-4 text-yn-ink" />
           Change Password
         </h3>
 
@@ -248,7 +248,7 @@ export default function AccountSecurityTab({
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter current password"
-                className="w-full text-xs font-medium px-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                className="w-full text-xs font-medium px-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
               />
               <button
                 type="button"
@@ -269,7 +269,7 @@ export default function AccountSecurityTab({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Minimum 8 characters"
-                className="w-full text-xs font-medium px-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+                className="w-full text-xs font-medium px-3.5 pr-10 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
               />
               <button
                 type="button"
@@ -305,7 +305,7 @@ export default function AccountSecurityTab({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter new password"
-              className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none transition"
+              className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none transition"
             />
           </div>
 
@@ -426,7 +426,7 @@ export default function AccountSecurityTab({
             <button
               type="button"
               onClick={handleLogoutOtherDevices}
-              className="text-xs font-bold text-amber-600 hover:text-amber-700 hover:underline"
+              className="text-xs font-bold text-yn-ink hover:text-yn-ink hover:underline"
             >
               Log out of all other devices
             </button>
@@ -591,7 +591,7 @@ export default function AccountSecurityTab({
                 value={newEmailInput}
                 onChange={(e) => setNewEmailInput(e.target.value)}
                 placeholder="newname@domain.com"
-                className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 outline-none"
+                className="w-full text-xs font-medium px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-yn-ink focus:ring-2 focus:ring-yn-ink/20 outline-none"
               />
             </div>
             <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -613,7 +613,7 @@ export default function AccountSecurityTab({
                   setChangeEmailModalOpen(false);
                   showToast("success", "Verification email sent to " + newEmailInput);
                 }}
-                className="px-4 py-2 text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 rounded-xl transition shadow-xs"
+                className="px-4 py-2 text-xs font-bold text-white bg-yn-action rounded-xl transition shadow-xs"
               >
                 Send Link
               </button>

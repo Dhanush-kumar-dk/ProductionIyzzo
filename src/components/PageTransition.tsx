@@ -49,7 +49,7 @@ export function TopProgressBar() {
         initial={{ x: "-100%" }}
         animate={{ x: "0%" }}
         transition={{ duration: 0.32, ease: "easeInOut" }}
-        className="h-full w-full bg-gradient-to-r from-brand-500 via-fuchsia-500 to-amber-400"
+        className="h-full w-full bg-gradient-to-r from-brand-500 via-yn-action to-yn-action"
       />
     </div>
   );

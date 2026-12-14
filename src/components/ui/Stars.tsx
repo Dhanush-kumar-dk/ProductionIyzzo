@@ -10,7 +10,7 @@ export default function Stars({ rating, label, className = "w-3 h-3 sm:w-3.5 sm:
           key={i}
           aria-hidden="true"
           viewBox="0 0 20 20"
-          className={`${className} ${i < Math.floor(rating) ? "fill-amber-400" : i < rating ? "fill-amber-400/50" : "fill-ink-200"}`}
+          className={`${className} ${i < Math.floor(rating) ? "fill-yn-ink" : i < rating ? "fill-yn-ink/50" : "fill-ink-200"}`}
         >
           <path d={STAR_PATH} />
         </svg>

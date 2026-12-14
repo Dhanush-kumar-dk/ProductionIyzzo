@@ -131,7 +131,7 @@ export default function ProductGrid({ products, categoryId, onCategoryChange }: 
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-2 xs:gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
+        <div className="product-grid">
           {visible.map((product, i) => (
             <ProductCard key={product.id} product={product} priority={i < 4} />
           ))}

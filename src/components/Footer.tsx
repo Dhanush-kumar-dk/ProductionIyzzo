@@ -64,7 +64,7 @@ function FooterAnchor({ link, className }: { link: FooterLink; className: string
 export default function Footer() {
   return (
     <footer className="w-full bg-yn-inverse font-poppins text-yn-inv-muted">
-      <div className="mx-auto max-w-7xl px-3 pb-8 pt-10 sm:px-6 sm:pt-12 lg:px-8">
+      <div className="mx-auto max-w-none px-3 pb-8 pt-10 sm:px-6 sm:pt-12 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[1.2fr_3fr]">
           <div className="space-y-4">
             <BrandLogo size="lg" />
@@ -94,7 +94,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-yn-line-inv">
-        <div className="mx-auto max-w-7xl space-y-2 px-3 py-6 text-center text-xs leading-[18px] text-yn-inv-muted sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-none space-y-2 px-3 py-6 text-center text-xs leading-[18px] text-yn-inv-muted sm:px-6 lg:px-8">
           <p className="mx-auto max-w-3xl">
             As an Amazon Associate, Yearnit earns from qualifying purchases. Yearnit is an independent review platform and is not
             affiliated with, endorsed by, or sponsored by Amazon.com, Inc. or Amazon Seller Services Pvt. Ltd.

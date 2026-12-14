@@ -1,8 +1,6 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import TopBar from "./TopBar";
-import Footer from "./Footer";
-import LogIn from "./Login";
+import SiteLayout from "./layout/SiteLayout";
 import { AUTHOR_LIST } from "../data/authors";
 import { updateSEO } from "../utils/seo";
 import {
@@ -15,7 +13,6 @@ import {
 } from "@heroicons/react/24/solid";
 
 export default function HowWeTestPage() {
-  const [openLogIn, setOpenLogIn] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -41,7 +38,7 @@ export default function HowWeTestPage() {
       desc: "We cross-check headline marketing claims (such as total playback hours, fast-charging speeds, driver sizes, display panel type, and IP water-resistance ratings) against spec sheets, certification filings, and real-world constraints.",
     },
     {
-      icon: <BeakerIcon className="w-6 h-6 text-blue-600" />,
+      icon: <BeakerIcon className="w-6 h-6 text-yn-ink" />,
       title: "2. Practical Indian Use-Case Testing",
       desc: "Products are evaluated for Indian conditions: call mic isolation in city traffic, charger compatibility with standard Indian sockets, outdoor screen legibility, thermal throttling in warm rooms, and service center reach.",
     },
@@ -51,24 +48,18 @@ export default function HowWeTestPage() {
       desc: "Instead of republishing individual store reviews, our editors analyze 3-to-12 month post-purchase owner feedback patterns to spot recurring hinge wear, battery drop-off, or software bugs.",
     },
     {
-      icon: <ShieldCheckIcon className="w-6 h-6 text-indigo-600" />,
+      icon: <ShieldCheckIcon className="w-6 h-6 text-yn-ink" />,
       title: "4. Honest Tradeoffs & Who Should Skip",
       desc: "Every recommendation lists concrete limitations alongside strengths and defines who should buy — or skip — a product at its current price bracket.",
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F9FA] flex flex-col font-poppins text-slate-900">
-      {openLogIn && (
-        <div className="fixed inset-0 backdrop-blur-sm bg-zinc-900/60 z-50 flex items-center justify-center p-3 sm:p-4">
-          <LogIn onClose={() => setOpenLogIn(false)} />
-        </div>
-      )}
-      <TopBar openLogIn={() => setOpenLogIn(true)} />
+    <SiteLayout>
 
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
         <nav className="text-xs text-slate-500 flex items-center gap-1.5">
-          <Link to="/" className="text-[#007185] hover:underline">
+          <Link to="/" className="text-yn-ink hover:underline">
             Home
           </Link>
           <span>›</span>
@@ -94,7 +85,7 @@ export default function HowWeTestPage() {
               <ClockIcon className="w-4 h-4 text-slate-400" />
               Last updated: 03 Dec 2026
             </span>
-            <Link to="/authors" className="text-[#007185] font-semibold hover:underline">
+            <Link to="/authors" className="text-yn-ink font-semibold hover:underline">
               Meet our reviewers →
             </Link>
           </div>
@@ -129,7 +120,7 @@ export default function HowWeTestPage() {
             <li className="flex items-start gap-2">
               <CheckCircleIcon className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
               <span>
-                <strong>No Direct Checkout or Seller Claims:</strong> Yearnit does not sell products, ship orders, or guarantee seller delivery windows. Clicking &ldquo;Check price on Amazon&rdquo; takes you straight to Amazon.in.
+                <strong>No Direct Checkout or Seller Claims:</strong> Yearnit does not sell products, ship orders, or guarantee seller delivery windows. Clicking &ldquo;Buy now&rdquo; takes you straight to Amazon.in.
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -146,7 +137,7 @@ export default function HowWeTestPage() {
             <h2 className="text-lg sm:text-xl font-bold text-slate-950">
               Editorial Review Team
             </h2>
-            <Link to="/authors" className="text-xs font-bold text-[#007185] hover:underline">
+            <Link to="/authors" className="text-xs font-bold text-yn-ink hover:underline">
               Full Author Profiles →
             </Link>
           </div>
@@ -172,7 +163,6 @@ export default function HowWeTestPage() {
         </section>
       </main>
 
-      <Footer />
-    </div>
+      </SiteLayout>
   );
 }

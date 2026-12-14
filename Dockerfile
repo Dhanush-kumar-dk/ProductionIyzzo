@@ -17,8 +17,17 @@ RUN pnpm install --frozen-lockfile
 # Copy project source code
 COPY . .
 
-# Build production bundle
-RUN pnpm run build
+# Build production bundle, plus the API as plain JS (prod-server can't import .ts)
+RUN pnpm run build && node scripts/build-api.mjs api-build
+
+# ==========================================
+# Stage 1b: Production-only dependencies (the API needs jose, etc. at runtime)
+# ==========================================
+FROM node:20-alpine AS prod-deps
+WORKDIR /app
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --prod --frozen-lockfile --ignore-scripts
 
 # ==========================================
 # Stage 2: Production Runtime
@@ -35,7 +44,8 @@ USER node
 
 # Copy built frontend assets and serverless API handlers
 COPY --chown=node:node --from=builder /app/dist ./dist
-COPY --chown=node:node --from=builder /app/api ./api
+COPY --chown=node:node --from=builder /app/api-build ./api-build
+COPY --chown=node:node --from=prod-deps /app/node_modules ./node_modules
 COPY --chown=node:node --from=builder /app/scripts/prod-server.mjs ./scripts/prod-server.mjs
 COPY --chown=node:node --from=builder /app/package.json ./package.json
 

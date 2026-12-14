@@ -1,10 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { withGateway } from "./_gateway.js";
-import {
-  SUPABASE_URL,
-  SUPABASE_SERVICE_KEY,
-  requireAdminRequest,
-} from "./_adminAuth.js";
+import { SUPABASE_URL, SUPABASE_SERVICE_KEY } from "./_adminAuth.js";
 
 interface UserJoinRow {
   email: string;
@@ -17,10 +13,8 @@ interface OrderSyncRow {
   email?: string;
 }
 
+// Admin access is enforced once, by withGateway({ requireAdmin: true }) below.
 async function syncJoinsHandler(req: VercelRequest, res: VercelResponse) {
-  const adminEmail = await requireAdminRequest(req, res);
-  if (!adminEmail) return;
-
   try {
     // 1. Fetch userjoins
     const uRes = await fetch(`${SUPABASE_URL}/rest/v1/userjoins?select=email,trackingid`, {
@@ -48,42 +42,57 @@ async function syncJoinsHandler(req: VercelRequest, res: VercelResponse) {
       },
     });
 
+    if (!oRes.ok) {
+      console.error("syncjoins: failed to load orders", oRes.status);
+      return res.status(502).json({ error: "Could not load orders." });
+    }
+
+    const orders = (await oRes.json()) as OrderSyncRow[];
+    const updates = orders.flatMap((order) => {
+      const expectedEmail = userMap[(order.trackingID || "").trim().toLowerCase()];
+      return expectedEmail && order.email !== expectedEmail ? [{ id: order.id, email: expectedEmail }] : [];
+    });
+
+    // Patch in small parallel batches, and count only the writes that actually succeeded.
     let syncCount = 0;
-    if (oRes.ok) {
-      const orders = (await oRes.json()) as OrderSyncRow[];
-      for (const order of orders) {
-        const cleanTag = (order.trackingID || "").trim().toLowerCase();
-        const expectedEmail = userMap[cleanTag];
-        if (expectedEmail && order.email !== expectedEmail) {
-          syncCount++;
-          await fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(String(order.id))}`, {
+    let failed = 0;
+    const BATCH = 10;
+    for (let i = 0; i < updates.length; i += BATCH) {
+      const results = await Promise.allSettled(
+        updates.slice(i, i + BATCH).map((u) =>
+          fetch(`${SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(String(u.id))}`, {
             method: "PATCH",
             headers: {
               apikey: SUPABASE_SERVICE_KEY,
               Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ email: expectedEmail }),
-          });
-        }
+            body: JSON.stringify({ email: u.email }),
+            signal: AbortSignal.timeout(8000),
+          })
+        )
+      );
+      for (const r of results) {
+        if (r.status === "fulfilled" && r.value.ok) syncCount++;
+        else failed++;
       }
     }
 
     return res.status(200).json({
-      success: true,
-      message: `Database synchronization complete! ${syncCount} order tracking links updated.`,
+      success: failed === 0,
+      message: `Database synchronization complete! ${syncCount} order tracking links updated${failed ? `, ${failed} failed` : ""}.`,
       count: syncCount,
+      failed,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
     console.error("Exception in syncjoins handler:", err);
-    return res.status(500).json({ error: "Internal server error during sync", details: message });
+    return res.status(500).json({ error: "Internal server error during sync" });
   }
 }
 
 export default withGateway(syncJoinsHandler, {
   name: "syncjoins",
-  allowedMethods: ["GET", "POST"],
+  allowedMethods: ["POST"],
   requireAdmin: true,
   rateLimit: { limit: 10, windowMs: 60000, keyPrefix: "syncjoins" },
 });

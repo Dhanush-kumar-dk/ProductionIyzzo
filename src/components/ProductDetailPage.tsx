@@ -27,7 +27,6 @@ import {
   CheckCircleIcon,
   ExclamationTriangleIcon,
   SparklesIcon,
-  ArrowTopRightOnSquareIcon,
   ShareIcon,
   ClockIcon,
   BeakerIcon,
@@ -145,7 +144,7 @@ export default function ProductDetailPage() {
 /** Layout-shaped placeholder instead of a centred spinner, so the page doesn't jump when it loads. */
 function ProductSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-7xl animate-pulse px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading review">
+    <div className="mx-auto w-full max-w-none animate-pulse px-4 py-6 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading review">
       <div className="mb-6 h-4 w-64 rounded bg-ink-100" />
       <div className="mb-3 h-8 w-3/4 rounded-lg bg-ink-100" />
       <div className="mb-8 h-4 w-1/2 rounded bg-ink-100" />
@@ -346,7 +345,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl px-4 py-4 pb-28 sm:px-6 sm:py-6 lg:px-8">
+      <div className="mx-auto w-full max-w-none px-4 py-4 pb-28 sm:px-6 sm:py-6 lg:px-8">
         {/* 1. Breadcrumbs */}
         <div className="mb-5 flex items-center justify-between gap-2 text-xs text-ink-500">
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 overflow-x-auto whitespace-nowrap pr-2 scrollbar-none">
@@ -481,7 +480,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
 
                 {yearnitScore !== null && (
                   <div className="flex-shrink-0 rounded-2xl bg-ink-950 px-3.5 py-2 text-center shadow-xs" aria-label={`Yearnit score ${yearnitScore.toFixed(1)} out of 10`}>
-                    <div aria-hidden="true" className="text-2xl font-black leading-none text-amber-300">{yearnitScore.toFixed(1)}</div>
+                    <div aria-hidden="true" className="text-2xl font-black leading-none text-yn-subtle">{yearnitScore.toFixed(1)}</div>
                     <div aria-hidden="true" className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-ink-300">/ 10</div>
                   </div>
                 )}
@@ -521,8 +520,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
 
               <div className="space-y-2.5">
                 <AmazonLink href={affiliateUrl} onClick={handleCheckPrice} className={`inline-flex w-full items-center justify-center gap-2 px-4 py-3.5 text-sm transition hover:shadow-sm ${AMAZON_CTA_CLASS}`}>
-                  <span>Check price on Amazon</span>
-                  <ArrowTopRightOnSquareIcon className="h-4 w-4 flex-shrink-0" />
+                  <span>Buy now</span>
                 </AmazonLink>
 
                 <p className="text-center text-[11px] font-medium text-ink-500">Opens Amazon.in · Same price, no extra cost to you</p>
@@ -621,8 +619,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
                 <p className="mt-0.5 text-xs text-ink-500">Yearnit’s summary of recurring owner feedback.</p>
               </div>
               <AmazonLink href={affiliateUrl} onClick={handleCheckPrice} className={`inline-flex items-center gap-1 text-xs ${LINK_CLASS}`}>
-                <span>Check price on Amazon</span>
-                <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5" />
+                <span>Buy now</span>
               </AmazonLink>
             </div>
 
@@ -647,7 +644,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
                 View all →
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <div className="product-grid">
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -663,7 +660,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
           isPastVerdict ? "translate-y-0" : "sm:invisible sm:translate-y-full"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 pt-2.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-none items-center justify-between gap-3 px-4 pt-2.5 sm:px-6 lg:px-8">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
             <span className="truncate text-xs font-bold text-ink-900 sm:text-sm">{product.name}</span>
             {pricing.formattedPrice && (
@@ -675,8 +672,7 @@ function ProductView({ product, isCanonical, catalogVersion }: ProductViewProps)
           </div>
           <SaveButton product={product} className="hidden flex-shrink-0 sm:grid" />
           <AmazonLink href={affiliateUrl} onClick={handleCheckPrice} className={`inline-flex flex-shrink-0 items-center justify-center gap-1.5 px-4 py-2.5 text-xs sm:px-5 sm:text-sm ${AMAZON_CTA_CLASS}`}>
-            <span>Check price</span>
-            <ArrowTopRightOnSquareIcon className="h-3.5 w-3.5 flex-shrink-0" />
+            <span>Buy now</span>
           </AmazonLink>
         </div>
       </div>
@@ -707,7 +703,7 @@ function AmazonLink({ href, onClick, className, children }: { href: string; onCl
 
 const TONES = {
   good: { box: "bg-emerald-50/70 border-emerald-200/60", icon: "text-emerald-600", label: "text-emerald-900", panel: "bg-emerald-50/60 border-emerald-200/70", head: "text-emerald-800", bullet: "text-emerald-600", Icon: CheckCircleIcon },
-  warn: { box: "bg-amber-50/70 border-amber-200/60", icon: "text-amber-600", label: "text-amber-900", panel: "bg-amber-50/60 border-amber-200/70", head: "text-amber-800", bullet: "text-amber-600", Icon: ExclamationTriangleIcon },
+  warn: { box: "bg-yn-sunken/70 border-yn-line/60", icon: "text-yn-ink", label: "text-yn-ink", panel: "bg-yn-sunken/60 border-yn-line/70", head: "text-yn-ink", bullet: "text-yn-ink", Icon: ExclamationTriangleIcon },
 } as const;
 
 function Callout({ tone, label, children }: { tone: keyof typeof TONES; label: string; children: ReactNode }) {

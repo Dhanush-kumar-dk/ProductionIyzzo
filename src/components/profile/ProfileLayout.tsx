@@ -60,7 +60,7 @@ export default function ProfileLayout({
   ];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 font-poppins">
+    <div className="w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8 py-8 font-poppins">
       {/* Mobile Top Tabs (Horizontal Scrollbar on Small Devices) */}
       <div className="lg:hidden mb-6 -mx-4 px-4 overflow-x-auto no-scrollbar pb-2">
         <div className="flex items-center gap-2 min-w-max">
@@ -77,7 +77,7 @@ export default function ProfileLayout({
                     : "bg-white text-slate-600 hover:bg-slate-50 border border-slate-200/80"
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? "text-amber-400" : "text-slate-400"}`} />
+                <Icon className={`w-4 h-4 ${isActive ? "text-yn-subtle" : "text-slate-400"}`} />
                 <span>{tab.label}</span>
               </button>
             );
@@ -113,7 +113,7 @@ export default function ProfileLayout({
                     <div
                       className={`p-2 rounded-lg flex-shrink-0 transition ${
                         isActive
-                          ? "bg-white/10 text-amber-400"
+                          ? "bg-white/10 text-yn-subtle"
                           : "bg-slate-100 text-slate-500 group-hover:text-slate-700"
                       }`}
                     >
@@ -132,7 +132,7 @@ export default function ProfileLayout({
                   </div>
                   <ChevronRightIcon
                     className={`w-4 h-4 flex-shrink-0 transition-transform ${
-                      isActive ? "text-amber-400 translate-x-0.5" : "text-slate-300 group-hover:translate-x-0.5"
+                      isActive ? "text-yn-subtle translate-x-0.5" : "text-slate-300 group-hover:translate-x-0.5"
                     }`}
                   />
                 </button>
@@ -141,14 +141,14 @@ export default function ProfileLayout({
           </div>
 
           {/* Quick Help Card */}
-          <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100/50 border border-amber-200/60 shadow-xs">
-            <h5 className="text-xs font-bold text-amber-950">Need Account Help?</h5>
-            <p className="text-[11px] text-amber-900/80 mt-1 leading-relaxed">
+          <div className="mt-4 p-4 rounded-2xl bg-gradient-to-br from-yn-sunken to-yn-sunken/50 border border-yn-line/60 shadow-xs">
+            <h5 className="text-xs font-bold text-yn-ink">Need Account Help?</h5>
+            <p className="text-[11px] text-yn-ink/80 mt-1 leading-relaxed">
               Contact Yearnit support or explore verified cashback guidelines in our buyer disclosure policy.
             </p>
             <a
               href="/contact"
-              className="inline-block mt-2 text-xs font-bold text-amber-800 hover:text-amber-950 underline"
+              className="inline-block mt-2 text-xs font-bold text-yn-ink hover:text-yn-ink underline"
             >
               Get in Touch &rarr;
             </a>

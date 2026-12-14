@@ -17,6 +17,12 @@ export interface GatewayOptions {
   name?: string;
 }
 
+/** Request as seen by a handler behind withGateway({ requireAdmin: true }). */
+export type GatewayRequest = VercelRequest & {
+  /** Email of the verified admin; null when the caller used the static ADMIN_API_KEY. */
+  adminEmail?: string | null;
+};
+
 export type GatewayHandler = (
   req: VercelRequest,
   res: VercelResponse
@@ -120,12 +126,16 @@ export function withGateway(handler: GatewayHandler, options: GatewayOptions = {
       const staticAdminKey = process.env.ADMIN_API_KEY;
       const matchesStaticKey = Boolean(staticAdminKey && providedKey && safeEqual(providedKey, staticAdminKey));
 
-      if (!matchesStaticKey) {
+      if (matchesStaticKey) {
+        (req as GatewayRequest).adminEmail = null; // trusted server-to-server caller, no person
+      } else {
         const adminEmail = await requireAdminRequest(req, res);
         if (!adminEmail) {
           console.warn(`[Gateway:Auth] Unauthorized admin access attempt from IP ${ip} on ${name}`);
           return;
         }
+        // Handlers read the verified admin from here instead of checking the token again.
+        (req as GatewayRequest).adminEmail = adminEmail;
       }
     }
 

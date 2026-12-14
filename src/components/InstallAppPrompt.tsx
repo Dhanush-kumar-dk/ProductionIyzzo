@@ -90,7 +90,7 @@ export const InstallAppPrompt: FC = () => {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF6B20] to-[#F15000] p-0.5 shadow-md shadow-orange-500/25 flex items-center justify-center flex-shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-yn-ink to-yn-ink p-0.5 shadow-md flex items-center justify-center flex-shrink-0">
             <img
               src="/pwa-192x192.png"
               alt="Yearnit App Icon"
@@ -98,8 +98,8 @@ export const InstallAppPrompt: FC = () => {
             />
           </div>
           <div>
-            <div className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full uppercase tracking-wider mb-0.5">
-              <SparklesIcon className="w-3 h-3 text-amber-500" />
+            <div className="inline-flex items-center gap-1 text-[10px] font-bold text-yn-ink bg-yn-sunken px-2 py-0.5 rounded-full uppercase tracking-wider mb-0.5">
+              <SparklesIcon className="w-3 h-3 text-yn-ink" />
               <span>Official Mobile App</span>
             </div>
             <h3 className="text-sm font-bold text-slate-900 leading-tight">
@@ -143,7 +143,7 @@ export const InstallAppPrompt: FC = () => {
           <button
             onClick={handleInstallClick}
             type="button"
-            className="flex-1 flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#FF6B20] to-[#F15000] hover:from-orange-600 hover:to-orange-700 text-white font-semibold text-xs py-2 px-3 rounded-xl shadow-xs active:scale-98 transition cursor-pointer"
+            className="flex-1 flex items-center justify-center gap-1.5 bg-gradient-to-r from-yn-ink to-yn-ink hover:from-yn-action-hover hover:to-yn-action-hover text-white font-semibold text-xs py-2 px-3 rounded-xl shadow-xs active:scale-98 transition cursor-pointer"
           >
             <ArrowDownTrayIcon className="w-3.5 h-3.5" />
             <span>Install App</span>

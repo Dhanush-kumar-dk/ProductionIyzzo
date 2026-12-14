@@ -52,7 +52,7 @@ export default function NotificationsTab({
       {/* Email Notifications Group */}
       <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-4">
         <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-          <BellAlertIcon className="w-4 h-4 text-amber-500" />
+          <BellAlertIcon className="w-4 h-4 text-yn-ink" />
           Email Notifications
         </h3>
 
@@ -60,7 +60,7 @@ export default function NotificationsTab({
           {/* Price Drops */}
           <div className="py-4 flex items-center justify-between first:pt-0">
             <div className="flex items-start gap-3 pr-4">
-              <div className="p-2 rounded-xl bg-amber-50 text-amber-600 mt-0.5">
+              <div className="p-2 rounded-xl bg-yn-sunken text-yn-ink mt-0.5">
                 <TagIcon className="w-4 h-4" />
               </div>
               <div>
@@ -77,14 +77,14 @@ export default function NotificationsTab({
                 onChange={() => toggle("email_price_alerts")}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500" />
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yn-action" />
             </label>
           </div>
 
           {/* Weekly Deals Digest */}
           <div className="py-4 flex items-center justify-between">
             <div className="flex items-start gap-3 pr-4">
-              <div className="p-2 rounded-xl bg-blue-50 text-blue-600 mt-0.5">
+              <div className="p-2 rounded-xl bg-yn-sunken text-yn-ink mt-0.5">
                 <NewspaperIcon className="w-4 h-4" />
               </div>
               <div>
@@ -101,7 +101,7 @@ export default function NotificationsTab({
                 onChange={() => toggle("email_weekly_digest")}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500" />
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yn-action" />
             </label>
           </div>
 
@@ -125,7 +125,7 @@ export default function NotificationsTab({
                 onChange={() => toggle("email_security")}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500" />
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yn-action" />
             </label>
           </div>
         </div>
@@ -134,7 +134,7 @@ export default function NotificationsTab({
       {/* In-App Notifications Group */}
       <div className="p-6 rounded-2xl bg-white border border-slate-100 shadow-xs space-y-4">
         <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-          <DevicePhoneMobileIcon className="w-4 h-4 text-purple-500" />
+          <DevicePhoneMobileIcon className="w-4 h-4 text-yn-ink" />
           In-App &amp; Push Notifications
         </h3>
 
@@ -142,7 +142,7 @@ export default function NotificationsTab({
           {/* Flash Sale Toasts */}
           <div className="py-4 flex items-center justify-between first:pt-0">
             <div className="flex items-start gap-3 pr-4">
-              <div className="p-2 rounded-xl bg-purple-50 text-purple-600 mt-0.5">
+              <div className="p-2 rounded-xl bg-yn-sunken text-yn-ink mt-0.5">
                 <SparklesIcon className="w-4 h-4" />
               </div>
               <div>
@@ -159,7 +159,7 @@ export default function NotificationsTab({
                 onChange={() => toggle("in_app_deals")}
                 className="sr-only peer"
               />
-              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600" />
+              <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yn-action" />
             </label>
           </div>
         </div>
@@ -177,7 +177,7 @@ export default function NotificationsTab({
           className={`px-6 py-2.5 rounded-xl font-bold text-xs transition shadow-md ${
             !isDirty || isSaving
               ? "bg-slate-100 text-slate-400 cursor-not-allowed shadow-none"
-              : "bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 text-slate-950 shadow-amber-500/20 active:scale-95"
+              : "bg-yn-action text-white active:scale-95 hover:bg-yn-action-hover"
           }`}
         >
           {isSaving ? "Saving..." : "Save Preferences"}

@@ -1,6 +1,11 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
+import {
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
+} from "firebase/auth";
 import type { User } from "firebase/auth";
 import { XMarkIcon, EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import { auth } from "../firebase";
@@ -81,6 +86,9 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
         : await signInWithEmailAndPassword(auth, cleanEmail, password);
       if (isSignUp) {
         metaEvents.completeRegistration({ content_name: "Email Registration", status: true }, { email: cleanEmail });
+        // Profile and account data are tied to a verified email on the server.
+        // Sending fails rarely (quota); the account itself is still created.
+        sendEmailVerification(user).catch((e) => console.warn("Verification email not sent:", e));
       }
       await syncWithBackend(user);
       onClose();

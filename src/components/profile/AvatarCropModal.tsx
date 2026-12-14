@@ -182,7 +182,7 @@ export default function AvatarCropModal({ imageSrc, onCropComplete, onClose }: A
             step="0.05"
             value={zoom}
             onChange={(e) => setZoom(parseFloat(e.target.value))}
-            className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500"
+            className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-yn-ink"
           />
           <MagnifyingGlassPlusIcon className="w-4 h-4 text-slate-400 flex-shrink-0" />
         </div>
@@ -199,7 +199,7 @@ export default function AvatarCropModal({ imageSrc, onCropComplete, onClose }: A
           <button
             type="button"
             onClick={handleCrop}
-            className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-slate-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 rounded-xl shadow-md shadow-amber-500/20 active:scale-95 transition"
+            className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-yn-action rounded-xl shadow-md active:scale-95 transition hover:bg-yn-action-hover"
           >
             <CheckIcon className="w-4 h-4" />
             Apply Avatar

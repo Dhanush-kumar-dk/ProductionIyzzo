@@ -48,10 +48,11 @@ export function verifyIsAdmin(user: User | null): Promise<boolean> {
   let pending = inflight.get(user.uid);
   if (!pending) {
     pending = runChecks(user)
-      .then((value) => {
-        // Only "yes" is cached: a "no" may come from a network failure, and
-        // caching it would lock a real admin out until the cache expires.
-        if (value) cache.set(user.uid, { at: Date.now(), value });
+      .then(({ value, definitive }) => {
+        // Cache "yes", and a "no" only when a check actually answered (not a network failure,
+        // which would lock a real admin out). Without the negative cache every signed-in
+        // non-admin paid an RPC round-trip on each page navigation.
+        if (value || definitive) cache.set(user.uid, { at: Date.now(), value });
         setAdminFlag(value);
         return value;
       })
@@ -61,7 +62,8 @@ export function verifyIsAdmin(user: User | null): Promise<boolean> {
   return pending;
 }
 
-async function runChecks(user: User): Promise<boolean> {
+/** `definitive` is true when some check gave a real answer, false when every check failed. */
+async function runChecks(user: User): Promise<{ value: boolean; definitive: boolean }> {
   const cleanEmail = user.email!.trim().toLowerCase();
 
   // 1 + 2 in parallel: Firebase claims (usually local, no network) and the Supabase RPC.
@@ -73,7 +75,7 @@ async function runChecks(user: User): Promise<boolean> {
   // 1. Firebase custom claim wins outright.
   let token: string | undefined;
   if (claimsResult.status === "fulfilled") {
-    if (claimsResult.value.claims?.admin === true) return true;
+    if (claimsResult.value.claims?.admin === true) return { value: true, definitive: true };
     token = claimsResult.value.token;
   } else {
     console.warn("Could not inspect Firebase custom claims:", claimsResult.reason);
@@ -82,7 +84,7 @@ async function runChecks(user: User): Promise<boolean> {
   // 2. Supabase RPC answer is authoritative when it succeeds.
   if (rpcResult.status === "fulfilled") {
     const { data, error } = rpcResult.value;
-    if (!error && typeof data === "boolean") return data;
+    if (!error && typeof data === "boolean") return { value: data, definitive: true };
     if (error) console.warn("Supabase is_admin_email RPC error:", error);
   } else {
     console.warn("Supabase is_admin_email RPC check failed:", rpcResult.reason);
@@ -102,7 +104,7 @@ async function runChecks(user: User): Promise<boolean> {
     });
     if (response.ok) {
       const result = await response.json();
-      return result?.isAdmin === true;
+      return { value: result?.isAdmin === true, definitive: true };
     }
   } catch (err) {
     console.warn("Backend /check-admin check failed:", err);
@@ -110,5 +112,5 @@ async function runChecks(user: User): Promise<boolean> {
     clearTimeout(timeoutId); // always cleared, even when fetch throws
   }
 
-  return false;
+  return { value: false, definitive: false };
 }

@@ -11,6 +11,20 @@
  *   gold spark       -> amber-400 (Tailwind default)
  * Change a value here and every component follows.
  */
+const WARM_NEUTRALS = {
+  50: "#FAFAF8",
+  100: "#F3F2EF",
+  200: "#E6E3DE",
+  300: "#CFCBC4",
+  400: "#9C9890",
+  500: "#7A766F",
+  600: "#57544F",
+  700: "#3A3834",
+  800: "#262522",
+  900: "#151413",
+  950: "#0A0A0A",
+};
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   theme: {
@@ -46,6 +60,12 @@ module.exports = {
           900: "#151413",
           950: "#0A0A0A",
         },
+        // Cool Tailwind greys (slate/gray/zinc/neutral) used by older pages follow the same
+        // warm neutrals as the storefront, so every page shares one palette.
+        slate: WARM_NEUTRALS,
+        gray: WARM_NEUTRALS,
+        zinc: WARM_NEUTRALS,
+        neutral: WARM_NEUTRALS,
         // Amazon's own button colours, used only on "Check price on Amazon"
         amazon: { DEFAULT: "#FFD814", hover: "#F7CA00", active: "#F2BC00", border: "#FCD200" },
         surface: "#FAFAF8",

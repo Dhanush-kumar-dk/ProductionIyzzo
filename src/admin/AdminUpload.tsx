@@ -1,8 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase";
-import { onAuthStateChanged, User } from "firebase/auth";
 import {
   ArrowUpTrayIcon,
   HomeIcon,
@@ -15,7 +14,7 @@ import {
   ArrowRightIcon,
 } from "@heroicons/react/24/solid";
 import { API_BASE_URL } from "../config/api";
-import { verifyIsAdmin } from "../utils/admin";
+import { useRequireAdmin } from "../hooks/useRequireAdmin";
 
 interface ParsedSummary {
   count: number;
@@ -126,27 +125,8 @@ const AdminUpload = () => {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [importedCount, setImportedCount] = useState<number>(0);
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { isAdmin } = useRequireAdmin();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    let isMounted = true;
-    const checkAccess = async (user: User | null) => {
-      const verified = await verifyIsAdmin(user);
-      if (isMounted) {
-        setIsAdmin(verified);
-        if (!verified) navigate("/");
-      }
-    };
-
-    const unsubscribe = onAuthStateChanged(auth, checkAccess);
-    checkAccess(auth.currentUser);
-
-    return () => {
-      isMounted = false;
-      unsubscribe();
-    };
-  }, [navigate]);
 
   const processCsvText = (text: string, fileName: string) => {
     try {
@@ -352,7 +332,7 @@ const AdminUpload = () => {
   if (!isAdmin) return null;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-poppins selection:bg-amber-400 selection:text-slate-950">
+    <div className="min-h-screen bg-yn-page text-slate-900 font-poppins selection:bg-yn-line selection:text-slate-950">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -366,7 +346,7 @@ const AdminUpload = () => {
             </button>
             <button
               onClick={() => navigate("/admin/orders")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl text-xs font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-yn-sunken hover:bg-yn-sunken text-yn-ink rounded-xl text-xs font-semibold transition"
             >
               <span>View Orders</span>
             </button>
@@ -399,7 +379,7 @@ const AdminUpload = () => {
           <button
             onClick={loadSampleCsv}
             type="button"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 rounded-xl text-xs font-bold shadow-sm hover:scale-[1.02] active:scale-[0.98] transition self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-yn-action text-white rounded-xl text-xs font-bold shadow-sm hover:scale-[1.02] active:scale-[0.98] transition self-start sm:self-auto"
           >
             <SparklesIcon className="w-4 h-4" />
             <span>Load Sample Report (7 Orders)</span>
@@ -450,13 +430,13 @@ const AdminUpload = () => {
               transition-all duration-200 flex flex-col items-center justify-center
               ${
                 isDragActive
-                  ? "border-amber-500 bg-amber-50/50 scale-[1.01]"
-                  : "border-slate-300 hover:border-amber-400 hover:bg-slate-50/50"
+                  ? "border-yn-ink bg-yn-sunken/50 scale-[1.01]"
+                  : "border-slate-300 hover:border-yn-ink hover:bg-slate-50/50"
               }
             `}
           >
             <input {...getInputProps()} />
-            <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 shadow-sm">
+            <div className="w-14 h-14 rounded-2xl bg-yn-sunken text-yn-ink flex items-center justify-center mb-4 shadow-sm">
               <ArrowUpTrayIcon className="w-7 h-7" />
             </div>
             <p className="text-sm sm:text-base font-bold text-slate-800 mb-1">
@@ -475,7 +455,7 @@ const AdminUpload = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-2xl gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <DocumentIcon className="w-8 h-8 text-amber-600 flex-shrink-0" />
+                  <DocumentIcon className="w-8 h-8 text-yn-ink flex-shrink-0" />
                   <div className="min-w-0">
                     <p className="text-xs sm:text-sm font-bold text-slate-800 truncate">
                       {selectedFile.name}
@@ -498,9 +478,9 @@ const AdminUpload = () => {
               </div>
 
               {parsedSummary && (
-                <div className="bg-amber-50/50 border border-amber-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div className="bg-yn-sunken/50 border border-yn-line/80 rounded-2xl p-4 sm:p-5 space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-yn-sunken text-yn-ink">
                       ✓ CSV Validated — Ready to Import
                     </span>
                     <span className="text-xs text-slate-500 font-medium">
@@ -509,20 +489,20 @@ const AdminUpload = () => {
                   </div>
 
                   <div className="grid grid-cols-3 gap-3">
-                    <div className="bg-white p-3 rounded-xl border border-amber-200/60">
+                    <div className="bg-white p-3 rounded-xl border border-yn-line/60">
                       <p className="text-[10px] font-bold text-slate-400 uppercase">Orders</p>
                       <p className="text-lg font-black text-slate-900 mt-0.5 flex items-center gap-1">
-                        <CubeIcon className="w-4 h-4 text-purple-600" />
+                        <CubeIcon className="w-4 h-4 text-yn-ink" />
                         {parsedSummary.count}
                       </p>
                     </div>
-                    <div className="bg-white p-3 rounded-xl border border-amber-200/60">
+                    <div className="bg-white p-3 rounded-xl border border-yn-line/60">
                       <p className="text-[10px] font-bold text-slate-400 uppercase">Total Revenue</p>
                       <p className="text-lg font-black text-slate-900 mt-0.5">
                         ₹{parsedSummary.revenue.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                       </p>
                     </div>
-                    <div className="bg-white p-3 rounded-xl border border-amber-200/60">
+                    <div className="bg-white p-3 rounded-xl border border-yn-line/60">
                       <p className="text-[10px] font-bold text-slate-400 uppercase">Commission</p>
                       <p className="text-lg font-black text-emerald-600 mt-0.5 flex items-center gap-1">
                         <BanknotesIcon className="w-4 h-4 text-emerald-500" />
@@ -550,7 +530,7 @@ const AdminUpload = () => {
                               <td className="py-1.5 px-3 font-medium text-slate-800 truncate max-w-[200px]">
                                 {o.item_name}
                               </td>
-                              <td className="py-1.5 px-2 font-mono text-purple-700">{o.tracking_id}</td>
+                              <td className="py-1.5 px-2 font-mono text-yn-ink">{o.tracking_id}</td>
                               <td className="py-1.5 px-2 text-right font-bold">₹{o.revenue}</td>
                               <td className="py-1.5 px-2 text-right text-emerald-600 font-bold">₹{o.fees}</td>
                             </tr>
@@ -574,7 +554,7 @@ const AdminUpload = () => {
               ${
                 !selectedFile || uploading
                   ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-                  : "bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 active:scale-[0.99]"
+                  : "bg-yn-action active:scale-[0.99] hover:bg-yn-action-hover"
               }
             `}
           >

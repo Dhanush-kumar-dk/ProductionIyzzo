@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { BellAlertIcon, CheckCircleIcon } from "@heroicons/react/24/solid";
-import { metaEvents, generateEventId } from "../utils/tracking";
+import { metaEvents } from "../utils/tracking";
 import { API_BASE_URL } from "../config/api";
 
+// Must match ALERT_CATEGORIES in api/alert-subscribe.ts (the server rejects anything else).
 const WATCH_TOPICS = [
   "Earbuds & Headphones",
   "Smartphones Under ₹20,000",
@@ -11,8 +12,13 @@ const WATCH_TOPICS = [
   "All Major Price Drops",
 ];
 
+// Matches the server-side check in api/leads.ts.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+
 export default function DealsNewsletter() {
-  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot: real people never see or fill this
   const [topic, setTopic] = useState(WATCH_TOPICS[0]);
   const [subscribed, setSubscribed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -20,59 +26,51 @@ export default function DealsNewsletter() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Accept "98765 43210", "+91 98765-43210" or "098765 43210"; Indian mobiles start with 6-9.
-    const digits = phone.replace(/[^0-9]/g, "").replace(/^(?:91|0)(?=\d{10}$)/, "");
-    const cleanPhone = /^[6-9]\d{9}$/.test(digits) ? digits : "";
+    const cleanEmail = email.trim().toLowerCase();
 
-    if (!cleanPhone) {
-      setErrorMsg("Please enter a valid 10-digit WhatsApp mobile number.");
+    if (!cleanEmail || cleanEmail.length > 254 || !EMAIL_RE.test(cleanEmail)) {
+      setErrorMsg("Please enter a valid email address.");
       return;
     }
 
     setSubmitting(true);
     setErrorMsg(null);
-    const eventId = generateEventId();
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/lead`, {
+      // Saved to Supabase table public.alert_notification_emails (see api/alert-subscribe.ts).
+      const res = await fetch(`${API_BASE_URL}/api/alert-subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone: `+91${cleanPhone}`,
-          preference: topic,
-          eventId,
-          submittedAt: new Date().toISOString(),
-        }),
+        body: JSON.stringify({ email: cleanEmail, category: topic, website }),
       });
-      if (!res.ok) throw new Error(`Lead signup failed: ${res.status}`);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(data?.error || `Signup failed: ${res.status}`);
+      }
 
       // Count the conversion only once the signup actually went through.
       metaEvents.subscribe(
         "0.00",
         "INR",
         "0.00",
-        { content_name: `WhatsApp Price Alert: ${topic}` },
-        { phone: cleanPhone }
+        { content_name: `Email Price Alert: ${topic}` },
+        { email: cleanEmail }
       );
       metaEvents.lead(
-        { content_name: `WhatsApp Price Alert: ${topic}`, method: "whatsapp_alert" },
-        { phone: cleanPhone }
+        { content_name: `Email Price Alert: ${topic}`, method: "email_alert" },
+        { email: cleanEmail }
       );
 
-      try {
-        localStorage.setItem(
-          "yearnit_whatsapp_alert",
-          JSON.stringify({ phone: `+91${cleanPhone}`, topic, savedAt: new Date().toISOString() })
-        );
-      } catch {
-        // ignore storage restrictions
-      }
-
       setSubscribed(true);
-      setPhone("");
+      setEmail("");
     } catch (err) {
       console.warn(err);
-      setErrorMsg("We couldn't set up your alert. Check your connection and try again.");
+      const msg = err instanceof Error ? err.message : "";
+      setErrorMsg(
+        msg && !msg.startsWith("Signup failed")
+          ? msg
+          : "We couldn't set up your alert. Check your connection and try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -80,9 +78,9 @@ export default function DealsNewsletter() {
 
   return (
     <section
-      id="whatsapp-alerts"
+      id="price-alerts"
       aria-labelledby="alerts-title"
-      className="relative overflow-hidden rounded-3xl bg-yn-sunken font-poppins text-yn-ink"
+      className="relative overflow-clip rounded-3xl bg-yn-sunken font-poppins text-yn-ink"
     >
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-yn-brand-soft/20 blur-[60px]" />
 
@@ -93,11 +91,11 @@ export default function DealsNewsletter() {
             Price-drop alerts
           </p>
           <h2 id="alerts-title" className="text-xl font-bold leading-7 tracking-[-0.01em] sm:text-2xl sm:leading-8">
-            Get a WhatsApp alert when prices drop on products you&apos;re watching
+            Get an email when prices drop on products you&apos;re watching
           </h2>
           <p className="text-sm leading-[22px] text-yn-muted">
-            Pick a category and drop your WhatsApp number. We only message you when a tested pick drops meaningfully during
-            sales or daily deals.
+            Pick a category and add your email. We only write when a tested pick drops meaningfully during sales or
+            daily deals.
           </p>
         </div>
 
@@ -105,7 +103,7 @@ export default function DealsNewsletter() {
           {subscribed ? (
             <div role="status" className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-yn-success-bg p-4 text-yn-ink">
               <CheckCircleIcon className="h-6 w-6 flex-shrink-0 text-yn-success" aria-hidden="true" />
-              <span className="text-sm font-semibold">You&apos;re on the WhatsApp alert list for {topic}.</span>
+              <span className="text-sm font-semibold">You&apos;re on the email alert list for {topic}.</span>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-3 rounded-2xl border border-yn-line bg-white p-4 sm:p-5" noValidate>
@@ -130,26 +128,35 @@ export default function DealsNewsletter() {
                 </div>
               </fieldset>
 
-              <label htmlFor="alert-phone" className="mt-1 text-sm font-semibold">
-                WhatsApp number
+              {/* Honeypot for bots; hidden from people and screen readers. */}
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                className="pointer-events-none absolute h-0 w-0 opacity-0"
+              />
+
+              <label htmlFor="alert-email" className="mt-1 text-sm font-semibold">
+                Email address
               </label>
               <div className="flex flex-col gap-2 xs:flex-row">
-                <div className="flex h-12 min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-yn-control bg-white focus-within:border-yn-action focus-within:ring-2 focus-within:ring-yn-action/20">
-                  <span className="pl-3.5 pr-2 text-sm font-semibold text-yn-muted">+91</span>
-                  <input
-                    id="alert-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel-national"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="10-digit number"
-                    required
-                    aria-invalid={errorMsg ? true : undefined}
-                    aria-describedby={errorMsg ? "alert-phone-error" : "alert-phone-hint"}
-                    className="h-full w-full min-w-0 bg-transparent pr-3 text-[15px] text-yn-ink outline-none placeholder:text-yn-subtle"
-                  />
-                </div>
+                <input
+                  id="alert-email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  required
+                  aria-invalid={errorMsg ? true : undefined}
+                  aria-describedby={errorMsg ? "alert-email-error" : "alert-email-hint"}
+                  className="h-12 min-w-0 flex-1 rounded-xl border border-yn-control bg-white px-3.5 text-[15px] text-yn-ink outline-none placeholder:text-yn-subtle focus:border-yn-action focus:ring-2 focus:ring-yn-action/20"
+                />
                 <button
                   type="submit"
                   disabled={submitting}
@@ -159,12 +166,12 @@ export default function DealsNewsletter() {
                 </button>
               </div>
               {errorMsg ? (
-                <p id="alert-phone-error" role="alert" className="text-sm font-medium text-red-700">
+                <p id="alert-email-error" role="alert" className="text-sm font-medium text-red-700">
                   {errorMsg}
                 </p>
               ) : (
-                <p id="alert-phone-hint" className="text-xs leading-[18px] text-yn-subtle">
-                  Zero daily spam. Reply STOP any time to pause alerts.
+                <p id="alert-email-hint" className="text-xs leading-[18px] text-yn-subtle">
+                  Zero daily spam. Unsubscribe any time from any alert email.
                 </p>
               )}
             </form>

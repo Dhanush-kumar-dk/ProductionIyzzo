@@ -148,7 +148,7 @@ function SignIn({ onClose }: { onClose: () => void }) {
         onClick={handleClick}
         className={`w-full flex items-center justify-center gap-3 px-4 py-2.5 bg-white border border-gray-300 rounded-xl
         hover:bg-gray-50 shadow-sm hover:shadow transition-all duration-150 text-xs sm:text-sm font-semibold text-gray-700
-        focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 active:scale-[0.99] ${
+        focus:outline-none focus:ring-2 focus:ring-yn-ink focus:ring-offset-1 active:scale-[0.99] ${
           isSigningIn ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
         }`}
       >

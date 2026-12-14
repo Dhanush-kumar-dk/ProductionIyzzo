@@ -11,10 +11,11 @@
 class CircuitBreaker {
   constructor(name, options = {}) {
     this.name = name;
-    this.failureThreshold = options.failureThreshold || 3;
-    this.resetTimeoutMs = options.resetTimeoutMs || 30000;
-    this.timeoutMs = options.timeoutMs || 5000;
-    this.maxRetries = options.maxRetries || 2;
+    // `??` so an explicit 0 (e.g. maxRetries: 0 = "no retry") is respected.
+    this.failureThreshold = options.failureThreshold ?? 3;
+    this.resetTimeoutMs = options.resetTimeoutMs ?? 30000;
+    this.timeoutMs = options.timeoutMs ?? 5000;
+    this.maxRetries = options.maxRetries ?? 2;
 
     this.state = "CLOSED"; // CLOSED | OPEN | HALF_OPEN
     this.failureCount = 0;

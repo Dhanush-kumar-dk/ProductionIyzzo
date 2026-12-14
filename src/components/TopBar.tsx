@@ -304,7 +304,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
       });
       if (!response.ok) throw new Error(`Search failed: ${response.status}`);
       setSearchOpen(false);
-      navigate(path, { state: { results: await response.json() } });
+      navigate(path, { state: { results: await response.json(), term: keyword } });
     } catch (error) {
       if ((error as Error).name === "AbortError") return;
       console.warn("Backend search fallback:", error);
@@ -358,7 +358,7 @@ export default function TopBar({ openLogIn, onOpenWishlist, onCategorySelect }: 
           Skip to content
         </a>
 
-        <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 w-full max-w-none items-center gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 lg:px-8">
           {searchOpen ? (
             /* Search takes over the whole row; Escape or the close button returns to the nav */
             <div className="mx-auto flex w-full max-w-3xl items-center gap-2" onKeyDown={(e) => e.key === "Escape" && closeSearch()}>
