@@ -189,12 +189,13 @@ export default function PriceHistoryTracker({ product, openAlertTrigger = 0 }: P
     <section
       id="price-history"
       aria-labelledby="price-history-title"
-      className="bg-white rounded-3xl p-4 sm:p-7 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.06)] border border-slate-200/80 mb-8 font-poppins text-slate-900 scroll-mt-24"
+      className="bg-white rounded-3xl p-5 sm:p-8 border border-yn-line mb-6 font-poppins text-slate-900 scroll-mt-28"
     >
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between pb-5 mb-6 border-b border-slate-100 gap-4">
+      <div className="flex flex-col md:flex-row md:items-end justify-between pb-5 mb-6 border-b border-yn-line gap-4">
         <div>
-          <h2 id="price-history-title" className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
+          <p className="mb-1 text-[11px] font-bold uppercase tracking-label text-ink-500">Price tracker</p>
+          <h2 id="price-history-title" className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
             Price History &amp; Buying Window
           </h2>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">

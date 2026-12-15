@@ -46,7 +46,7 @@
       "destination": "/api/admin?action=:action"
     },
     {
-      "source": "/api/:action(tracking-id|alert-subscribe|visit)",
+      "source": "/api/:action(tracking-id|alert-subscribe|visit|consent)",
       "destination": "/api/site?action=:action"
     },
     {

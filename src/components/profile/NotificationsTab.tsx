@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { UserNotifications } from "./types";
+import { fetchConsent, saveMarketingChoice } from "../../utils/consent";
 import {
   BellAlertIcon,
   TagIcon,
@@ -24,6 +25,35 @@ export default function NotificationsTab({
   const [isSaving, setIsSaving] = useState(false);
 
   const isDirty = JSON.stringify(notifs) !== JSON.stringify(notifications);
+
+  // Marketing emails are a DPDP consent of their own: read from and saved to the consent
+  // record (/api/consent), immediately, so withdrawing is one click.
+  const [marketing, setMarketing] = useState<boolean | null>(null);
+  const [marketingSaving, setMarketingSaving] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetchConsent()
+      .then((c) => alive && setMarketing(c?.marketing ?? false))
+      .catch(() => alive && setMarketing(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const toggleMarketing = async () => {
+    if (marketing === null || marketingSaving) return;
+    const next = !marketing;
+    setMarketingSaving(true);
+    try {
+      const saved = await saveMarketingChoice(next);
+      setMarketing(saved.marketing);
+      showToast("success", next ? "You'll get deal and offer emails." : "Marketing emails turned off. We've stopped sending them.");
+    } catch {
+      showToast("error", "Couldn't save your marketing choice. Please try again.");
+    } finally {
+      setMarketingSaving(false);
+    }
+  };
 
   const toggle = (key: keyof UserNotifications) => {
     setNotifs((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -88,17 +118,19 @@ export default function NotificationsTab({
                 <NewspaperIcon className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-xs font-bold text-slate-900 block">Weekly Curated Deals Digest</span>
+                <span className="text-xs font-bold text-slate-900 block">Deals &amp; offers (marketing emails)</span>
                 <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                  A curated Saturday morning digest of top-rated tech reviews, buyer guide updates, and verified discounts.
+                  Curated deals, buyer-guide updates and offers. Optional; saved straight away and you can switch it off any time.
                 </p>
               </div>
             </div>
             <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
+              <span className="sr-only">Marketing emails</span>
               <input
                 type="checkbox"
-                checked={notifs.email_weekly_digest}
-                onChange={() => toggle("email_weekly_digest")}
+                checked={marketing === true}
+                disabled={marketing === null || marketingSaving}
+                onChange={toggleMarketing}
                 className="sr-only peer"
               />
               <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-yn-action" />

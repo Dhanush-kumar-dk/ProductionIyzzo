@@ -80,7 +80,7 @@ function useAuthState() {
 
     const subscribe = () =>
       loadAuth()
-        .then(({ auth, onAuthStateChanged }) => {
+        .then(({ auth, onAuthStateChanged, signOut }) => {
           if (cancelled) return;
           unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
@@ -98,6 +98,20 @@ function useAuthState() {
       localStorage.setItem("email", email);
       setStoredEmail(email);
       setIsAdmin(false);
+
+      // DPDP: nothing is set up for the account until the user has confirmed they are 18+ and
+      // agreed to the current privacy notice (asked here if they did not tick it at sign-up).
+      try {
+        const { ensureConsent } = await import("../utils/consent");
+        const agreed = await ensureConsent(currentUser.uid);
+        if (latestUid !== currentUser.uid) return;
+        if (!agreed) {
+          await signOut(auth);
+          return;
+        }
+      } catch (err) {
+        console.warn("Consent check skipped:", err);
+      }
 
       // Give this user their own Amazon tracking ID (assigned once, kept forever).
       void syncUserTrackingId(currentUser);

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import BrandLogo from "./BrandLogo";
+import { openCookieSettings } from "../utils/cookieSettings";
 
 type FooterLink = { label: string; href: string; strong?: boolean };
 
@@ -86,6 +87,17 @@ export default function Footer() {
                       />
                     </li>
                   ))}
+                  {col.title === "Help & policies" && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={openCookieSettings}
+                        className="inline-block py-2 text-left text-yn-inv-muted transition hover:text-white hover:underline underline-offset-4"
+                      >
+                        Cookie settings
+                      </button>
+                    </li>
+                  )}
                 </ul>
               </nav>
             ))}

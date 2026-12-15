@@ -31,7 +31,7 @@ for (const action of ["check-admin", "getorders", "sendorderdata", "syncjoins"])
   API_REWRITES[`/${action}`] = `admin?action=${action}`;
   API_REWRITES[`/api/${action}`] = `admin?action=${action}`;
 }
-for (const action of ["tracking-id", "alert-subscribe", "visit"]) {
+for (const action of ["tracking-id", "alert-subscribe", "visit", "consent"]) {
   API_REWRITES[`/api/${action}`] = `site?action=${action}`;
 }
 

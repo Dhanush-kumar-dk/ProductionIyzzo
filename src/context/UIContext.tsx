@@ -2,6 +2,7 @@ import { createContext, lazy, Suspense, useCallback, useContext, useMemo, useSta
 import type { ReactNode } from "react";
 import SavedDealsModal from "../components/SavedDealsModal";
 import Modal from "../components/ui/Modal";
+import ConsentPrompt from "../components/ConsentPrompt";
 
 // The login form pulls in Firebase auth UI code; load it only when someone opens it.
 const LogIn = lazy(() => import("../components/Login"));
@@ -44,6 +45,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
         </Modal>
       )}
       <SavedDealsModal isOpen={wishlistOpen} onClose={() => setWishlistOpen(false)} />
+      <ConsentPrompt />
     </UIContext.Provider>
   );
 }

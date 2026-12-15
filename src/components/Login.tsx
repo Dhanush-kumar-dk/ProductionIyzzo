@@ -13,6 +13,8 @@ import SignIn from "./GoogleSignUp";
 import { BrandMark } from "./BrandLogo";
 import { API_BASE_URL } from "../config/api";
 import { metaEvents } from "../utils/tracking";
+import { setPendingConsent, clearPendingConsent } from "../utils/consentPrompt";
+import ConsentChecks from "./ConsentChecks";
 
 const AUTH_ERRORS: Record<string, string> = {
   "auth/user-not-found": "No account with this email. Switch to “Create account”.",
@@ -62,11 +64,29 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+  // DPDP: separate, unbundled choices; only the age/notice one is required.
+  const [ageOk, setAgeOk] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+  const [triedSignUp, setTriedSignUp] = useState(false);
 
   const switchMode = (signUp: boolean) => {
     setIsSignUp(signUp);
     setError(null);
     setNotice(null);
+    setTriedSignUp(false);
+    clearPendingConsent();
+  };
+
+  /** On the sign-up tab, blocks until the 18+ box is ticked, then parks the choice for ConsentGate. */
+  const confirmSignUpConsent = (): boolean => {
+    if (!isSignUp) return true;
+    if (!ageOk) {
+      setTriedSignUp(true);
+      setError("Please confirm you are 18 or older and agree to the Privacy notice.");
+      return false;
+    }
+    setPendingConsent(marketing);
+    return true;
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -76,6 +96,7 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
       setError("Please enter your email and password.");
       return;
     }
+    if (!confirmSignUpConsent()) return;
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -92,6 +113,7 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
       await syncWithBackend(user);
       onClose();
     } catch (err) {
+      clearPendingConsent();
       const code = (err as { code?: string }).code ?? "";
       setError(AUTH_ERRORS[code] ?? "Sign-in couldn’t be completed. Please try again.");
     } finally {
@@ -149,7 +171,23 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
-      <SignIn onClose={onClose} />
+      {isSignUp && (
+        <div className="mb-4 rounded-2xl border border-ink-100 bg-ink-50/60 p-3.5">
+          <ConsentChecks
+            idPrefix="signup"
+            age={ageOk}
+            marketing={marketing}
+            onAge={(v) => {
+              setAgeOk(v);
+              if (v && triedSignUp) setError(null);
+            }}
+            onMarketing={setMarketing}
+            showAgeError={triedSignUp}
+          />
+        </div>
+      )}
+
+      <SignIn onClose={onClose} beforeSignIn={confirmSignUpConsent} />
 
       <div className="my-4 flex items-center gap-3 text-[11px] font-medium text-ink-400">
         <span className="h-px flex-1 bg-ink-100" />
@@ -223,11 +261,12 @@ export default function LogIn({ onClose }: { onClose: () => void }) {
         </button>
       </form>
 
-      <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-400">
-        By continuing you agree to our{" "}
-        <a href="/terms" className="underline hover:text-ink-700">Conditions of use</a> and{" "}
-        <a href="/privacy-policy" className="underline hover:text-ink-700">Privacy notice</a>.
-      </p>
+      {!isSignUp && (
+        <p className="mt-4 text-center text-[11px] leading-relaxed text-ink-400">
+          New to Yearnit? Accounts are for people 18 and older. Read our{" "}
+          <a href="/privacy-policy" className="underline hover:text-ink-700">Privacy notice</a>.
+        </p>
+      )}
     </div>
   );
 }

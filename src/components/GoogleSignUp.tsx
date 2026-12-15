@@ -11,8 +11,13 @@ import GoogleIcon from "../assets/google.png";
 import { API_BASE_URL } from "../config/api";
 import { isEmailAdmin } from "../utils/admin";
 import { metaEvents } from "../utils/tracking";
+import { clearPendingConsent } from "../utils/consentPrompt";
 
-function SignIn({ onClose }: { onClose: () => void }) {
+/**
+ * "Continue with Google". `beforeSignIn` runs first and can cancel (Login uses it on the
+ * Create account tab to require the 18+ / privacy-notice tick-box).
+ */
+function SignIn({ onClose, beforeSignIn }: { onClose: () => void; beforeSignIn?: () => boolean }) {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,6 +87,7 @@ function SignIn({ onClose }: { onClose: () => void }) {
   }, [handleAuthSuccess]);
 
   const handleClick = async () => {
+    if (beforeSignIn && !beforeSignIn()) return;
     const provider = new GoogleAuthProvider();
     provider.addScope("email");
     provider.addScope("profile");
@@ -103,6 +109,7 @@ function SignIn({ onClose }: { onClose: () => void }) {
         authError?.code === "auth/popup-closed-by-user" ||
         authError?.code === "auth/cancelled-popup-request"
       ) {
+        clearPendingConsent();
         setIsSigningIn(false);
         return;
       }
@@ -118,6 +125,7 @@ function SignIn({ onClose }: { onClose: () => void }) {
       }
 
       console.error("Google sign-in error:", err);
+      clearPendingConsent();
       setError(
         authError?.code === "auth/network-request-failed"
           ? "Network error. Please check your internet connection."
